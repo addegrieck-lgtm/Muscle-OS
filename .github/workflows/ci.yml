@@ -56,6 +56,7 @@ jobs:
         with:
           name: vaeloria-bridge
           path: plugins/vaeloria-bridge/build/libs/*.jar
+          retention-days: 7
 
   combat-plugin:
     runs-on: ubuntu-latest
@@ -76,6 +77,7 @@ jobs:
         with:
           name: vaeloria-combat
           path: plugins/vaeloria-combat/build/libs/*.jar
+          retention-days: 7
 
   arena-plugin:
     runs-on: ubuntu-latest
@@ -96,6 +98,7 @@ jobs:
         with:
           name: vaeloria-arena
           path: plugins/vaeloria-arena/build/libs/*.jar
+          retention-days: 7
 
   vote-plugin:
     runs-on: ubuntu-latest
@@ -116,6 +119,7 @@ jobs:
         with:
           name: vaeloria-vote
           path: plugins/vaeloria-vote/build/libs/*.jar
+          retention-days: 7
 
   crates-plugin:
     runs-on: ubuntu-latest
@@ -136,3 +140,4 @@ jobs:
         with:
           name: vaeloria-crates
           path: plugins/vaeloria-crates/build/libs/*.jar
+          retention-days: 7
