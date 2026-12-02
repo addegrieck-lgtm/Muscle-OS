@@ -13,6 +13,7 @@ import { Progress } from './pages/Progress';
 import { Coach } from './pages/Coach';
 import { Sources } from './pages/Sources';
 import { Settings } from './pages/Settings';
+import { Mma } from './pages/Mma';
 
 export function App() {
   const user = useApp((s) => s.user);
@@ -32,6 +33,8 @@ export function App() {
     switch (route) {
       case 'training':
         return <Training />;
+      case 'mma':
+        return <Mma />;
       case 'session':
         return <Session />;
       case 'nutrition':

@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import type { ActivityLevel, Allergen, CardioEquipment, Equipment, GoalId, Level, RunningExperience, User } from '../types/models';
+import type { ActivityLevel, Allergen, CardioEquipment, Equipment, Level, RunningExperience, User } from '../types/models';
 import { ALLERGEN_LABELS, CARDIO_LABELS, defaultPriorities, EQUIPMENT_LABELS, GOALS, muscleLabel, PRIORITY_LABELS } from '../data/reference';
 import { SELECTABLE_FOODS } from '../data/foods';
 import { BodyMap } from '../components/BodyMap';
+import { GoalPicker, TrainingStylePicker } from '../components/GoalPicker';
+import { userGoals } from '../engines/goals';
 import { Segmented, Stepper } from '../components/ui';
 import { IconBack } from '../components/Icons';
 import { completeOnboarding } from '../store/actions';
@@ -26,6 +28,8 @@ const draftUser = (): User => ({
   runningExperience: 'none',
   activityLevel: 'light',
   goal: 'muscle_gain',
+  goals: ['muscle_gain'],
+  trainingStyle: 'auto',
   daysPerWeek: 3,
   sessionMinutes: 45,
   equipment: ['bodyweight'],
@@ -74,14 +78,8 @@ export function Onboarding() {
     },
     {
       key: 'goal',
-      title: 'Quel est ton objectif ?',
-      body: (
-        <div className="stack" style={{ gap: 10 }}>
-          {GOALS.map((g) => (
-            <Choice key={g.id} on={u.goal === g.id} onClick={() => patch({ goal: g.id as GoalId })} icon={g.icon} title={g.label} desc={g.description} />
-          ))}
-        </div>
-      ),
+      title: 'Quels sont tes objectifs ?',
+      body: <GoalPicker goals={userGoals(u)} onChange={patch} />,
     },
     {
       key: 'info',
@@ -174,6 +172,12 @@ export function Onboarding() {
           ))}
         </div>
       ),
+    },
+    {
+      key: 'style',
+      title: 'Comment veux-tu t’entraîner ?',
+      subtitle: 'Tu pourras changer à tout moment dans ton profil.',
+      body: <TrainingStylePicker value={u.trainingStyle ?? 'auto'} onChange={(v) => patch({ trainingStyle: v })} />,
     },
     {
       key: 'duration',
@@ -405,6 +409,7 @@ function Summary({ u }: { u: User }) {
     weightKg: u.weightKg,
     activityLevel: u.activityLevel,
     goal: u.goal,
+    goals: u.goals,
     level: u.level,
     trainingDaysPerWeek: u.daysPerWeek,
     sessionMinutes: u.sessionMinutes,
@@ -413,9 +418,9 @@ function Summary({ u }: { u: User }) {
   return (
     <div className="stack">
       <div className="card hero">
-        <div className="eyebrow">Objectif</div>
+        <div className="eyebrow">{userGoals(u).length > 1 ? 'Objectifs' : 'Objectif'}</div>
         <div className="title-md" style={{ marginTop: 4 }}>
-          {GOALS.find((g) => g.id === u.goal)?.label}
+          {userGoals(u).map((id) => GOALS.find((g) => g.id === id)?.label).join(' + ')}
         </div>
         <div className="divider" />
         <div className="grid-2 small">
@@ -424,6 +429,7 @@ function Summary({ u }: { u: User }) {
             <div style={{ fontWeight: 650 }}>
               {u.daysPerWeek} j × {u.sessionMinutes} min
             </div>
+            {u.trainingStyle === 'full_body' && <div className="tiny faint">Full body + cardio</div>}
           </div>
           <div>
             <div className="faint">Calories estimées</div>

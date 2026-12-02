@@ -11,7 +11,7 @@ export function nutritionPlan(s: AppState): NutritionPlan | undefined {
   const u = s.user;
   if (!u) return undefined;
   const weight = latestWeight(s.weights) ?? u.weightKg;
-  const key = JSON.stringify([u.sex, u.age, u.heightCm, weight, u.activityLevel, u.goal, u.level, u.daysPerWeek, u.sessionMinutes, s.calorieOffset]);
+  const key = JSON.stringify([u.sex, u.age, u.heightCm, weight, u.activityLevel, u.goal, u.goals, u.level, u.daysPerWeek, u.sessionMinutes, s.calorieOffset]);
   if (cache?.key === key) return cache.plan;
   const base = calculateNutrition({
     sex: u.sex,
@@ -20,6 +20,7 @@ export function nutritionPlan(s: AppState): NutritionPlan | undefined {
     weightKg: weight,
     activityLevel: u.activityLevel,
     goal: u.goal,
+    goals: u.goals,
     level: u.level,
     trainingDaysPerWeek: u.daysPerWeek,
     sessionMinutes: u.sessionMinutes,

@@ -25,10 +25,11 @@ import { sourceById } from '../data/sources';
 import type { Allergen, FoodCategory } from '../types/models';
 import { fmt, formatDate, today } from '../utils';
 import { navigate } from '../hooks/useRoute';
+import { LunchTips } from '../components/LunchTips';
 import { Bar, Check, PageHeader, Ring, SectionTitle, Segmented, Sheet, Stepper } from '../components/ui';
 import { IconRefresh } from '../components/Icons';
 
-type Tab = 'today' | 'week' | 'pantry' | 'shopping' | 'prefs';
+type Tab = 'today' | 'lunch' | 'week' | 'pantry' | 'shopping' | 'prefs';
 
 function MealCard({ meal, date, eaten, onOpen }: { meal: Meal; date: string; eaten: boolean; onOpen: () => void }) {
   return (
@@ -152,6 +153,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
           onChange={setTab}
           options={[
             { value: 'today', label: 'Jour' },
+            { value: 'lunch', label: 'Midi' },
             { value: 'week', label: 'Semaine' },
             { value: 'pantry', label: 'Frigo' },
             { value: 'shopping', label: 'Courses' },
@@ -194,6 +196,18 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
           )}
         </div>
       )}
+
+      {tab === 'lunch' && (() => {
+        const lunch = todayMeals?.meals.find((m) => m.type === 'lunch');
+        return (
+          <LunchTips
+            diet={user.nutrition.diet}
+            proteinPerMeal={Math.round(plan.protein / user.nutrition.mealsPerDay / 5) * 5}
+            plannedLunch={lunch}
+            onOpenLunch={lunch ? () => setOpenMeal({ meal: lunch, date: t }) : undefined}
+          />
+        );
+      })()}
 
       {tab === 'week' && s.mealPlan && (
         <div className="stack fade-in">

@@ -72,7 +72,7 @@ const DETAILS: Record<View, string[]> = {
 
 const MIRROR = 'matrix(-1 0 0 1 200 0)';
 
-function Figure({ view, priorities, active, onSelect }: { view: View; priorities: MusclePriorities; active?: MuscleGroupId; onSelect: (m: MuscleGroupId) => void }) {
+function Figure({ view, priorities, active, onSelect }: { view: View; priorities: MusclePriorities; active?: MuscleGroupId; onSelect?: (m: MuscleGroupId) => void }) {
   const shapes = view === 'front' ? FRONT : BACK;
   const muscleEls = (mirror: boolean) =>
     shapes.map((s, si) =>
@@ -87,8 +87,8 @@ function Figure({ view, priorities, active, onSelect }: { view: View; priorities
               className={cls}
               fill={fill}
               filter={lvl === 'priority' ? `url(#glow-${view})` : undefined}
-              onClick={() => onSelect(s.id)}
-              role="button"
+              onClick={onSelect ? () => onSelect(s.id) : undefined}
+              role={onSelect ? 'button' : undefined}
               aria-label={muscleLabel(s.id)}
             />
             <path d={d} fill={`url(#fiber-${s.fiber}-${view})`} pointerEvents="none" opacity={lvl === 'normal' ? 0.35 : 0.22} />
@@ -304,6 +304,33 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
               Tous les autres muscles restent entraînés (volume d’entretien au minimum).
             </div>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Lecture seule : muscles principaux (vif) et secondaires (clair), face et dos côte à côte. */
+export function MusclesWorked({ primary, secondary }: { primary: MuscleGroupId[]; secondary: MuscleGroupId[] }) {
+  const p = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, primary.includes(m.id) ? 'priority' : secondary.includes(m.id) ? 'important' : 'normal'])) as MusclePriorities;
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <div className="bodymap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, maxWidth: 320, margin: '0 auto', width: '100%' }}>
+        <div>
+          <Figure view="front" priorities={p} />
+          <div className="tiny faint" style={{ textAlign: 'center' }}>Face</div>
+        </div>
+        <div>
+          <Figure view="back" priorities={p} />
+          <div className="tiny faint" style={{ textAlign: 'center' }}>Dos</div>
+        </div>
+      </div>
+      <div className="small">
+        <b>Principaux :</b> {primary.map(muscleLabel).join(', ')}
+      </div>
+      {secondary.length > 0 && (
+        <div className="small muted">
+          <b>Secondaires :</b> {secondary.map(muscleLabel).join(', ')}
         </div>
       )}
     </div>

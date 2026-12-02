@@ -20,6 +20,8 @@ export interface NutritionInput {
   weightKg: number;
   activityLevel: ActivityLevel;
   goal: GoalId;
+  /** Objectifs multiples (facultatif) : combinés avec l'objectif principal. */
+  goals?: GoalId[];
   level: Level;
   trainingDaysPerWeek: number;
   sessionMinutes: number;
@@ -75,7 +77,9 @@ export function calculateNutrition(input: NutritionInput, config: EngineConfig =
   const bmr = Math.round(mifflinStJeor(input.sex, input.weightKg, input.heightCm, input.age));
   const factor = activityFactor(input.activityLevel, input.trainingDaysPerWeek, input.sessionMinutes, config);
   const tdee = Math.round(bmr * factor);
-  const adj = goalAdjustment(input.goal, input.level, config);
+  const goals = input.goals?.length ? [...new Set([input.goal, ...input.goals])] : [input.goal];
+  // Objectifs multiples : moyenne des ajustements caloriques (prise de muscle + perte de gras ≈ recomposition).
+  const adj = Math.round((goals.reduce((a, g) => a + goalAdjustment(g, input.level, config), 0) / goals.length) * 100) / 100;
   let target = tdee * (1 + adj);
 
   // Garde-fous : jamais sous le métabolisme de base ni sous un plancher absolu.
@@ -84,10 +88,11 @@ export function calculateNutrition(input: NutritionInput, config: EngineConfig =
   target = Math.round(Math.max(target, floor) / 10) * 10;
 
   const refWeight = proteinReferenceWeight(input.weightKg, input.heightCm);
-  const protein = Math.round(refWeight * config.proteinPerKg[input.goal]);
+  // Protéines : la valeur la plus haute parmi les objectifs choisis.
+  const protein = Math.round(refWeight * Math.max(...goals.map((g) => config.proteinPerKg[g])));
   const proteinRange: [number, number] = [
     Math.round(refWeight * config.proteinRangePerKg[0]),
-    Math.round(refWeight * (input.goal === 'fat_loss' ? 2.4 : config.proteinRangePerKg[1])),
+    Math.round(refWeight * (goals.includes('fat_loss') ? 2.4 : config.proteinRangePerKg[1])),
   ];
   const fat = Math.round(Math.max((target * config.fatPctOfKcal) / 9, input.weightKg * config.minFatPerKg));
   const carbs = Math.max(0, Math.round((target - protein * 4 - fat * 9) / 4));

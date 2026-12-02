@@ -137,6 +137,15 @@ export function Training() {
         </div>
       )}
 
+      <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('mma')}>
+        <div>
+          <div className="eyebrow">Nouveau</div>
+          <div style={{ fontWeight: 750, marginTop: 2 }}>🥋 Espace MMA</div>
+          <div className="small muted">Séances solo avec minuteur de rounds, fiches techniques détaillées et muscles travaillés.</div>
+        </div>
+        <IconChevron />
+      </button>
+
       <div className="week-strip">
         {WEEKDAYS.map((d, i) => {
           const dp = program?.schedule[i];

@@ -5,6 +5,8 @@ import { useApp } from '../store/store';
 import { exerciseHistory } from '../engines/analytics';
 import { LineChart } from './Charts';
 import { Sheet } from './ui';
+import { MusclesWorked } from './BodyMap';
+import { MUSCLE_ROLE, PATTERN_GUIDE } from '../data/technique';
 
 export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onClose: () => void }) {
   const sessions = useApp((s) => s.sessions);
@@ -13,6 +15,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
   const prev = e.regression ? exerciseById(e.regression) : undefined;
   const next = e.progression ? exerciseById(e.progression) : undefined;
   const hist = exerciseHistory(sessions, e.id);
+  const guide = PATTERN_GUIDE[e.pattern];
   return (
     <Sheet open onClose={onClose} title={e.name}>
       <div className="stack">
@@ -45,7 +48,41 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
 
         <div className="card">
           <div className="eyebrow" style={{ marginBottom: 8 }}>
-            Consignes
+            Ce que tu travailles
+          </div>
+          <MusclesWorked primary={[e.primary]} secondary={e.secondary} />
+          <div className="stack small" style={{ gap: 4, marginTop: 10 }}>
+            {[e.primary, ...e.secondary].map((m) => (
+              <div key={m}>
+                <b>{muscleLabel(m)}</b> <span className="muted">— {MUSCLE_ROLE[m]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="eyebrow" style={{ marginBottom: 8 }}>
+            Le mouvement parfait · {guide.family}
+          </div>
+          <div className="stack small" style={{ gap: 6 }}>
+            <div>
+              <b>Posture :</b> {guide.posture}
+            </div>
+            <div>
+              <b>Respiration :</b> {guide.breathing}
+            </div>
+            <div>
+              <b>Tempo :</b> {guide.tempo}
+            </div>
+            <div>
+              <b>Amplitude :</b> {guide.range}
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="eyebrow" style={{ marginBottom: 8 }}>
+            Consignes propres à cet exercice
           </div>
           <ul style={{ margin: 0, paddingLeft: 18 }} className="stack small">
             {e.cues.map((c) => (

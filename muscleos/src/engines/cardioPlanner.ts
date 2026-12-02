@@ -12,6 +12,8 @@ import { avg, clamp, round } from '../utils';
 
 export interface CardioInput {
   goal: GoalId;
+  /** Tous les objectifs : le volume visé est le plus élevé d'entre eux. */
+  goals?: GoalId[];
   level: Level;
   runningExperience: RunningExperience;
   cardioEquipment: CardioEquipment[];
@@ -20,6 +22,8 @@ export interface CardioInput {
   week: number;
   deload?: boolean;
   recentFeedback?: Feedback[];
+  /** Nombre minimum de séances (mode full body : les jours sans musculation deviennent du cardio). */
+  minSessions?: number;
 }
 
 export interface CardioPlan {
@@ -32,7 +36,11 @@ const LEVEL_FACTOR: Record<Level, number> = { beginner: 0.8, intermediate: 1, ad
 
 /** Minutes hebdomadaires visées pour la semaine `week`. */
 export function weeklyCardioMinutes(input: CardioInput, config: EngineConfig = ENGINE_CONFIG): number {
-  const target = config.weeklyCardioMinutes[input.goal] * LEVEL_FACTOR[input.level];
+  const goals = input.goals?.length ? [...new Set([input.goal, ...input.goals])] : [input.goal];
+  let base = Math.max(...goals.map((g) => config.weeklyCardioMinutes[g]));
+  // Cardio + objectif musculaire : volume plafonné pour ne pas freiner la prise de muscle (wilson-2012).
+  if (goals.length > 1 && (goals.includes('muscle_gain') || goals.includes('strength'))) base = Math.min(base, 150);
+  const target = base * LEVEL_FACTOR[input.level];
   const heavyStrength = input.strengthWeekdays.length >= 5;
   const cappedTarget = heavyStrength && input.goal !== 'cardio' ? Math.min(target, 90) : target;
   const start = cappedTarget * (input.runningExperience === 'none' || input.level === 'beginner' ? 0.6 : 0.8);
@@ -226,6 +234,11 @@ export function chooseCardioTypes(input: CardioInput, count: number): CardioWork
     types.push(mod.bike ? 'endurance' : 'walk');
     if (count >= 2) types.push(hardAllowed >= 1 && input.goal !== 'strength' ? (mod.rope ? 'conditioning' : 'intervals') : 'walk');
   }
+  // Séances supplémentaires (mode full body) : alterner endurance facile et conditionnement maison.
+  while (types.length < count) {
+    const hardCount = types.filter(isHard).length;
+    types.push(types.length % 2 === 1 && hardCount < hardAllowed ? 'conditioning' : easyType());
+  }
   return types.slice(0, count);
 }
 
@@ -233,8 +246,13 @@ const isLegDay = (k: SessionKind) => k === 'lower' || k === 'legs' || k === 'ful
 
 export function planCardio(input: CardioInput, config: EngineConfig = ENGINE_CONFIG): CardioPlan {
   const notes: string[] = [];
-  const minutes = weeklyCardioMinutes(input, config);
-  const count = minutes <= 45 ? 1 : minutes <= 100 ? 2 : minutes <= 170 ? 3 : 4;
+  let minutes = weeklyCardioMinutes(input, config);
+  const freeCount = 7 - input.strengthWeekdays.length;
+  let count = minutes <= 45 ? 1 : minutes <= 100 ? 2 : minutes <= 170 ? 3 : 4;
+  if (input.minSessions) {
+    count = Math.min(Math.max(count, input.minSessions), Math.max(input.minSessions, freeCount), 5);
+    minutes = Math.max(minutes, count * 20); // au moins 20 min par séance
+  }
   const types = chooseCardioTypes(input, count);
   const mod = pickModalities(input.cardioEquipment);
   const beginnerRunner = input.runningExperience === 'none';
@@ -270,7 +288,7 @@ export function planCardio(input: CardioInput, config: EngineConfig = ENGINE_CON
     if (day === undefined) {
       // impossible de placer une séance difficile proprement → séance facile
       types[i] = 'walk';
-      day = [0, 1, 2, 3, 4, 5, 6].find((d) => !taken.has(d)) ?? 6;
+      day = [...freeDays, 0, 1, 2, 3, 4, 5, 6].find((d) => !taken.has(d)) ?? 6;
       notes.push('Séance intense remplacée par une séance facile pour protéger la récupération des jambes.');
     }
     taken.add(day);

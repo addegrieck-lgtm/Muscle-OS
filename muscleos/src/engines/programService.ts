@@ -5,6 +5,7 @@ import { planCardio } from './cardioPlanner';
 import { ENGINE_CONFIG, type EngineConfig } from './config';
 import { daysBetween, weekdayIndex } from '../utils';
 import { getExercise } from '../data/exercises';
+import { cardioGoal, userGoals } from './goals';
 
 /**
  * Orchestrateur : profil + historique → programme hebdomadaire complet
@@ -25,7 +26,12 @@ export interface BuildOptions {
 }
 
 export function buildProgram(user: User, opts: BuildOptions, config: EngineConfig = ENGINE_CONFIG): Program {
-  const days = Math.min(6, Math.max(1, user.daysPerWeek));
+  const totalDays = Math.min(6, Math.max(1, user.daysPerWeek));
+  // Mode « full body + cardio » : 3 séances full body au maximum (jamais deux jours de suite),
+  // les jours d'entraînement restants deviennent des séances de cardio.
+  const fullBody = user.trainingStyle === 'full_body';
+  const days = fullBody ? Math.min(3, totalDays) : totalDays;
+  const goals = userGoals(user);
   const volumes = computeWeeklyVolumes(
     {
       level: user.level,
@@ -78,7 +84,9 @@ export function buildProgram(user: User, opts: BuildOptions, config: EngineConfi
 
   const cardio = planCardio(
     {
-      goal: user.goal,
+      goal: cardioGoal(goals),
+      goals,
+      minSessions: fullBody ? Math.max(totalDays - days, goals.includes('cardio') ? 2 : 0) || undefined : undefined,
       level: user.level,
       runningExperience: user.runningExperience,
       cardioEquipment: user.cardioEquipment,
@@ -115,6 +123,8 @@ export function buildProgram(user: User, opts: BuildOptions, config: EngineConfi
   const prio = volumes.filter((v) => v.multiplier > 1).sort((a, b) => b.multiplier - a.multiplier);
   if (prio.length) notes.push('Muscles prioritaires : davantage de séries et placés en début de séance.');
   notes.push(...cardio.notes);
+  if (fullBody) notes.push(`Full body + cardio : ${days} séance${days > 1 ? 's' : ''} full body à la maison et ${cardio.sessions.length} séance${cardio.sessions.length > 1 ? 's' : ''} de cardio dans la semaine.`);
+  if (goals.length > 1) notes.push('Objectifs multiples : calories moyennées, protéines et cardio calés sur l’objectif le plus exigeant.');
   if (user.level === 'beginner') notes.push('Débutant : garde 2-3 répétitions en réserve, la technique avant tout.');
 
   const actualVolumes = volumes.map((v) => {
@@ -138,7 +148,7 @@ export function buildProgram(user: User, opts: BuildOptions, config: EngineConfi
     generatedAt: opts.now ?? new Date().toISOString(),
     week: opts.week,
     deload: !!opts.deload,
-    splitName,
+    splitName: fullBody ? `${splitName} + cardio` : splitName,
     workouts: allWorkouts,
     schedule,
     volumes: actualVolumes,

@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
-import type { ActivityLevel, CardioEquipment, Equipment, GoalId, Level, RunningExperience } from '../types/models';
+import type { ActivityLevel, CardioEquipment, Equipment, Level, RunningExperience } from '../types/models';
 import { useApp, store } from '../store/store';
 import { exportData, importData, resetAll, updateUser } from '../store/actions';
-import { CARDIO_LABELS, EQUIPMENT_LABELS, GOALS } from '../data/reference';
+import { CARDIO_LABELS, EQUIPMENT_LABELS } from '../data/reference';
 import { DISCLAIMER } from '../engines/safety';
+import { GoalPicker, TrainingStylePicker } from '../components/GoalPicker';
+import { userGoals } from '../engines/goals';
 import { PageHeader, SectionTitle, Segmented, Stepper } from '../components/ui';
 import { IconBack } from '../components/Icons';
 import { navigate } from '../hooks/useRoute';
@@ -32,14 +34,12 @@ export function Settings() {
           <input className="input" defaultValue={user.name} onBlur={(e) => updateUser({ name: e.target.value }, { regenerate: false, meals: false })} />
         </div>
         <div className="field">
-          <label>Objectif</label>
-          <select className="input" value={user.goal} onChange={(e) => updateUser({ goal: e.target.value as GoalId })}>
-            {GOALS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
+          <label>Objectifs</label>
+          <GoalPicker goals={userGoals(user)} onChange={(p) => updateUser(p)} />
+        </div>
+        <div className="field">
+          <label>Type de programme</label>
+          <TrainingStylePicker value={user.trainingStyle ?? 'auto'} onChange={(v) => updateUser({ trainingStyle: v })} />
         </div>
         {(
           [

@@ -13,6 +13,7 @@ export type Sex = 'male' | 'female';
 export type GoalId = 'muscle_gain' | 'recomp' | 'fat_loss' | 'cardio' | 'strength' | 'general';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type RunningExperience = 'none' | 'some' | 'regular';
+export type TrainingStyle = 'auto' | 'full_body';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 
 export type Equipment =
@@ -91,7 +92,12 @@ export interface User {
   level: Level;
   runningExperience: RunningExperience;
   activityLevel: ActivityLevel;
+  /** Objectif principal (= goals[0]). Conservé pour la compatibilité des moteurs. */
   goal: GoalId;
+  /** Tous les objectifs choisis, le premier est le principal. */
+  goals?: GoalId[];
+  /** 'full_body' : 3 séances full body maximum, les autres jours deviennent du cardio. */
+  trainingStyle?: TrainingStyle;
   daysPerWeek: number;
   sessionMinutes: number;
   equipment: Equipment[];

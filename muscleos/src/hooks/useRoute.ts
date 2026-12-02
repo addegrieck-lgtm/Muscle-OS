@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | 'home'
   | 'training'
+  | 'mma'
   | 'session'
   | 'nutrition'
   | 'nutrition-pantry'
