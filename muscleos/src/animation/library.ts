@@ -127,6 +127,7 @@ function bentRow(weight: Anim['weight'], support = false): Anim {
     keys: [P(STAND, { ...base, upper: -90, fore: -90, ...far }), P(STAND, { ...base, upper: -125, fore: -88, ...far })],
     tl: UP_DOWN('Tirage, coude vers la hanche — expire', 'Descente contrôlée — inspire'),
     weight,
+    oneHand: support,
     props: support ? [{ kind: 'box', x: 188, w: 46, h: 45 }] : undefined,
   };
 }
@@ -558,7 +559,7 @@ export const ANIMATIONS: Record<string, Anim> = {
   },
   sumo_squat: {
     view: 'front',
-    keys: [P(FRONT_STAND, { at: [160, 92], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -110, fore: -95 }), P(FRONT_STAND, { at: [160, 54], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -110, fore: -95 })],
+    keys: [P(FRONT_STAND, { at: [160, 92], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -125, fore: 150 }), P(FRONT_STAND, { at: [160, 54], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -125, fore: 150 })],
     tl: DOWN_UP('Descente, genoux vers l’extérieur — inspire', 'Remontée — expire'),
   },
   side_lunge: {
@@ -608,7 +609,7 @@ const VARIANT: Record<string, Partial<Anim>> = {
   backpack_shrug: { weight: 'pack' },
   backpack_farmer_hold: { weight: 'pack' },
   bench_dip: { note: 'Mains sur le bord du banc, doigts vers l’avant.' },
-  db_sumo_squat: { weight: 'db' },
+  db_sumo_squat: { weight: 'db', keys: [P(FRONT_STAND, { at: [160, 92], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -104, fore: -97 }), P(FRONT_STAND, { at: [160, 54], thigh: undefined, shin: undefined, legIK: [192, 7], upper: -104, fore: -97 })] },
   db_calf_raise: { weight: 'db' },
   backpack_calf_raise: { load: 'back' },
 };
