@@ -126,3 +126,31 @@ describe('Souplesse & mobilité', () => {
     expect(m.targetKcal).toBe(g.targetKcal);
   });
 });
+
+import { exerciseAnimation, MOBILITY_ANIMATIONS } from '../src/animation/library';
+import { cycleLength, poseAt, solve, filmstripTimes } from '../src/animation/engine';
+
+describe('Animations des mouvements', () => {
+  const all = [
+    ...EXERCISES.map((e) => [e.id, exerciseAnimation(e.id)] as const),
+    ...MOBILITY_MOVES.map((m) => [m.id, MOBILITY_ANIMATIONS[m.id]] as const),
+  ];
+  it('chaque exercice et chaque mouvement de souplesse a une animation', () => {
+    for (const [id, a] of all) expect(a, id).toBeDefined();
+  });
+  it('aucune articulation ne traverse le sol, coordonnées valides, bande d’images non vide', () => {
+    for (const [id, a] of all) {
+      const total = cycleLength(a!);
+      expect(total, id).toBeGreaterThan(0);
+      expect(filmstripTimes(a!).length).toBeGreaterThan(0);
+      for (let i = 0; i <= 20; i++) {
+        const j = solve(poseAt(a!, (total * i) / 20).pose, a!.view ?? 'side');
+        for (const [name, v] of Object.entries(j)) {
+          if (!Array.isArray(v)) continue;
+          expect(Number.isFinite(v[0]) && Number.isFinite(v[1]), `${id}.${name}`).toBe(true);
+          expect(v[1], `${id}.${name} sous le sol`).toBeGreaterThan(-8);
+        }
+      }
+    }
+  });
+});

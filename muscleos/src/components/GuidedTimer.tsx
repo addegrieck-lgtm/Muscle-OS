@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Feedback } from '../types/models';
 import { PageHeader } from './ui';
 
@@ -12,6 +12,8 @@ export interface TimerPhase {
   roundInfo: string;
   /** libellé affiché au-dessus du chrono en phase d'effort (défaut : « Effort ») */
   workLabel?: string;
+  /** illustration (animation du mouvement) affichée pendant la phase */
+  visual?: ReactNode;
 }
 
 export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -141,7 +143,8 @@ export function GuidedTimer({ title, phases, onExit, onChip, onSave, doneTitle }
           {phase.roundInfo ? ` · ${phase.roundInfo}` : ''}
         </div>
         {phase.kind === 'work' && <div className="title-md" style={{ marginTop: 6 }}>{phase.label}</div>}
-        <div style={{ fontSize: 'clamp(72px, 24vw, 128px)', fontWeight: 800, fontVariantNumeric: 'tabular-nums', color, lineHeight: 1.1, margin: '12px 0' }}>{fmt(remaining)}</div>
+        {phase.visual && <div style={{ maxWidth: 300, margin: '10px auto 0', borderRadius: 16, overflow: 'hidden', background: '#101013' }}>{phase.visual}</div>}
+        <div style={{ fontSize: phase.visual ? 'clamp(56px, 16vw, 88px)' : 'clamp(72px, 24vw, 128px)', fontWeight: 800, fontVariantNumeric: 'tabular-nums', color, lineHeight: 1.1, margin: '12px 0' }}>{fmt(remaining)}</div>
         <p style={{ fontSize: 18, lineHeight: 1.45, maxWidth: 520, margin: '0 auto' }}>{phase.instruction}</p>
       </div>
       {phase.chips.length > 0 && (

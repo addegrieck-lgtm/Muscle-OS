@@ -17,6 +17,8 @@ import {
   type MobilityRoutine,
 } from '../data/mobility';
 import { MusclesWorked } from '../components/BodyMap';
+import { ExerciseAnimation, LoopAnimation } from '../animation/engine';
+import { MOBILITY_ANIMATIONS } from '../animation/library';
 import { GuidedTimer, type TimerPhase } from '../components/GuidedTimer';
 import { PageHeader, Segmented, Sheet } from '../components/ui';
 import { IconBack, IconPlay } from '../components/Icons';
@@ -42,6 +44,7 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
           <span className="tag">{LEVEL_LABEL[m.level]}</span>
           <span className="tag">{m.dose}</span>
         </div>
+        {MOBILITY_ANIMATIONS[m.id] && <ExerciseAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} secondary={active} />}
         <p className="small" style={{ margin: 0 }}>
           <b>Ce que ça te libère :</b> {m.benefit}
         </p>
@@ -151,6 +154,7 @@ function routinePhases(r: MobilityRoutine): TimerPhase[] {
         chips: [{ id: m.id, label: 'Voir la fiche' }],
         roundInfo: `${i + 1}/${r.steps.length}`,
         workLabel: KIND_LABEL[m.kind],
+        visual: MOBILITY_ANIMATIONS[m.id] ? <LoopAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} /> : undefined,
       });
       if (si < sides.length - 1) phases.push({ kind: 'rest', label: 'Change de côté', instruction: m.name, seconds: 5, chips: [], roundInfo: '' });
     });

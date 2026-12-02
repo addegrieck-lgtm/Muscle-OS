@@ -7,6 +7,8 @@ import { LineChart } from './Charts';
 import { Sheet } from './ui';
 import { MusclesWorked } from './BodyMap';
 import { MUSCLE_ROLE, PATTERN_GUIDE } from '../data/technique';
+import { ExerciseAnimation } from '../animation/engine';
+import { exerciseAnimation } from '../animation/library';
 
 export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onClose: () => void }) {
   const sessions = useApp((s) => s.sessions);
@@ -16,6 +18,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
   const next = e.progression ? exerciseById(e.progression) : undefined;
   const hist = exerciseHistory(sessions, e.id);
   const guide = PATTERN_GUIDE[e.pattern];
+  const anim = exerciseAnimation(e.id);
   return (
     <Sheet open onClose={onClose} title={e.name}>
       <div className="stack">
@@ -27,6 +30,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
             </span>
           ))}
         </div>
+        {anim && <ExerciseAnimation anim={anim} primary={[e.primary]} secondary={e.secondary} />}
         <div className="grid-3">
           <div className="card tight">
             <div className="tiny faint">Difficulté</div>
