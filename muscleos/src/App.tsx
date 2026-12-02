@@ -14,10 +14,11 @@ import { Coach } from './pages/Coach';
 import { Sources } from './pages/Sources';
 import { Settings } from './pages/Settings';
 import { Mma } from './pages/Mma';
+import { Mobility } from './pages/Mobility';
 
 export function App() {
   const user = useApp((s) => s.user);
-  const { route } = useRoute();
+  const { route, param } = useRoute();
 
   // Mise à jour du programme / des repas au lancement et au retour dans l'app (changement de jour/semaine).
   useEffect(() => {
@@ -33,6 +34,8 @@ export function App() {
     switch (route) {
       case 'training':
         return <Training />;
+      case 'mobility':
+        return <Mobility />;
       case 'mma':
         return <Mma />;
       case 'session':
@@ -60,7 +63,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div key={route}>{page}</div>
+      <div key={`${route}/${param ?? ''}`}>{page}</div>
       {route !== 'session' && <TabBar route={route} />}
     </div>
   );

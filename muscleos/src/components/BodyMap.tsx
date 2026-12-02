@@ -311,7 +311,7 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
 }
 
 /** Lecture seule : muscles principaux (vif) et secondaires (clair), face et dos côte à côte. */
-export function MusclesWorked({ primary, secondary }: { primary: MuscleGroupId[]; secondary: MuscleGroupId[] }) {
+export function MusclesWorked({ primary, secondary, labels = ['Principaux', 'Secondaires'] }: { primary: MuscleGroupId[]; secondary: MuscleGroupId[]; labels?: [string, string] }) {
   const p = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, primary.includes(m.id) ? 'priority' : secondary.includes(m.id) ? 'important' : 'normal'])) as MusclePriorities;
   return (
     <div className="stack" style={{ gap: 8 }}>
@@ -326,11 +326,11 @@ export function MusclesWorked({ primary, secondary }: { primary: MuscleGroupId[]
         </div>
       </div>
       <div className="small">
-        <b>Principaux :</b> {primary.map(muscleLabel).join(', ')}
+        <b>{labels[0]} :</b> {primary.map(muscleLabel).join(', ')}
       </div>
       {secondary.length > 0 && (
         <div className="small muted">
-          <b>Secondaires :</b> {secondary.map(muscleLabel).join(', ')}
+          <b>{labels[1]} :</b> {secondary.map(muscleLabel).join(', ')}
         </div>
       )}
     </div>

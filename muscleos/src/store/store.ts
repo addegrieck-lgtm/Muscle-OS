@@ -5,6 +5,8 @@ import type {
   CoachSettings,
   DayMeals,
   ExerciseProgress,
+  MobilitySession,
+  MobilityTestEntry,
   IntakeLog,
   ISODate,
   Measurement,
@@ -40,6 +42,8 @@ export interface AppState {
   coachMessages: CoachMessage[];
   coachSettings: CoachSettings;
   calorieOffset: number;
+  mobilitySessions: MobilitySession[];
+  mobilityTests: MobilityTestEntry[];
   lastSessionSummary?: { sessionId: string; messages: { exerciseId: string; message: string; change: string }[] };
 }
 
@@ -58,6 +62,8 @@ export const initialState = (): AppState => ({
   coachMessages: [],
   coachSettings: { provider: 'local', ollamaUrl: 'http://localhost:11434', ollamaModel: 'llama3.1' },
   calorieOffset: 0,
+  mobilitySessions: [],
+  mobilityTests: [],
 });
 
 /** Migrations de schéma (ajouter un cas par version). */

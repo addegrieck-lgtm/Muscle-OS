@@ -31,6 +31,7 @@ export const GOAL_VOLUME_FACTOR: Record<GoalId, number> = {
   fat_loss: 0.9,
   general: 0.8,
   cardio: 0.65,
+  mobility: 0.8,
 };
 
 /** Nombre de séries réalisables dans une séance de `minutes` minutes. */

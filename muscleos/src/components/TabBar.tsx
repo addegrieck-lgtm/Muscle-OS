@@ -3,7 +3,7 @@ import { IconBody, IconBowl, IconChart, IconCoach, IconDumbbell, IconHome } from
 
 const TABS: { route: Route; label: string; Icon: typeof IconHome; match: Route[] }[] = [
   { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings'] },
-  { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma'] },
+  { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma', 'mobility'] },
   { route: 'nutrition', label: 'Nutrition', Icon: IconBowl, match: ['nutrition', 'nutrition-pantry', 'nutrition-shopping'] },
   { route: 'body', label: 'Corps', Icon: IconBody, match: ['body'] },
   { route: 'progress', label: 'Progression', Icon: IconChart, match: ['progress'] },

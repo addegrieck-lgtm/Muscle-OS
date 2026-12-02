@@ -12,6 +12,7 @@ import { PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { HBars } from '../components/Charts';
 import { ExerciseDetail } from '../components/ExerciseDetail';
 import { CardioLogSheet } from '../components/Sheets';
+import { mobilityRoutine, routineMinutes } from '../data/mobility';
 import { IconChevron, IconPlay, IconRefresh } from '../components/Icons';
 
 function WorkoutCard({ w, onExercise, onStart }: { w: Workout; onExercise: (e: Exercise) => void; onStart: () => void }) {
@@ -134,17 +135,22 @@ export function Training() {
               </div>
             ))}
           </div>
+          <button className="btn block" style={{ marginTop: 12 }} onClick={() => navigate('mobility/after')}>
+            🧘 Étirements de retour au calme (≈ {routineMinutes(mobilityRoutine('after')!)} min)
+          </button>
         </div>
       )}
 
-      <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('mma')}>
-        <div>
-          <div className="eyebrow">Nouveau</div>
-          <div style={{ fontWeight: 750, marginTop: 2 }}>🥋 Espace MMA</div>
-          <div className="small muted">Séances solo avec minuteur de rounds, fiches techniques détaillées et muscles travaillés.</div>
-        </div>
-        <IconChevron />
-      </button>
+      <div className="grid-2" style={{ marginBottom: 12 }}>
+        <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mobility')}>
+          <div style={{ fontWeight: 750 }}>🧘 Souplesse</div>
+          <div className="small muted">Routines guidées, étirements détaillés, tests de souplesse.</div>
+        </button>
+        <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mma')}>
+          <div style={{ fontWeight: 750 }}>🥋 MMA</div>
+          <div className="small muted">Séances solo avec minuteur de rounds et fiches techniques.</div>
+        </button>
+      </div>
 
       <div className="week-strip">
         {WEEKDAYS.map((d, i) => {
@@ -201,10 +207,31 @@ export function Training() {
         {day?.core && program?.workouts.find((w) => w.id === 'w-core') && (
           <WorkoutCard w={program.workouts.find((w) => w.id === 'w-core')!} onExercise={setDetail} onStart={() => start(program.workouts.find((w) => w.id === 'w-core')!)} />
         )}
+        {day?.mobility && mobilityRoutine(day.mobility) && (
+          <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate(`mobility/${day.mobility}`)}>
+            <div>
+              <div className="eyebrow" style={{ color: '#4caf6e' }}>
+                Souplesse
+              </div>
+              <div style={{ fontWeight: 750, marginTop: 4 }}>
+                🧘 {mobilityRoutine(day.mobility)!.title} · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min
+              </div>
+              <div className="small muted">{mobilityRoutine(day.mobility)!.when}</div>
+            </div>
+            <IconChevron />
+          </button>
+        )}
         {day?.rest && (
           <div className="card">
             <div style={{ fontWeight: 700 }}>😴 Repos</div>
-            <p className="small muted">Récupération active possible : marche, mobilité, étirements doux.</p>
+            <p className="small muted">
+              Récupération active possible : marche, mobilité, étirements doux.{' '}
+              {!day.mobility && (
+                <button className="small" style={{ color: 'var(--accent-soft)', textDecoration: 'underline' }} onClick={() => navigate('mobility/evening')}>
+                  Routine détente
+                </button>
+              )}
+            </p>
           </div>
         )}
       </div>

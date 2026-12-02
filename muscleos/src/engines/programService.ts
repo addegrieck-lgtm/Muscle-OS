@@ -109,6 +109,15 @@ export function buildProgram(user: User, opts: BuildOptions, config: EngineConfi
     schedule[s.weekday].rest = false;
   }
 
+  // Objectif souplesse : une routine chaque jour. Retour au calme après la musculation,
+  // routines plus longues (hanches, dos/épaules, complète) les autres jours.
+  const mobilityGoal = goals.includes('mobility');
+  if (mobilityGoal) {
+    const rotation = opts.deload ? ['evening', 'hips', 'upper'] : ['hips', 'upper', 'full', 'evening'];
+    let r = 0;
+    for (const d of schedule) d.mobility = d.workoutId ? 'after' : d.cardio ? 'wake' : rotation[r++ % rotation.length];
+  }
+
   const allWorkouts = [...workouts];
   if (coreWorkout) {
     allWorkouts.push(coreWorkout);
@@ -124,6 +133,7 @@ export function buildProgram(user: User, opts: BuildOptions, config: EngineConfi
   if (prio.length) notes.push('Muscles prioritaires : davantage de séries et placés en début de séance.');
   notes.push(...cardio.notes);
   if (fullBody) notes.push(`Full body + cardio : ${days} séance${days > 1 ? 's' : ''} full body à la maison et ${cardio.sessions.length} séance${cardio.sessions.length > 1 ? 's' : ''} de cardio dans la semaine.`);
+  if (mobilityGoal) notes.push('Souplesse : une routine guidée chaque jour (5 à 20 min). La régularité fait les progrès, refais les tests de souplesse chaque mois.');
   if (goals.length > 1) notes.push('Objectifs multiples : calories moyennées, protéines et cardio calés sur l’objectif le plus exigeant.');
   if (user.level === 'beginner') notes.push('Débutant : garde 2-3 répétitions en réserve, la technique avant tout.');
 

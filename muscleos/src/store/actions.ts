@@ -1,6 +1,8 @@
 import { store, type AppState } from './store';
 import { emptyIntake, nutritionPlan } from './selectors';
 import type {
+  MobilitySession,
+  MobilityTestEntry,
   CardioSession,
   CoachMessage,
   ExerciseLog,
@@ -168,6 +170,14 @@ export function finishSession() {
 
 export function logCardio(entry: Omit<CardioSession, 'id'>) {
   set((s) => ({ cardioSessions: [...s.cardioSessions, { ...entry, id: uid('cs') }] }));
+}
+
+export function logMobility(entry: Omit<MobilitySession, 'id'>) {
+  set((s) => ({ mobilitySessions: [...s.mobilitySessions, { ...entry, id: uid('ms') }] }));
+}
+
+export function saveMobilityTest(entry: MobilityTestEntry) {
+  set((s) => ({ mobilityTests: [...s.mobilityTests.filter((t) => t.date !== entry.date), entry].sort((a, b) => a.date.localeCompare(b.date)) }));
 }
 
 export function deleteSession(id: string) {

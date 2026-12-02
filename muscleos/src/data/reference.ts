@@ -17,6 +17,7 @@ export const GOALS: Goal[] = [
   { id: 'fat_loss', label: 'Perte de gras', description: 'Perdre du gras en préservant le muscle.', icon: '🔥' },
   { id: 'cardio', label: 'Amélioration cardio', description: 'Endurance, course, santé cardiovasculaire.', icon: '🫀' },
   { id: 'strength', label: 'Force', description: 'Devenir plus fort sur les mouvements de base.', icon: '🏋️' },
+  { id: 'mobility', label: 'Souplesse & mobilité', description: 'Bouger plus librement, être moins raide : hanches, dos, épaules, jambes.', icon: '🧘' },
   { id: 'general', label: 'Condition physique générale', description: 'Être en forme, en bonne santé, équilibré.', icon: '✨' },
 ];
 

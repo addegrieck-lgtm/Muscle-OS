@@ -8,6 +8,7 @@ import { MEAL_LABELS } from '../engines/mealGenerator';
 import { DISCLAIMER } from '../engines/safety';
 import { muscleLabel, WEEKDAYS } from '../data/reference';
 import { daysBetween, fmt, formatDate, startOfWeek, today, weekdayIndex } from '../utils';
+import { mobilityRoutine, routineMinutes } from '../data/mobility';
 import { navigate } from '../hooks/useRoute';
 import { Bar, Check, PageHeader, Ring, SectionTitle, Sheet } from '../components/ui';
 import { IconBook, IconChevron, IconDrop, IconPlay, IconRun, IconScale, IconSettings } from '../components/Icons';
@@ -172,6 +173,24 @@ export function Home() {
                 </div>
               </div>
               {cardioToday.length ? <span className="tag ok">✓</span> : <button className="btn sm" onClick={() => setCardioOpen(true)}>Fait</button>}
+            </div>
+          </div>
+        )}
+
+        {day?.mobility && mobilityRoutine(day.mobility) && (
+          <div className="card">
+            <div className="row-between">
+              <div>
+                <div style={{ fontWeight: 700 }}>🧘 {mobilityRoutine(day.mobility)!.title}</div>
+                <div className="small muted">Souplesse · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min</div>
+              </div>
+              {s.mobilitySessions.some((m) => m.date === t) ? (
+                <span className="tag ok">✓</span>
+              ) : (
+                <button className="btn sm" onClick={() => navigate(`mobility/${day.mobility}`)}>
+                  Go
+                </button>
+              )}
             </div>
           </div>
         )}

@@ -79,6 +79,7 @@ export const ENGINE_CONFIG = {
     cardio: 0,
     strength: 0.05,
     general: 0,
+    mobility: 0,
   } as Record<GoalId, number>,
   proteinPerKg: {
     muscle_gain: 1.8,
@@ -87,6 +88,7 @@ export const ENGINE_CONFIG = {
     cardio: 1.4,
     strength: 1.8,
     general: 1.6,
+    mobility: 1.6,
   } as Record<GoalId, number>,
   proteinRangePerKg: [1.6, 2.2] as [number, number],
   fatPctOfKcal: 0.27,
@@ -100,6 +102,7 @@ export const ENGINE_CONFIG = {
     cardio: 180,
     strength: 45,
     general: 150,
+    mobility: 90,
   } as Record<GoalId, number>,
   maxWeeklyCardioIncrease: 0.1, // nielsen-2014
   cardioDeloadEveryWeeks: 4,

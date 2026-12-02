@@ -88,3 +88,41 @@ describe('MMA et documentation', () => {
     }
   });
 });
+
+import { MOBILITY_MOVES, MOBILITY_ROUTINES, MOBILITY_TESTS, mobilityMove, mobilityRoutine, routineMinutes } from '../src/data/mobility';
+
+describe('Souplesse & mobilité', () => {
+  it('chaque mouvement est documenté complètement', () => {
+    for (const m of MOBILITY_MOVES) {
+      expect(m.stretched.length, m.id).toBeGreaterThan(0);
+      expect([...m.stretched, ...(m.active ?? [])].every((x) => MUSCLE_IDS.includes(x))).toBe(true);
+      expect(m.steps.length, m.id).toBeGreaterThanOrEqual(4);
+      expect(m.cues.length).toBeGreaterThanOrEqual(3);
+      expect(m.mistakes.length).toBeGreaterThanOrEqual(3);
+    }
+    expect(new Set(MOBILITY_MOVES.map((m) => m.id)).size).toBe(MOBILITY_MOVES.length);
+  });
+
+  it('les routines et tests référencent des éléments existants, durée 5-30 min', () => {
+    for (const r of MOBILITY_ROUTINES) {
+      for (const st of r.steps) expect(mobilityMove(st.moveId), `${r.id} → ${st.moveId}`).toBeDefined();
+      expect(routineMinutes(r)).toBeGreaterThanOrEqual(5);
+      expect(routineMinutes(r)).toBeLessThanOrEqual(30);
+    }
+    for (const t of MOBILITY_TESTS) expect(mobilityRoutine(t.routineId)).toBeDefined();
+  });
+
+  it('objectif souplesse : une routine chaque jour, retour au calme les jours de musculation', () => {
+    const p = buildProgram(makeUser({ goals: ['muscle_gain', 'mobility'] }), { week: 2 });
+    expect(p.schedule.every((d) => d.mobility && mobilityRoutine(d.mobility))).toBe(true);
+    for (const d of p.schedule) if (d.workoutId) expect(d.mobility).toBe('after');
+    const without = buildProgram(makeUser(), { week: 2 });
+    expect(without.schedule.some((d) => d.mobility)).toBe(false);
+  });
+
+  it('souplesse seule : calories de maintenance', () => {
+    const m = calculateNutrition({ ...nutri, goal: 'mobility' });
+    const g = calculateNutrition({ ...nutri, goal: 'general' });
+    expect(m.targetKcal).toBe(g.targetKcal);
+  });
+});

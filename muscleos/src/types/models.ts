@@ -10,7 +10,7 @@ export type ISODateTime = string;
 // ---------- Profil ----------
 
 export type Sex = 'male' | 'female';
-export type GoalId = 'muscle_gain' | 'recomp' | 'fat_loss' | 'cardio' | 'strength' | 'general';
+export type GoalId = 'muscle_gain' | 'recomp' | 'fat_loss' | 'cardio' | 'strength' | 'general' | 'mobility';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type RunningExperience = 'none' | 'some' | 'regular';
 export type TrainingStyle = 'auto' | 'full_body';
@@ -255,6 +255,8 @@ export interface DayPlan {
   workoutId?: string;
   cardio?: CardioWorkout;
   core?: boolean;
+  /** routine de souplesse conseillée ce jour-là (id de MOBILITY_ROUTINES) */
+  mobility?: string;
   rest: boolean;
 }
 
@@ -468,4 +470,20 @@ export interface CoachSettings {
   provider: 'local' | 'ollama';
   ollamaUrl: string;
   ollamaModel: string;
+}
+
+// ---------- Souplesse ----------
+
+export interface MobilitySession {
+  id: string;
+  date: ISODate;
+  routineId: string;
+  minutes: number;
+  feedback?: Feedback;
+}
+
+export interface MobilityTestEntry {
+  date: ISODate;
+  /** id du test → niveau 1 à 4 */
+  scores: Record<string, number>;
 }
