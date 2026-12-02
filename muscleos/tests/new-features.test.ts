@@ -154,3 +154,35 @@ describe('Animations des mouvements', () => {
     }
   });
 });
+
+import { buildFigure, body3 } from '../src/animation/engine';
+
+describe('Mannequin 3D', () => {
+  it('chaque muscle principal est visible et étiqueté sous au moins un angle', () => {
+    for (const e of EXERCISES) {
+      const a = exerciseAnimation(e.id)!;
+      const seen = new Set<string>();
+      for (const yaw of [0, 35, 90, 180, 270]) {
+        for (const t of [0, cycleLength(a) * 0.3, cycleLength(a) * 0.6]) {
+          const b = buildFigure({ anim: a, pose: poseAt(a, t).pose, yaw, primary: [e.primary], secondary: e.secondary, uid: 't' });
+          b.labels.forEach((l) => seen.add(l.m));
+        }
+      }
+      expect(seen.has(e.primary), `${e.id} : ${e.primary}`).toBe(true);
+    }
+  });
+
+  it('mouvement fluide : pas de saut de position entre deux instants rapprochés', () => {
+    const all = [...EXERCISES.map((e) => [e.id, exerciseAnimation(e.id)] as const), ...MOBILITY_MOVES.map((m) => [m.id, MOBILITY_ANIMATIONS[m.id]] as const)];
+    for (const [id, a] of all) {
+      const total = cycleLength(a!);
+      let prev = body3(a!, poseAt(a!, 0).pose);
+      for (let i = 1; i <= 200; i++) {
+        const cur = body3(a!, poseAt(a!, (total * i) / 200).pose);
+        const jump = Math.max(...cur.segs.map((s, k) => Math.hypot(s.b[0] - prev.segs[k].b[0], s.b[1] - prev.segs[k].b[1], s.b[2] - prev.segs[k].b[2])));
+        expect(jump, `${id} @${i}`).toBeLessThan(12);
+        prev = cur;
+      }
+    }
+  });
+});

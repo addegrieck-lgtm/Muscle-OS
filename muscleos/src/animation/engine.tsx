@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import type { MuscleGroupId } from '../types/models';
 
 /**
@@ -210,39 +210,122 @@ export function solve(p: Pose, view: 'side' | 'front' = 'side'): Joints {
 const KEYS: (keyof Pose)[] = ['torso', 'spine', 'fs', 'shrug', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2', 'kneeBend', 'kneeBend2', 'elbowBend', 'elbowBend2'];
 const VKEYS: (keyof Pose)[] = ['at', 'legIK', 'legIK2', 'armIK', 'armIK2'];
 
-export function lerpPose(a: Pose, b: Pose, t: number): Pose {
+const ANGLE_KEYS = new Set<keyof Pose>(['torso', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2']);
+const angleOf = (a: V, b: V) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+/** ramène un angle au plus près d'une référence (évite les tours complets pendant l'interpolation) */
+const near = (ang: number, ref: number) => ang + 360 * Math.round((ref - ang) / 360);
+
+/**
+ * Valeur d'un champ absent d'une pose, déduite de la position réelle des articulations :
+ * l'interpolation reste continue même quand une pose clé ne précise pas un membre.
+ */
+function derive(p: Pose, k: keyof Pose, view: 'side' | 'front', ref?: number): number | V | undefined {
+  const j = solve(p, view);
+  const hipF = j.hipL ?? j.hip;
+  const shF = j.shoulderL ?? j.shoulder;
+  const ang = (v: number) => (ref === undefined ? v : near(v, ref));
+  switch (k) {
+    case 'thigh':
+      return ang(angleOf(j.hip, j.knee));
+    case 'shin':
+      return ang(angleOf(j.knee, j.ankle));
+    case 'thigh2':
+      return ang(angleOf(hipF, j.knee2));
+    case 'shin2':
+      return ang(angleOf(j.knee2, j.ankle2));
+    case 'upper':
+      return ang(angleOf(j.shoulder, j.elbow));
+    case 'fore':
+      return ang(angleOf(j.elbow, j.wrist));
+    case 'upper2':
+      return ang(angleOf(shF, j.elbow2));
+    case 'fore2':
+      return ang(angleOf(j.elbow2, j.wrist2));
+    case 'foot':
+      return ang(angleOf(j.ankle, j.toe));
+    case 'foot2':
+      return ang(angleOf(j.ankle2, j.toe2));
+    case 'head':
+      return ang(p.torso);
+    case 'hand':
+      return ang(angleOf(j.elbow, j.wrist));
+    case 'spine':
+    case 'shrug':
+      return 0;
+    case 'fs':
+      return 1;
+    case 'kneeBend':
+    case 'kneeBend2':
+      return (k === 'kneeBend2' ? p.kneeBend : undefined) ?? 1;
+    case 'elbowBend':
+    case 'elbowBend2':
+      return (k === 'elbowBend2' ? p.elbowBend : undefined) ?? -1;
+    case 'legIK':
+      return j.ankle;
+    case 'legIK2':
+      return j.ankle2;
+    case 'armIK':
+      return j.wrist;
+    case 'armIK2':
+      return j.wrist2;
+  }
+  return undefined;
+}
+
+export function lerpPose(a: Pose, b: Pose, t: number, view: 'side' | 'front' = 'side'): Pose {
   const out: Pose = { ...a };
   const rec = out as unknown as Record<string, unknown>;
   for (const k of KEYS) {
-    const va = a[k] as number | undefined;
-    const vb = b[k] as number | undefined;
-    if (va !== undefined && vb !== undefined) rec[k] = va + (vb - va) * t;
-    else if (vb !== undefined && t > 0.5) rec[k] = vb;
+    let va = a[k] as number | undefined;
+    let vb = b[k] as number | undefined;
+    if (va === undefined && vb === undefined) continue;
+    if (va === undefined) va = derive(a, k, view, vb) as number;
+    if (vb === undefined) vb = derive(b, k, view, va) as number;
+    // angles : toujours le plus court chemin (pas de tour complet dans le mauvais sens)
+    if (ANGLE_KEYS.has(k)) vb = near(vb, va);
+    rec[k] = va + (vb - va) * t;
   }
   for (const k of VKEYS) {
-    const va = a[k] as V | undefined;
-    const vb = b[k] as V | undefined;
-    if (va && vb) rec[k] = [va[0] + (vb[0] - va[0]) * t, va[1] + (vb[1] - va[1]) * t];
-    else if (vb && t > 0.5) rec[k] = vb;
+    let va = a[k] as V | undefined;
+    let vb = b[k] as V | undefined;
+    if (!va && !vb) continue;
+    if (!va) va = derive(a, k, view) as V;
+    if (!vb) vb = derive(b, k, view) as V;
+    rec[k] = [va[0] + (vb[0] - va[0]) * t, va[1] + (vb[1] - va[1]) * t];
   }
   return out;
 }
-
-const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 
 export function cycleLength(a: Anim): number {
   return a.tl.reduce((s, x) => s + x[2], 0);
 }
 
+/**
+ * Courbe d'Hermite : vitesse nulle aux arrêts (pause ou demi-tour), vitesse continue quand un
+ * mouvement s'enchaîne avec le suivant (cercles de bras, mountain climbers…) : pas d'à-coups.
+ */
+const hermite = (s: number, m0: number, m1: number) => {
+  const s2 = s * s;
+  const s3 = s2 * s;
+  return -2 * s3 + 3 * s2 + (s3 - 2 * s2 + s) * m0 + (s3 - s2) * m1;
+};
+
 /** Pose et libellé de phase à l'instant `time` (secondes, bouclé). */
 export function poseAt(a: Anim, time: number): { pose: Pose; label: string; index: number } {
   const total = cycleLength(a);
+  const n = a.tl.length;
   let t = ((time % total) + total) % total;
-  for (let i = 0; i < a.tl.length; i++) {
+  for (let i = 0; i < n; i++) {
     const [from, to, dur, label] = a.tl[i];
-    if (t <= dur || i === a.tl.length - 1) {
-      const k = from === to ? 0 : ease(Math.min(1, t / dur));
-      return { pose: lerpPose(a.keys[from], a.keys[to], k), label, index: i };
+    if (t <= dur || i === n - 1) {
+      if (from === to) return { pose: a.keys[from], label, index: i };
+      const prev = a.tl[(i - 1 + n) % n];
+      const next = a.tl[(i + 1) % n];
+      const restStart = prev[0] === prev[1] || prev[1] !== from || prev[0] === to;
+      const restEnd = next[0] === next[1] || next[0] !== to || next[1] === from;
+      const s = Math.min(1, Math.max(0, t / dur));
+      const k = hermite(s, restStart ? 0 : 1, restEnd ? 0 : 1);
+      return { pose: lerpPose(a.keys[from], a.keys[to], k, a.view ?? 'side'), label, index: i };
     }
     t -= dur;
   }
@@ -263,7 +346,6 @@ export function filmstripTimes(a: Anim): { time: number; label: string }[] {
     acc += dur;
   }
   if (!out.length) out.push({ time: 0, label: a.tl[0]?.[3] ?? 'Position' });
-  // dédoublonnage et limite à 5 images
   const seen = new Set<number>();
   const uniq = out.filter((x) => {
     const k = Math.round(x.time * 10);
@@ -276,104 +358,35 @@ export function filmstripTimes(a: Anim): { time: number; label: string }[] {
   return [0, 1, 2, 3, 4].map((i) => uniq[Math.round(i * step)]);
 }
 
-// ---------- Rendu ----------
+// ============================================================================
+// Rendu 3D
+// Le squelette est calculé dans un plan (vue de côté = plan sagittal, vue de face = plan frontal),
+// puis placé en 3D (bras et jambes de chaque côté du corps) et projeté selon l'angle de caméra.
+// Chaque segment est un volume à section elliptique (profil avant / arrière / latéral) :
+// la silhouette et les zones musculaires visibles sont calculées pour l'angle de vue.
+// ============================================================================
 
-const W = 320;
+type V3 = [number, number, number];
 const FLOOR = 226;
 const X = (p: V) => p[0];
 const Y = (p: V) => FLOOR - p[1];
 
-const boxCache = new WeakMap<Anim, string>();
-/** Cadrage automatique : boîte englobant toutes les positions du mouvement et le matériel (ratio 4:3). */
-export function animViewBox(anim: Anim): string {
-  const cached = boxCache.get(anim);
-  if (cached) return cached;
-  const xs: number[] = [];
-  const ys: number[] = [];
-  const total = cycleLength(anim);
-  for (let i = 0; i <= 16; i++) {
-    const j = solve(poseAt(anim, (total * i) / 16).pose, anim.view ?? 'side');
-    for (const v of [j.hip, j.shoulder, j.head, j.knee, j.ankle, j.toe, j.elbow, j.wrist, j.knee2, j.ankle2, j.toe2, j.elbow2, j.wrist2, j.hipL, j.shoulderL, j.handEnd]) {
-      if (!v) continue;
-      xs.push(X(v));
-      ys.push(Y(v));
-    }
-  }
-  ys.push(Y(j0head(anim)) - 12);
-  for (const pr of anim.props ?? []) {
-    if (pr.kind === 'box' || pr.kind === 'table') {
-      xs.push(pr.x, pr.x + pr.w);
-      ys.push(FLOOR - pr.h - ('y' in pr && pr.y ? pr.y : 0));
-    } else if (pr.kind === 'bar') ys.push(FLOOR - pr.y - 6);
-  }
-  ys.push(FLOOR + 6);
-  const pad = 20;
-  let x0 = Math.min(...xs) - pad;
-  let y0 = Math.min(...ys) - pad;
-  const y1 = Math.max(...ys);
-  let w = Math.max(150, Math.max(...xs) + pad - x0);
-  let h = y1 - y0;
-  // format large (16:9) pour les mouvements allongés, sinon 4:3
-  const ratio = w / h > 1.6 ? 16 / 9 : 4 / 3;
-  if (w / h < ratio) {
-    const nw = h * ratio;
-    x0 -= (nw - w) / 2;
-    w = nw;
-  } else {
-    const nh = w / ratio;
-    y0 -= nh - h;
-    h = nh;
-  }
-  const vb = `${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
-  boxCache.set(anim, vb);
-  return vb;
-}
-const j0head = (anim: Anim) => solve(anim.keys[0], anim.view ?? 'side').head;
-
-/** Profil d'épaisseur d'un segment : [position le long de l'os (0 → 1), demi-largeur] de chaque côté. */
-interface Profile {
-  l: [number, number][];
-  r: [number, number][];
-}
-
-// gauche/droite = côtés à gauche/droite de l'os orienté de l'articulation proche vers la lointaine
-const PROF: Record<'thigh' | 'shin' | 'upper' | 'fore' | 'neck' | 'torso' | 'torsoFront', Profile> = {
-  // cuisse : quadriceps devant (gauche), ischio-jambiers derrière (droite)
-  thigh: {
-    l: [[-0.06, 5.5], [0.04, 9.5], [0.3, 10.2], [0.6, 9.1], [0.86, 6.8], [1, 5.8], [1.07, 2.8]],
-    r: [[-0.06, 5.5], [0.04, 9.5], [0.35, 9.6], [0.7, 7.7], [1, 5.6], [1.07, 2.8]],
-  },
-  // jambe : tibia devant, mollet derrière
-  shin: {
-    l: [[-0.05, 3.2], [0.02, 5.2], [0.2, 4.7], [0.6, 3.8], [0.92, 2.9], [1.05, 1.9]],
-    r: [[-0.05, 3.2], [0.02, 5.5], [0.22, 7.2], [0.42, 6.5], [0.72, 3.9], [0.95, 2.9], [1.05, 1.9]],
-  },
-  // bras : biceps devant, triceps derrière
-  upper: {
-    l: [[-0.14, 3.9], [-0.02, 7.1], [0.22, 5.9], [0.55, 5.9], [0.85, 4.5], [1, 4.0], [1.08, 2.0]],
-    r: [[-0.14, 3.9], [-0.02, 7.2], [0.25, 6.4], [0.6, 5.7], [0.9, 4.3], [1, 3.9], [1.08, 2.0]],
-  },
-  fore: {
-    l: [[-0.05, 2.6], [0.02, 4.1], [0.25, 4.6], [0.6, 3.5], [1, 2.6], [1.05, 1.6]],
-    r: [[-0.05, 2.6], [0.02, 3.9], [0.25, 4.4], [0.6, 3.2], [1, 2.5], [1.05, 1.6]],
-  },
-  neck: {
-    l: [[0, 4.6], [1, 4]],
-    r: [[0, 4.6], [1, 4]],
-  },
-  // buste de profil : dos à gauche (fessiers, lombaires, dorsaux, trapèzes), ventre à droite
-  torso: {
-    l: [[-0.24, 3.4], [-0.16, 10.3], [-0.03, 12.8], [0.12, 10.9], [0.3, 8.2], [0.5, 9.1], [0.72, 11.2], [0.9, 10.3], [1.02, 6.8], [1.1, 2.8]],
-    r: [[-0.24, 3.4], [-0.16, 8.0], [0, 10.3], [0.15, 10.5], [0.35, 9.8], [0.55, 10.3], [0.72, 12.5], [0.86, 11.6], [0.97, 8.0], [1.08, 2.8]],
-  },
-  // buste de face (symétrique)
-  torsoFront: {
-    l: [[-0.2, 9.5], [-0.08, 17.5], [0.08, 17.0], [0.35, 13.8], [0.55, 15.1], [0.78, 18.6], [0.92, 20.7], [1.0, 17.0], [1.06, 6.4]],
-    r: [[-0.2, 9.5], [-0.08, 17.5], [0.08, 17.0], [0.35, 13.8], [0.55, 15.1], [0.78, 18.6], [0.92, 20.7], [1.0, 17.0], [1.06, 6.4]],
-  },
+const sub3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot3 = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm3 = (a: V3): V3 => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+const cross3 = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** composante de `ref` perpendiculaire à l'os `d` (normalisée) */
+const perp3 = (ref: V3, d: V3): V3 => {
+  const k = dot3(ref, d);
+  return norm3([ref[0] - d[0] * k, ref[1] - d[1] * k, ref[2] - d[2] * k]);
 };
 
-const widthAt = (pts: [number, number][], t: number): number => {
+/** Profil d'épaisseur : [position le long de l'os (0 → 1), rayon]. */
+type Prof = [number, number][];
+const widthAt = (pts: Prof, t: number): number => {
   if (t <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) {
     if (t <= pts[i][0]) {
@@ -385,23 +398,232 @@ const widthAt = (pts: [number, number][], t: number): number => {
   return pts[pts.length - 1][1];
 };
 
-interface Frame {
-  a: V;
-  d: V;
-  n: V; // normale gauche
-  len: number;
-  bend: number; // décalage latéral maximal (courbure du dos)
+type SegKind = 'thigh' | 'shin' | 'upper' | 'fore' | 'torso' | 'neck';
+/** rayons avant (f), arrière (b), latéral (l) */
+const SECTION: Record<SegKind, { f: Prof; b: Prof; l: Prof; ts: number[] }> = {
+  thigh: {
+    f: [[-0.06, 5.5], [0.04, 9.5], [0.3, 10.2], [0.6, 9.1], [0.86, 6.8], [1, 5.8], [1.07, 2.8]],
+    b: [[-0.06, 5.5], [0.04, 9.5], [0.35, 9.6], [0.7, 7.7], [1, 5.6], [1.07, 2.8]],
+    l: [[-0.06, 5], [0.04, 8.6], [0.35, 8.8], [0.7, 7], [1, 5.2], [1.07, 2.6]],
+    ts: [-0.06, 0.04, 0.18, 0.32, 0.5, 0.68, 0.86, 1, 1.07],
+  },
+  shin: {
+    f: [[-0.05, 3.2], [0.02, 5.2], [0.2, 4.7], [0.6, 3.8], [0.92, 2.9], [1.05, 1.9]],
+    b: [[-0.05, 3.2], [0.02, 5.5], [0.22, 7.2], [0.42, 6.5], [0.72, 3.9], [0.95, 2.9], [1.05, 1.9]],
+    l: [[-0.05, 3], [0.02, 5], [0.25, 5.4], [0.6, 4], [0.95, 2.7], [1.05, 1.8]],
+    ts: [-0.05, 0.02, 0.12, 0.22, 0.32, 0.45, 0.6, 0.75, 0.9, 1, 1.05],
+  },
+  upper: {
+    f: [[-0.14, 3.9], [-0.02, 7.1], [0.22, 5.9], [0.55, 5.9], [0.85, 4.5], [1, 4.0], [1.08, 2.0]],
+    b: [[-0.14, 3.9], [-0.02, 7.2], [0.25, 6.4], [0.6, 5.7], [0.9, 4.3], [1, 3.9], [1.08, 2.0]],
+    l: [[-0.14, 3.9], [-0.02, 7.4], [0.22, 5.6], [0.55, 5.2], [0.85, 4.2], [1, 3.8], [1.08, 2.0]],
+    ts: [-0.14, -0.02, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1, 1.08],
+  },
+  fore: {
+    f: [[-0.05, 2.6], [0.02, 4.1], [0.25, 4.6], [0.6, 3.5], [1, 2.6], [1.05, 1.6]],
+    b: [[-0.05, 2.6], [0.02, 3.9], [0.25, 4.4], [0.6, 3.2], [1, 2.5], [1.05, 1.6]],
+    l: [[-0.05, 2.6], [0.02, 4.3], [0.25, 4.8], [0.6, 3.6], [1, 2.8], [1.05, 1.7]],
+    ts: [-0.05, 0.02, 0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.05],
+  },
+  // buste : ventre/poitrine devant, dos et fessiers derrière, largeur d'épaules sur les côtés
+  torso: {
+    f: [[-0.24, 3.4], [-0.16, 8.0], [0, 10.3], [0.15, 10.5], [0.35, 9.8], [0.55, 10.3], [0.72, 12.5], [0.86, 11.6], [0.97, 8.0], [1.08, 2.8]],
+    b: [[-0.24, 3.4], [-0.16, 10.3], [-0.03, 12.8], [0.12, 10.9], [0.3, 8.2], [0.5, 9.1], [0.72, 11.2], [0.9, 10.3], [1.02, 6.8], [1.1, 2.8]],
+    l: [[-0.24, 8], [-0.12, 16.5], [0.05, 17], [0.35, 13.8], [0.55, 15.1], [0.78, 18.6], [0.92, 20.2], [1.0, 16.5], [1.08, 5.5]],
+    ts: [-0.24, -0.16, -0.06, 0.04, 0.15, 0.28, 0.4, 0.55, 0.68, 0.8, 0.9, 0.98, 1.05, 1.1],
+  },
+  neck: {
+    f: [[0, 4.6], [1, 4]],
+    b: [[0, 4.6], [1, 4]],
+    l: [[0, 4.8], [1, 4.2]],
+    ts: [0, 0.5, 1],
+  },
+};
+
+const PSI = Array.from({ length: 36 }, (_, i) => (i * Math.PI * 2) / 36);
+const COS = PSI.map(Math.cos);
+const SIN = PSI.map(Math.sin);
+
+interface Seg3 {
+  id: string;
+  kind: SegKind;
+  a: V3;
+  b: V3;
+  /** direction « avant » du segment (perpendiculaire à l'os) */
+  front: V3;
+  /** côté du corps : +1 proche, -1 éloigné (vue de côté), 0 = axe du corps */
+  side: number;
+  bend?: number;
 }
-const frame = (a: V, b: V, bend = 0): Frame => {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const d: V = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-  return { a, d, n: [-d[1], d[0]], len, bend };
+
+interface Body3 {
+  segs: Seg3[];
+  head: V3;
+  neckBase: V3;
+  face: V3;
+  pelvis: V3;
+  hands: { wrist: V3; elbow: V3; end?: V3; side: number }[];
+  feet: { ankle: V3; toe: V3; side: number }[];
+  wristN: V3;
+  wristF: V3;
+  kneeN: V3;
+  kneeF: V3;
+  toeN: V3;
+  torsoFront: V3;
+  torsoA: V3;
+  torsoB: V3;
+  spine: number;
+}
+
+const pivotCache = new WeakMap<Anim, number>();
+function pivotOf(anim: Anim): number {
+  const c = pivotCache.get(anim);
+  if (c !== undefined) return c;
+  const xs = anim.keys.map((k) => {
+    const j = solve(k, anim.view ?? 'side');
+    return anim.view === 'front' && j.hipL ? (j.hip[0] + j.hipL[0]) / 2 : (j.hip[0] + j.shoulder[0]) / 2;
+  });
+  const p = xs.reduce((a, b) => a + b, 0) / xs.length;
+  pivotCache.set(anim, p);
+  return p;
+}
+
+/** Place le squelette en 3D (x = avant, y = haut, z = côté). */
+export function body3(anim: Anim, pose: Pose): Body3 {
+  const view = anim.view ?? 'side';
+  const j = solve(pose, view);
+  const px = pivotOf(anim);
+  if (view === 'side') {
+    const P = (v: V, z: number): V3 => [v[0], v[1], z];
+    const inPlane = (a: V, b: V, sgn: number): V3 => {
+      const d = norm3([b[0] - a[0], b[1] - a[1], 0]);
+      return [-d[1] * sgn, d[0] * sgn, 0];
+    };
+    const zl = 8.5;
+    const za = 16.5;
+    const pelvis = P(j.hip, 0);
+    const shoulderMid = P(j.shoulder, 0);
+    const torsoFront = inPlane(j.hip, j.shoulder, -1);
+    const headAxis = norm3(sub3(P(j.head, 0), shoulderMid));
+    const neckBase: V3 = [shoulderMid[0] + headAxis[0] * 2 - torsoFront[0] * 2, shoulderMid[1] + headAxis[1] * 2 - torsoFront[1] * 2, 0];
+    const segs: Seg3[] = [
+      { id: 'thighF', kind: 'thigh', a: P(j.hip, -zl), b: P(j.knee2, -zl), front: inPlane(j.hip, j.knee2, 1), side: -1 },
+      { id: 'shinF', kind: 'shin', a: P(j.knee2, -zl), b: P(j.ankle2, -zl), front: inPlane(j.knee2, j.ankle2, 1), side: -1 },
+      { id: 'upperF', kind: 'upper', a: P(j.shoulder, -za), b: P(j.elbow2, -za), front: inPlane(j.shoulder, j.elbow2, 1), side: -1 },
+      { id: 'foreF', kind: 'fore', a: P(j.elbow2, -za), b: P(j.wrist2, -za), front: inPlane(j.elbow2, j.wrist2, 1), side: -1 },
+      { id: 'torso', kind: 'torso', a: pelvis, b: shoulderMid, front: torsoFront, side: 0, bend: j.spine },
+      { id: 'neck', kind: 'neck', a: neckBase, b: [j.head[0] - headAxis[0] * 6, j.head[1] - headAxis[1] * 6, 0], front: [-headAxis[1], headAxis[0], 0].map((v) => -v) as V3, side: 0 },
+      { id: 'thighN', kind: 'thigh', a: P(j.hip, zl), b: P(j.knee, zl), front: inPlane(j.hip, j.knee, 1), side: 1 },
+      { id: 'shinN', kind: 'shin', a: P(j.knee, zl), b: P(j.ankle, zl), front: inPlane(j.knee, j.ankle, 1), side: 1 },
+      { id: 'upperN', kind: 'upper', a: P(j.shoulder, za), b: P(j.elbow, za), front: inPlane(j.shoulder, j.elbow, 1), side: 1 },
+      { id: 'foreN', kind: 'fore', a: P(j.elbow, za), b: P(j.wrist, za), front: inPlane(j.elbow, j.wrist, 1), side: 1 },
+    ];
+    return {
+      segs,
+      head: P(j.head, 0),
+      neckBase,
+      face: [headAxis[1], -headAxis[0], 0],
+      pelvis,
+      hands: [
+        { wrist: P(j.wrist2, -za), elbow: P(j.elbow2, -za), side: -1 },
+        { wrist: P(j.wrist, za), elbow: P(j.elbow, za), end: j.handEnd ? P(j.handEnd, za) : undefined, side: 1 },
+      ],
+      feet: [
+        { ankle: P(j.ankle2, -zl), toe: P(j.toe2, -zl), side: -1 },
+        { ankle: P(j.ankle, zl), toe: P(j.toe, zl), side: 1 },
+      ],
+      wristN: P(j.wrist, za),
+      wristF: P(j.wrist2, -za),
+      kneeN: P(j.knee, zl),
+      kneeF: P(j.knee2, -zl),
+      toeN: P(j.toe, zl),
+      torsoFront,
+      torsoA: pelvis,
+      torsoB: shoulderMid,
+      spine: j.spine,
+    };
+  }
+  // vue de face : x image → côté (z), avancée éventuelle du buste penché (fs < 1)
+  const lean = L.torso * Math.sqrt(Math.max(0, 1 - (pose.fs ?? 1) ** 2));
+  const hipY = j.hip[1];
+  const F = (v: V, fwd = 0): V3 => {
+    const up = Math.max(0, Math.min(1, (v[1] - hipY) / L.torso));
+    return [px + fwd + lean * up, v[1], px - v[0]];
+  };
+  const fwdArm = 3;
+  const hipN = F(j.hip);
+  const hipF = F(j.hipL ?? j.hip);
+  const shN = F(j.shoulder, fwdArm);
+  const shF = F(j.shoulderL ?? j.shoulder, fwdArm);
+  const pelvis: V3 = [(hipN[0] + hipF[0]) / 2, (hipN[1] + hipF[1]) / 2, (hipN[2] + hipF[2]) / 2];
+  const shoulderMid: V3 = [(shN[0] + shF[0]) / 2 - fwdArm, (shN[1] + shF[1]) / 2, (shN[2] + shF[2]) / 2];
+  const fwd: V3 = [1, 0, 0];
+  const tDir = norm3(sub3(shoulderMid, pelvis));
+  const torsoFront = perp3(fwd, tDir);
+  const head = F(j.head);
+  const headAxis = norm3(sub3(head, shoulderMid));
+  const neckBase: V3 = [shoulderMid[0] + headAxis[0] * 3, shoulderMid[1] + headAxis[1] * 3, shoulderMid[2] + headAxis[2] * 3];
+  const seg = (id: string, kind: SegKind, a: V3, b: V3, side: number): Seg3 => ({ id, kind, a, b, front: perp3(fwd, norm3(sub3(b, a))), side });
+  const kneeN = F(j.knee);
+  const kneeF = F(j.knee2);
+  const ankleN = F(j.ankle);
+  const ankleF = F(j.ankle2);
+  const elN = F(j.elbow, fwdArm);
+  const elF = F(j.elbow2, fwdArm);
+  const wrN = F(j.wrist, fwdArm);
+  const wrF = F(j.wrist2, fwdArm);
+  const footFwd = (a: V3, t: V): V3 => [a[0] + 11, t[1], a[2] + (px - t[0] - a[2]) * 0.4];
+  return {
+    segs: [
+      seg('thighF', 'thigh', hipF, kneeF, -1),
+      seg('shinF', 'shin', kneeF, ankleF, -1),
+      seg('upperF', 'upper', shF, elF, -1),
+      seg('foreF', 'fore', elF, wrF, -1),
+      { id: 'torso', kind: 'torso', a: pelvis, b: shoulderMid, front: torsoFront, side: 0 },
+      { id: 'neck', kind: 'neck', a: neckBase, b: [head[0] - headAxis[0] * 6, head[1] - headAxis[1] * 6, head[2] - headAxis[2] * 6], front: perp3(fwd, headAxis), side: 0 },
+      seg('thighN', 'thigh', hipN, kneeN, 1),
+      seg('shinN', 'shin', kneeN, ankleN, 1),
+      seg('upperN', 'upper', shN, elN, 1),
+      seg('foreN', 'fore', elN, wrN, 1),
+    ],
+    head,
+    neckBase,
+    face: perp3(fwd, headAxis),
+    pelvis,
+    hands: [
+      { wrist: wrF, elbow: elF, side: -1 },
+      { wrist: wrN, elbow: elN, end: j.handEnd ? F(j.handEnd, fwdArm) : undefined, side: 1 },
+    ],
+    feet: [
+      { ankle: ankleF, toe: footFwd(ankleF, j.toe2), side: -1 },
+      { ankle: ankleN, toe: footFwd(ankleN, j.toe), side: 1 },
+    ],
+    wristN: wrN,
+    wristF: wrF,
+    kneeN,
+    kneeF,
+    toeN: footFwd(ankleN, j.toe),
+    torsoFront,
+    torsoA: pelvis,
+    torsoB: shoulderMid,
+    spine: j.spine,
+  };
+}
+
+interface Cam {
+  c: number;
+  s: number;
+  px: number;
+  dir: V3;
+}
+const camera = (anim: Anim, yawDeg: number): Cam => {
+  const r = (yawDeg * Math.PI) / 180;
+  return { c: Math.cos(r), s: Math.sin(r), px: pivotOf(anim), dir: [Math.sin(r), 0, Math.cos(r)] };
 };
-/** point à la position t le long de l'os, décalé de `off` vers la gauche (négatif = droite) */
-const at = (f: Frame, t: number, off: number): V => {
-  const b = f.bend * Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
-  return [f.a[0] + f.d[0] * f.len * t + f.n[0] * (off + b), f.a[1] + f.d[1] * f.len * t + f.n[1] * (off + b)];
-};
+/** projection orthographique : rotation autour de l'axe vertical passant par le pivot */
+const proj = (cam: Cam, p: V3): V => [cam.px + (p[0] - cam.px) * cam.c - p[2] * cam.s, p[1]];
+const depthOf = (cam: Cam, p: V3) => (p[0] - cam.px) * cam.s + p[2] * cam.c;
+const projDir = (cam: Cam, v: V3): V => [v[0] * cam.c - v[2] * cam.s, v[1]];
 
 /** Contour fermé lissé (Catmull-Rom → Bézier) en coordonnées SVG. */
 function smooth(pts: V[]): string {
@@ -421,282 +643,661 @@ function smooth(pts: V[]): string {
   return d + 'Z';
 }
 
-function shape(f: Frame, prof: Profile, scale = 1): string {
-  const left = prof.l.map(([t, w]) => at(f, t, w * scale));
-  const right = [...prof.r].reverse().map(([t, w]) => at(f, t, -w * scale));
-  return smooth([...left, ...right]);
+/** Géométrie projetée d'un segment : contour et fonction de décalage pour les muscles. */
+interface SegGeo {
+  seg: Seg3;
+  path: string;
+  depth: number;
+  /** point écran à la position t avec un décalage o (cm) le long de la normale gauche */
+  pointAt: (t: number, o: number) => V;
+  /** décalage écran et visibilité d'un point de surface d'angle ψ (indice dans PSI) à la position t */
+  surface: (t: number, k: number) => { o: number; vis: number };
+  len: number;
 }
 
-/**
- * Zone musculaire : bande entre deux fractions de largeur (fo, fi) d'un côté du segment,
- * de t0 à t1. Une fraction négative passe de l'autre côté de l'axe.
- */
-function band(f: Frame, prof: Profile, side: 'l' | 'r', t0: number, t1: number, fi: number, fo: number, scale = 1): string {
-  const sgn = side === 'l' ? 1 : -1;
-  const other = side === 'l' ? prof.r : prof.l;
-  const own = prof[side];
-  const off = (t: number, fr: number) => sgn * (fr >= 0 ? fr * widthAt(own, t) : fr * widthAt(other, t)) * scale;
-  const steps = 6;
-  const ts = Array.from({ length: steps + 1 }, (_, i) => t0 + ((t1 - t0) * i) / steps);
-  const outer = ts.map((t) => at(f, t, off(t, fo * (0.92 + 0.08 * Math.sin((Math.PI * (t - t0)) / (t1 - t0 || 1))))));
-  const inner = [...ts].reverse().map((t) => at(f, t, off(t, fi)));
-  return smooth([...outer, ...inner]);
+function segGeo(cam: Cam, seg: Seg3): SegGeo {
+  const sec = SECTION[seg.kind];
+  const A = proj(cam, seg.a);
+  const B = proj(cam, seg.b);
+  let dx = B[0] - A[0];
+  let dy = B[1] - A[1];
+  let len = Math.hypot(dx, dy);
+  const bone3 = norm3(sub3(seg.b, seg.a));
+  if (len < 1.5) {
+    // segment pointé vers la caméra : on garde une direction stable
+    const pd = projDir(cam, bone3);
+    const l2 = Math.hypot(pd[0], pd[1]) || 1;
+    dx = pd[0] / l2;
+    dy = pd[1] / l2;
+    len = Math.max(len, 1.5);
+  } else {
+    dx /= len;
+    dy /= len;
+  }
+  const nL: V = [-dy, dx];
+  const front = seg.front;
+  const lat = norm3(cross3(bone3, front));
+  const pf = projDir(cam, front);
+  const pl = projDir(cam, lat);
+  const af = pf[0] * nL[0] + pf[1] * nL[1];
+  const al = pl[0] * nL[0] + pl[1] * nL[1];
+  const cf = dot3(front, cam.dir);
+  const cl = dot3(lat, cam.dir);
+  const bend = (seg.bend ?? 0) * -af; // dos rond = vers l'arrière
+  const pointAt = (t: number, o: number): V => {
+    const b = bend * Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
+    return [A[0] + dx * len * t + nL[0] * (o + b), A[1] + dy * len * t + nL[1] * (o + b)];
+  };
+  const surface = (t: number, k: number) => {
+    const c = COS[k];
+    const s = SIN[k];
+    const rf = c >= 0 ? widthAt(sec.f, t) : widthAt(sec.b, t);
+    const rl = widthAt(sec.l, t);
+    return { o: rf * c * af + rl * s * al, vis: c * cf + s * cl };
+  };
+  const left: V[] = [];
+  const right: V[] = [];
+  for (const t of sec.ts) {
+    let hi = -Infinity;
+    let lo = Infinity;
+    for (let k = 0; k < 36; k++) {
+      const { o } = surface(t, k);
+      if (o > hi) hi = o;
+      if (o < lo) lo = o;
+    }
+    left.push(pointAt(t, hi));
+    right.push(pointAt(t, lo));
+  }
+  const path = smooth([...left, ...right.reverse()]);
+  const depth = (depthOf(cam, seg.a) + depthOf(cam, seg.b)) / 2;
+  return { seg, path, depth, pointAt, surface, len };
 }
 
-type Tint = 'p' | 's' | undefined;
+/** Zone musculaire visible sur un segment : angle central (rad) et demi-ouverture. */
+function muscleBand(g: SegGeo, t0: number, t1: number, psi0: number, span: number): { path: string; center: V; area: number } | null {
+  const steps = 7;
+  const ks: number[] = [];
+  for (let k = 0; k < 36; k++) {
+    let d = PSI[k] - psi0;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) <= span) ks.push(k);
+  }
+  const top: V[] = [];
+  const bot: V[] = [];
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i <= steps; i++) {
+    const t = t0 + ((t1 - t0) * i) / steps;
+    let hi = -Infinity;
+    let lo = Infinity;
+    for (const k of ks) {
+      const { o, vis } = g.surface(t, k);
+      if (vis <= 0.04) continue;
+      if (o > hi) hi = o;
+      if (o < lo) lo = o;
+    }
+    if (hi === -Infinity) {
+      if (top.length) break; // on garde la première portion continue
+      continue;
+    }
+    if (hi - lo < 0.6) {
+      const m = (hi + lo) / 2;
+      hi = m + 0.3;
+      lo = m - 0.3;
+    }
+    top.push(g.pointAt(t, hi));
+    bot.push(g.pointAt(t, lo));
+    area += (hi - lo) * ((t1 - t0) / steps) * g.len;
+    const c = g.pointAt(t, (hi + lo) / 2);
+    cx += c[0];
+    cy += c[1];
+  }
+  if (top.length < 2 || area < 6) return null;
+  return { path: smooth([...top, ...bot.reverse()]), center: [cx / top.length, cy / top.length], area };
+}
 
-export function Figure({ anim, pose, primary = [], secondary = [], small }: { anim: Anim; pose: Pose; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; small?: boolean }) {
-  const uid = useId().replace(/:/g, '');
-  const view = anim.view ?? 'side';
-  const front = view === 'front';
-  const j = solve(pose, view);
-  const tint = (m: MuscleGroupId): Tint => (primary.includes(m) ? 'p' : secondary.includes(m) ? 's' : undefined);
-  const muscleFill = (t: Tint) => (t === 'p' ? `url(#mp-${uid})` : `url(#ms-${uid})`);
+interface MuscleDef {
+  m: MuscleGroupId;
+  kind: SegKind;
+  t: [number, number];
+  /** angle autour de l'os (0 = avant, π = arrière) ou côté intérieur/latéral */
+  psi: number | 'inner';
+  span: number;
+}
+const D = Math.PI / 180;
+const MUSCLE_DEFS: MuscleDef[] = [
+  { m: 'chest', kind: 'torso', t: [0.6, 0.95], psi: 0, span: 62 * D },
+  { m: 'abs', kind: 'torso', t: [0.06, 0.56], psi: 0, span: 32 * D },
+  { m: 'obliques', kind: 'torso', t: [0.16, 0.54], psi: 78 * D, span: 26 * D },
+  { m: 'obliques', kind: 'torso', t: [0.16, 0.54], psi: -78 * D, span: 26 * D },
+  { m: 'lats', kind: 'torso', t: [0.42, 0.86], psi: 128 * D, span: 30 * D },
+  { m: 'lats', kind: 'torso', t: [0.42, 0.86], psi: -128 * D, span: 30 * D },
+  { m: 'traps', kind: 'torso', t: [0.8, 1.07], psi: Math.PI, span: 70 * D },
+  { m: 'lower_back', kind: 'torso', t: [0.12, 0.46], psi: Math.PI, span: 30 * D },
+  { m: 'glutes', kind: 'torso', t: [-0.18, 0.14], psi: Math.PI, span: 72 * D },
+  { m: 'quads', kind: 'thigh', t: [0.08, 0.9], psi: 0, span: 78 * D },
+  { m: 'hamstrings', kind: 'thigh', t: [0.1, 0.92], psi: Math.PI, span: 62 * D },
+  { m: 'adductors', kind: 'thigh', t: [0.05, 0.62], psi: 'inner', span: 40 * D },
+  { m: 'calves', kind: 'shin', t: [0.06, 0.66], psi: Math.PI, span: 74 * D },
+  { m: 'biceps', kind: 'upper', t: [0.3, 0.88], psi: 0, span: 58 * D },
+  { m: 'triceps', kind: 'upper', t: [0.22, 0.9], psi: Math.PI, span: 74 * D },
+  { m: 'shoulders', kind: 'upper', t: [-0.13, 0.36], psi: 0, span: Math.PI },
+  { m: 'forearms', kind: 'fore', t: [0.02, 0.72], psi: 0, span: Math.PI },
+];
 
-  // ----- repères des segments -----
-  const pelvis: V = front && j.hipL ? [(j.hip[0] + j.hipL[0]) / 2, (j.hip[1] + j.hipL[1]) / 2] : j.hip;
-  const shoulderMid: V = front && j.shoulderL ? [(j.shoulder[0] + j.shoulderL[0]) / 2, (j.shoulder[1] + j.shoulderL[1]) / 2] : j.shoulder;
-  // le haut du buste dépasse un peu l'articulation de l'épaule
-  const torsoF = frame(pelvis, shoulderMid, front ? 0 : -j.spine);
-  const tProf = front ? PROF.torsoFront : PROF.torso;
-  const hipN = j.hip;
-  const hipF = front && j.hipL ? j.hipL : j.hip;
-  const shN = j.shoulder;
-  const shF = front && j.shoulderL ? j.shoulderL : j.shoulder;
-  const thighN = frame(hipN, j.knee);
-  const shinN = frame(j.knee, j.ankle);
-  const thighF = frame(hipF, j.knee2);
-  const shinF = frame(j.knee2, j.ankle2);
-  const upperN = frame(shN, j.elbow);
-  const foreN = frame(j.elbow, j.wrist);
-  const upperF = frame(shF, j.elbow2);
-  const foreF = frame(j.elbow2, j.wrist2);
-  const headAxis = frame(shoulderMid, j.head);
-  const neckBase = at(torsoF, front ? 1.0 : 1.02, front ? 0 : 2.5);
-  const neckF = frame(neckBase, at(headAxis, 0.62, 0));
+export interface MuscleLabel {
+  m: MuscleGroupId;
+  tint: 'p' | 's';
+  /** position dans le cadre (0-1) */
+  x: number;
+  y: number;
+}
 
-  // ----- muscles -----
-  type Part = { d: string; t: Tint; key: string };
-  const torsoMuscles = (): Part[] => {
-    const out: Part[] = [];
-    const add = (m: MuscleGroupId, d: string, k: string) => {
-      const t = tint(m);
-      if (t) out.push({ d, t, key: k });
-    };
-    if (!front) {
-      add('glutes', band(torsoF, tProf, 'l', -0.17, 0.14, 0.3, 1), 'glu');
-      add('lower_back', band(torsoF, tProf, 'l', 0.12, 0.46, 0.5, 0.98), 'lb');
-      add('lats', band(torsoF, tProf, 'l', 0.42, 0.86, 0.35, 0.98), 'lat');
-      add('traps', band(torsoF, tProf, 'l', 0.8, 1.07, 0.35, 0.98), 'trap');
-      add('abs', band(torsoF, tProf, 'r', 0.06, 0.56, 0.5, 0.98), 'abs');
-      add('chest', band(torsoF, tProf, 'r', 0.58, 0.95, 0.4, 0.98), 'pec');
-      add('obliques', band(torsoF, tProf, 'r', 0.16, 0.52, -0.2, 0.45), 'obl');
-    } else {
-      for (const s of ['l', 'r'] as const) {
-        add('chest', band(torsoF, tProf, s, 0.62, 0.93, 0.07, 0.82), `pec${s}`);
-        add('obliques', band(torsoF, tProf, s, 0.14, 0.55, 0.62, 0.97), `obl${s}`);
-        add('lats', band(torsoF, tProf, s, 0.5, 0.8, 0.82, 1), `lat${s}`);
-        add('traps', band(torsoF, tProf, s, 0.94, 1.06, 0.15, 0.62), `trap${s}`);
-        add('glutes', band(torsoF, tProf, s, -0.18, 0.06, 0.62, 1), `glu${s}`);
+interface ViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const vbCache = new WeakMap<Anim, Map<string, ViewBox>>();
+const aspectCache = new WeakMap<Anim, number>();
+
+function rawBox(anim: Anim, yaw: number): ViewBox {
+  const cam = camera(anim, yaw);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const total = cycleLength(anim);
+  for (let i = 0; i <= 12; i++) {
+    const b = body3(anim, poseAt(anim, (total * i) / 12).pose);
+    for (const s of b.segs) {
+      for (const p of [s.a, s.b]) {
+        const q = proj(cam, p);
+        xs.push(X(q));
+        ys.push(Y(q));
       }
-      add('abs', band(torsoF, tProf, 'l', 0.12, 0.58, -0.32, 0.32), 'abs');
     }
-    return out;
-  };
-  const legMuscles = (th: Frame, sh: Frame, inner: 'l' | 'r', far: boolean): Part[] => {
-    const out: Part[] = [];
-    const add = (m: MuscleGroupId, d: string, k: string) => {
-      const t = tint(m);
-      if (t) out.push({ d, t, key: k + (far ? 'f' : 'n') });
-    };
-    if (!front) {
-      add('quads', band(th, PROF.thigh, 'l', 0.08, 0.9, -0.15, 0.98), 'q');
-      add('hamstrings', band(th, PROF.thigh, 'r', 0.1, 0.92, 0.05, 0.98), 'h');
-      add('adductors', band(th, PROF.thigh, 'r', 0.05, 0.55, -0.25, 0.25), 'ad');
-      add('calves', band(sh, PROF.shin, 'r', 0.06, 0.66, 0.1, 0.98), 'c');
+    const h = proj(cam, b.head);
+    xs.push(X(h) - 11, X(h) + 11);
+    ys.push(Y(h) - 13);
+    for (const f of b.feet) xs.push(X(proj(cam, f.toe)));
+  }
+  for (const pr of anim.props ?? []) {
+    if (pr.kind === 'box' || pr.kind === 'table') {
+      for (const x of [pr.x, pr.x + pr.w]) for (const z of [-20, 20]) xs.push(X(proj(cam, [x, 0, z])));
+      ys.push(FLOOR - pr.h - ('y' in pr && pr.y ? pr.y : 0));
+    } else if (pr.kind === 'bar') ys.push(FLOOR - pr.y - 6);
+  }
+  ys.push(FLOOR + 6);
+  const pad = 16;
+  const x0 = Math.min(...xs) - pad;
+  const y0 = Math.min(...ys) - pad;
+  return { x: x0, y: y0, w: Math.max(120, Math.max(...xs) + pad - x0), h: Math.max(...ys) - y0 };
+}
+
+/** Rapport largeur/hauteur fixe pour une animation (le cadre ne saute pas pendant la rotation). */
+export function animAspect(anim: Anim): number {
+  const c = aspectCache.get(anim);
+  if (c) return c;
+  const b = rawBox(anim, defaultYaw(anim));
+  const a = b.w / b.h > 1.6 ? 16 / 9 : 4 / 3;
+  aspectCache.set(anim, a);
+  return a;
+}
+
+/** Cadrage pour un angle de vue (cache par tranche de 15°, interpolé entre deux tranches). */
+export function animViewBox(anim: Anim, yaw = defaultYaw(anim), margin = 0): ViewBox {
+  let m = vbCache.get(anim);
+  if (!m) {
+    m = new Map();
+    vbCache.set(anim, m);
+  }
+  const wide = labelsOnTop(anim);
+  // étiquettes : colonnes à gauche et à droite (corps vertical) ou rangée au-dessus (corps allongé)
+  const ratio = wide ? animAspect(anim) / (1 + margin) : animAspect(anim);
+  const fit = (yy: number): ViewBox => {
+    const key = `${yy}`;
+    let b = m!.get(key);
+    if (!b) {
+      b = rawBox(anim, yy);
+      m!.set(key, b);
+    }
+    let { x, y, w, h } = b;
+    if (wide && margin) {
+      y -= h * margin;
+      h *= 1 + margin;
+    } else if (margin) {
+      // colonnes d'étiquettes : place libre de chaque côté du corps
+      const nw = w * (1 + margin * 2.2);
+      x -= (nw - w) / 2;
+      w = nw;
+    }
+    if (w / h < ratio) {
+      const nw = h * ratio;
+      x -= (nw - w) / 2;
+      w = nw;
     } else {
-      const outer = inner === 'l' ? 'r' : 'l';
-      add('quads', band(th, PROF.thigh, outer, 0.08, 0.88, -0.55, 0.9), 'q');
-      add('adductors', band(th, PROF.thigh, inner, 0.04, 0.6, 0.35, 0.98), 'ad');
-      add('hamstrings', band(th, PROF.thigh, inner, 0.6, 0.9, 0.2, 0.9), 'h');
-      add('calves', band(sh, PROF.shin, outer, 0.06, 0.6, -0.1, 0.95), 'c');
-      add('calves', band(sh, PROF.shin, inner, 0.06, 0.6, 0.2, 0.95), 'c2');
+      const nh = w / ratio;
+      y -= nh - h;
+      h = nh;
+    }
+    return { x, y, w, h };
+  };
+  const lo = Math.floor(yaw / 15) * 15;
+  const k = (yaw - lo) / 15;
+  const a = fit(((lo % 360) + 360) % 360);
+  const b = fit((((lo + 15) % 360) + 360) % 360);
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k };
+}
+
+export const labelsOnTop = (anim: Anim) => animAspect(anim) > 1.6;
+
+export const defaultYaw = (anim: Anim) => (anim.view === 'front' ? 70 : 25);
+
+export const viewName = (yaw: number) => {
+  const y = ((yaw % 360) + 360) % 360;
+  if (y < 12 || y > 348) return 'Vue de côté';
+  if (Math.abs(y - 90) < 15) return 'Vue de face';
+  if (Math.abs(y - 270) < 15) return 'Vue de dos';
+  if (Math.abs(y - 180) < 12) return 'Vue de côté (gauche)';
+  return y < 180 ? 'Vue de trois quarts avant' : 'Vue de trois quarts arrière';
+};
+
+interface Built {
+  svg: ReactElement;
+  labels: MuscleLabel[];
+  vb: ViewBox;
+}
+
+/** Construit l'image du mannequin pour une pose et un angle de vue. */
+export function buildFigure(opts: { anim: Anim; pose: Pose; yaw: number; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; small?: boolean; uid: string; margin?: number }): Built {
+  const { anim, pose, yaw, primary = [], secondary = [], small, uid, margin = 0 } = opts;
+  const cam = camera(anim, yaw);
+  const body = body3(anim, pose);
+  const vb = animViewBox(anim, yaw, margin);
+  const tint = (m: MuscleGroupId): 'p' | 's' | undefined => (primary.includes(m) ? 'p' : secondary.includes(m) ? 's' : undefined);
+  const OUT = '#08080a';
+
+  const geos = body.segs.map((s) => segGeo(cam, s));
+  const geo = (id: string) => geos.find((g) => g.seg.id === id)!;
+
+  // ----- muscles par segment -----
+  const best = new Map<MuscleGroupId, { center: V; area: number }>();
+  const musclesOf = (g: SegGeo) => {
+    const out: { d: string; t: 'p' | 's'; key: string }[] = [];
+    for (const def of MUSCLE_DEFS) {
+      if (def.kind !== g.seg.kind) continue;
+      const t = tint(def.m);
+      if (!t) continue;
+      let psi: number;
+      if (def.psi === 'inner') {
+        // côté intérieur de la cuisse : vers l'axe du corps
+        const inner: V3 = [0, 0, -Math.sign(g.seg.side || 1)];
+        const lat = norm3(cross3(norm3(sub3(g.seg.b, g.seg.a)), g.seg.front));
+        psi = Math.atan2(dot3(inner, lat), dot3(inner, g.seg.front));
+      } else psi = def.psi;
+      const band = muscleBand(g, def.t[0], def.t[1], psi, def.span);
+      if (!band) continue;
+      out.push({ d: band.path, t, key: `${def.m}-${psi.toFixed(2)}` });
+      const prev = best.get(def.m);
+      // l'étiquette se place sur la zone la plus visible (côté proche de préférence)
+      const score = band.area * (1 + 0.4 * Math.sign(g.depth));
+      if (!prev || score > prev.area) best.set(def.m, { center: band.center, area: score });
     }
     return out;
   };
-  const armMuscles = (up: Frame, fo: Frame, far: boolean): Part[] => {
-    const out: Part[] = [];
-    const add = (m: MuscleGroupId, d: string, k: string) => {
-      const t = tint(m);
-      if (t) out.push({ d, t, key: k + (far ? 'f' : 'n') });
-    };
-    add('biceps', band(up, PROF.upper, 'l', 0.3, 0.88, front ? -0.5 : 0, 0.98), 'bi');
-    if (!front) add('triceps', band(up, PROF.upper, 'r', 0.22, 0.9, 0, 0.98), 'tri');
-    add('shoulders', band(up, PROF.upper, 'l', -0.13, 0.38, -0.98, 0.99), 'del');
-    add('forearms', band(fo, PROF.fore, 'l', 0.02, 0.72, -0.95, 0.98), 'fa');
-    return out;
-  };
 
-  // ----- pieds, mains, tête -----
-  const footPath = (ankle: V, toe: V): string => {
-    const f = frame(ankle, toe);
-    if (front) return smooth([at(f, -0.3, 3.2), at(f, 0.5, 4.2), at(f, 1.1, 3.4), at(f, 1.15, -3.4), at(f, 0.5, -4.2), at(f, -0.3, -3.2)]);
-    // f.n pointe vers le dessus du pied quand le pied est à plat vers la droite
-    return smooth([at(f, -0.32, -2.6), at(f, -0.28, 2.6), at(f, 0.05, 4.4), at(f, 0.45, 3.2), at(f, 0.9, 1.8), at(f, 1.04, 0), at(f, 1.0, -2.6), at(f, 0.5, -3)]);
-  };
-  const handPath = (wrist: V, dirFrom: V, grip: boolean): string => {
-    const f = frame(dirFrom, wrist);
-    const g = frame(wrist, [wrist[0] + f.d[0], wrist[1] + f.d[1]]);
-    g.len = 1;
-    return grip
-      ? smooth([at(g, -0.5, 3.2), at(g, 2.5, 4.2), at(g, 5.5, 3.2), at(g, 6, -1), at(g, 4, -3.6), at(g, 0, -3)])
-      : smooth([at(g, -0.5, 3), at(g, 4, 3.6), at(g, 8.5, 2.4), at(g, 9.5, 0), at(g, 8.5, -2.6), at(g, 4, -3.4), at(g, -0.5, -2.8)]);
-  };
-  const hu = headAxis.d; // axe cou → tête
-  const face: V = [hu[1], -hu[0]]; // à droite de l'axe = direction du regard
-  const hp = (u: number, f: number): V => [j.head[0] + hu[0] * u + face[0] * f, j.head[1] + hu[1] * u + face[1] * f];
-  const headPath = front
-    ? smooth([hp(-9, 0), hp(-7, 6), hp(0, 8.6), hp(7, 7.6), hp(11, 0), hp(7, -7.6), hp(0, -8.6), hp(-7, -6)])
-    : smooth([hp(-8.5, 1), hp(-6, 6.5), hp(-1.5, 8.6), hp(1, 10.6), hp(3, 8.8), hp(7.5, 7.2), hp(11, 1), hp(9, -6.5), hp(2, -9.5), hp(-5, -7)]);
+  // ----- éléments par profondeur -----
+  type Item = { depth: number; order: number; el: ReactElement };
+  const items: Item[] = [];
+  const maxDepth = Math.max(...geos.map((g) => g.depth), depthOf(cam, body.head));
+  // ombrage selon l'éloignement par rapport à la partie la plus proche de la caméra
+  const shadeFor = (depth: number) => Math.max(0, Math.min(0.4, (maxDepth - depth - 14) / 44));
 
-  const grip = !!anim.weight;
-  const skinN = `url(#sk-${uid})`;
-  const skinF = `url(#skf-${uid})`;
-  const OUT = '#08080a';
-  const outline = (d: string, k: string) => <path key={k} d={d} fill={OUT} stroke={OUT} strokeWidth={2.6} strokeLinejoin="round" />;
-  const fill = (d: string, f: string, k: string) => <path key={k} d={d} fill={f} />;
-
-  // groupes de profondeur : éloigné → proche
-  const farLeg = [shape(thighF, PROF.thigh), shape(shinF, PROF.shin)];
-  const farArm = [shape(upperF, PROF.upper), shape(foreF, PROF.fore), handPath(j.wrist2, j.elbow2, grip)];
-  const farFoot = footPath(j.ankle2, j.toe2);
-  const torsoD = shape(torsoF, tProf);
-  const neckD = shape(neckF, PROF.neck);
-  const nearLeg = [shape(thighN, PROF.thigh), shape(shinN, PROF.shin)];
-  const nearArm = [shape(upperN, PROF.upper), shape(foreN, PROF.fore), handPath(j.wrist, j.elbow, grip)];
-  const nearFoot = footPath(j.ankle, j.toe);
-  const farSkin = front ? skinN : skinF;
-
-  const group = (shapes: string[], skin: string, muscles: Part[], key: string, shade?: string[]) => (
-    <g key={key}>
-      {shapes.map((d, i) => outline(d, `o${i}`))}
-      {shapes.map((d, i) => fill(d, skin, `f${i}`))}
-      {shade?.map((d, i) => <path key={`sh${i}`} d={d} fill="#000" opacity={0.13} />)}
-      {muscles.map((m) => (
-        <g key={m.key}>
-          <path d={m.d} fill={muscleFill(m.t)} />
-          <path d={m.d} fill={`url(#fib-${uid})`} opacity={0.35} />
+  const limbGroup = (ids: string[], extra: string[], key: string, order: number) => {
+    const gs = ids.map(geo);
+    const depth = gs.reduce((a, g) => a + g.depth, 0) / gs.length;
+    const shade = shadeFor(depth);
+    const muscles = gs.flatMap(musclesOf);
+    const shapes = [...gs.map((g) => g.path), ...extra];
+    items.push({
+      depth,
+      order,
+      el: (
+        <g key={key}>
+          {shapes.map((d, i) => (
+            <path key={`o${i}`} d={d} fill={OUT} stroke={OUT} strokeWidth={2.6} strokeLinejoin="round" />
+          ))}
+          {shapes.map((d, i) => (
+            <path key={`f${i}`} d={d} fill={`url(#sk-${uid})`} />
+          ))}
+          {muscles.map((m) => (
+            <g key={m.key}>
+              <path d={m.d} fill={m.t === 'p' ? `url(#mp-${uid})` : `url(#ms-${uid})`} />
+              <path d={m.d} fill={`url(#fib-${uid})`} opacity={0.3} />
+            </g>
+          ))}
+          {shade > 0.01 && shapes.map((d, i) => <path key={`s${i}`} d={d} fill="#000" opacity={shade} />)}
         </g>
-      ))}
-    </g>
-  );
-  const shoe = (d: string, k: string, far: boolean) => (
-    <g key={k}>
-      {outline(d, 'o')}
-      <path d={d} fill={far && !front ? '#26262c' : '#3b3b44'} />
-    </g>
-  );
+      ),
+    });
+  };
 
-  // ombres de volume : côté droit de chaque segment
-  const shadeLimb = (f: Frame, p: Profile) => band(f, p, 'r', 0.02, 0.98, 0.35, 1);
-  const innerFar: 'l' | 'r' = 'l';
-  const innerNear: 'l' | 'r' = 'r';
+  // mains et pieds (formes simples orientées)
+  const handPath = (h: Body3['hands'][number]) => {
+    const w = proj(cam, h.wrist);
+    const e = proj(cam, h.end ?? h.elbow);
+    let dx = h.end ? e[0] - w[0] : w[0] - e[0];
+    let dy = h.end ? e[1] - w[1] : w[1] - e[1];
+    const l = Math.hypot(dx, dy) || 1;
+    dx /= l;
+    dy /= l;
+    const n: V = [-dy, dx];
+    const P = (a: number, b: number): V => [w[0] + dx * a + n[0] * b, w[1] + dy * a + n[1] * b];
+    return anim.weight
+      ? smooth([P(-0.5, 3.4), P(2.5, 4.4), P(5.5, 3.4), P(6, -1), P(4, -3.8), P(0, -3.2)])
+      : smooth([P(-0.5, 3.1), P(4, 3.7), P(8.5, 2.5), P(9.5, 0), P(8.5, -2.7), P(4, -3.5), P(-0.5, -2.9)]);
+  };
+  const footPath = (f: Body3['feet'][number]) => {
+    const dir3 = norm3(sub3(f.toe, f.ankle));
+    const heel3: V3 = [f.ankle[0] - dir3[0] * 4.5, f.ankle[1] - dir3[1] * 4.5, f.ankle[2] - dir3[2] * 4.5];
+    const toe3: V3 = [f.ankle[0] + dir3[0] * 14, f.ankle[1] + dir3[1] * 14, f.ankle[2] + dir3[2] * 14];
+    const H = proj(cam, heel3);
+    const T = proj(cam, toe3);
+    let dx = T[0] - H[0];
+    let dy = T[1] - H[1];
+    let l = Math.hypot(dx, dy);
+    if (l < 7) {
+      // pied vu de face : forme ovale
+      const c: V = [(H[0] + T[0]) / 2, (H[1] + T[1]) / 2 - 1];
+      return smooth([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [c[0] + Math.cos((i * Math.PI) / 4) * 4.4, c[1] + Math.sin((i * Math.PI) / 4) * 3.2] as V));
+    }
+    dx /= l;
+    dy /= l;
+    l = Math.max(l, 8);
+    let n: V = [-dy, dx];
+    if (n[1] < 0) n = [-n[0], -n[1]]; // dessus du pied vers le haut
+    const P = (a: number, b: number): V => [H[0] + dx * l * a + n[0] * b, H[1] + dy * l * a + n[1] * b];
+    return smooth([P(0, -2.4), P(0.02, 2.6), P(0.3, 4.6), P(0.6, 3.2), P(0.9, 1.8), P(1.0, 0), P(0.98, -2.6), P(0.5, -3)]);
+  };
 
-  // ----- matériel -----
+  // jambes (cuisse + jambe + chaussure), bras (bras + avant-bras + main)
+  const legGroup = (side: 'F' | 'N', order: number) => {
+    const f = body.feet[side === 'F' ? 0 : 1];
+    const fp = footPath(f);
+    const ids = [`thigh${side}`, `shin${side}`];
+    limbGroup(ids, [], `leg${side}`, order);
+    const depth = depthOf(cam, f.ankle);
+    const shade = shadeFor(depth);
+    items.push({
+      depth: (geo(ids[1]).depth + depth) / 2 + 0.01,
+      order: order + 0.5,
+      el: (
+        <g key={`foot${side}`}>
+          <path d={fp} fill={OUT} stroke={OUT} strokeWidth={2.6} strokeLinejoin="round" />
+          <path d={fp} fill="#3b3b44" />
+          {shade > 0.01 && <path d={fp} fill="#000" opacity={shade} />}
+        </g>
+      ),
+    });
+  };
+  const armGroup = (side: 'F' | 'N', order: number) => {
+    const h = body.hands[side === 'F' ? 0 : 1];
+    limbGroup([`upper${side}`, `fore${side}`], [handPath(h)], `arm${side}`, order);
+  };
+  legGroup('F', 1);
+  legGroup('N', 1);
+  armGroup('F', 3);
+  armGroup('N', 3);
+  limbGroup(['torso'], [], 'torso', 2);
+  limbGroup(['neck'], [], 'neck', 2.1);
+
+  // tête : forme orientée selon l'axe du cou et le regard
+  {
+    const hc = proj(cam, body.head);
+    const nb = proj(cam, body.neckBase);
+    let ux = hc[0] - nb[0];
+    let uy = hc[1] - nb[1];
+    const ul = Math.hypot(ux, uy) || 1;
+    ux /= ul;
+    uy /= ul;
+    const rgt: V = [uy, -ux];
+    const fp = projDir(cam, body.face);
+    const side = fp[0] * rgt[0] + fp[1] * rgt[1]; // regard vers la droite de l'axe (−1 → 1)
+    const toward = dot3(body.face, cam.dir); // regard vers la caméra
+    const P = (u: number, r: number): V => [hc[0] + ux * u + rgt[0] * r, hc[1] + uy * u + rgt[1] * r];
+    const sg = side >= 0 ? 1 : -1;
+    const prof = Math.min(1, Math.abs(side) * 1.4);
+    const path = smooth([
+      P(-8.5, -sg * 1),
+      P(-6, -sg * 6.8),
+      P(1, -sg * 9.2),
+      P(7.5, -sg * 7.6),
+      P(11, 0),
+      P(7.5, sg * (7.6 + 0.4 * prof)),
+      P(3, sg * (8.8 + 0.3 * prof)),
+      P(1, sg * (8.8 + 1.8 * prof)),
+      P(-1.5, sg * (8.6 + 0.2 * prof)),
+      P(-6, sg * (6.6 - 0.3 * prof)),
+    ]);
+    const depth = depthOf(cam, body.head);
+    const shade = shadeFor(depth);
+    const eyes: V[] = toward > 0.55 ? [P(2.6, 3.2 + side * 2), P(2.6, -3.2 + side * 2)] : toward > -0.3 ? [P(2.8, sg * 6.2 * prof)] : [];
+    items.push({
+      depth,
+      order: 2.2,
+      el: (
+        <g key="head">
+          <path d={path} fill={OUT} stroke={OUT} strokeWidth={2.6} strokeLinejoin="round" />
+          <path d={path} fill={`url(#sk-${uid})`} />
+          {Math.abs(side) > 0.35 && toward > -0.6 && <ellipse cx={X(P(0.5, -sg * 1.5))} cy={Y(P(0.5, -sg * 1.5))} rx={2} ry={2.8} fill="#a1a1aa" />}
+          {eyes.map((e, i) => (
+            <circle key={i} cx={X(e)} cy={Y(e)} r={1.15} fill="#27272a" />
+          ))}
+          {shade > 0.01 && <path d={path} fill="#000" opacity={shade} />}
+        </g>
+      ),
+    });
+  }
+
+  // ----- charges -----
+  const plate = (p: V3, key: string) => {
+    const q = proj(cam, p);
+    const rx = Math.max(1.6, 6 * Math.abs(cam.c));
+    return <ellipse key={key} cx={X(q)} cy={Y(q)} rx={rx} ry={6} fill="#9a9aa4" stroke={OUT} strokeWidth={1} />;
+  };
+  const weightAt = (w: V3, key: string, depth: number) => {
+    if (!anim.weight) return;
+    if (anim.weight === 'db') {
+      const pA: V3 = [w[0], w[1], w[2] - 7];
+      const pB: V3 = [w[0], w[1], w[2] + 7];
+      const [far, near] = depthOf(cam, pA) < depthOf(cam, pB) ? [pA, pB] : [pB, pA];
+      const qa = proj(cam, far);
+      const qb = proj(cam, near);
+      items.push({
+        depth: depth + 0.5,
+        order: 4,
+        el: (
+          <g key={key}>
+            {plate(far, 'a')}
+            <line x1={X(qa)} y1={Y(qa)} x2={X(qb)} y2={Y(qb)} stroke="#5d5d66" strokeWidth={3} />
+            {plate(near, 'b')}
+          </g>
+        ),
+      });
+    } else if (anim.weight === 'kb') {
+      const q = proj(cam, w);
+      items.push({
+        depth: depth + 0.5,
+        order: 4,
+        el: (
+          <g key={key}>
+            <path d={`M${X(q) - 5},${Y(q) + 3} Q${X(q)},${Y(q) - 7} ${X(q) + 5},${Y(q) + 3}`} stroke="#5d5d66" strokeWidth={3} fill="none" />
+            <circle cx={X(q)} cy={Y(q) + 10} r={8} fill="#9a9aa4" stroke={OUT} strokeWidth={1.2} />
+          </g>
+        ),
+      });
+    } else {
+      const q = proj(cam, w);
+      items.push({
+        depth: depth + 0.5,
+        order: 4,
+        el: (
+          <g key={key}>
+            <rect x={X(q) - 8} y={Y(q) - 1} width={16} height={19} rx={5} fill="#52525b" stroke={OUT} strokeWidth={1.2} />
+            <rect x={X(q) - 5} y={Y(q) + 9} width={10} height={6} rx={2} fill="#3f3f46" />
+          </g>
+        ),
+      });
+    }
+  };
+  const nearHand = body.hands[1];
+  weightAt(nearHand.end ?? nearHand.wrist, 'wN', depthOf(cam, nearHand.wrist));
+  if (anim.weight === 'db' && !anim.oneHand) weightAt(body.hands[0].wrist, 'wF', depthOf(cam, body.hands[0].wrist));
+
+  if (anim.load === 'back' || anim.load === 'hips') {
+    const tA = body.torsoA;
+    const tB = body.torsoB;
+    const f = body.torsoFront;
+    const p3: V3 =
+      anim.load === 'back'
+        ? [tA[0] + (tB[0] - tA[0]) * 0.62 - f[0] * 16, tA[1] + (tB[1] - tA[1]) * 0.62 - f[1] * 16, tA[2] + (tB[2] - tA[2]) * 0.62]
+        : [tA[0] + f[0] * 4 - (tB[0] - tA[0]) * 0.05, tA[1] + f[1] * 12, tA[2]];
+    const q = proj(cam, p3);
+    items.push({
+      depth: depthOf(cam, p3),
+      order: anim.load === 'back' ? 2.05 : 2.3,
+      el:
+        anim.load === 'back' ? (
+          <ellipse key="load" cx={X(q)} cy={Y(q)} rx={9 + 3 * Math.abs(cam.s)} ry={12} fill="#52525b" stroke={OUT} strokeWidth={1.2} />
+        ) : (
+          <g key="load">
+            <rect x={X(q) - 12} y={Y(q) - 5} width={24} height={9} rx={3} fill="#9a9aa4" stroke={OUT} strokeWidth={1} />
+          </g>
+        ),
+    });
+  }
+
+  // élastique
+  let bandEl: ReactElement | null = null;
+  const bandStyle = { stroke: '#3fb26b', strokeWidth: 2.4, strokeLinecap: 'round' as const };
+  const pt = (p: V3) => proj(cam, p);
+  if (anim.band === 'knees') {
+    const a = pt(body.kneeN);
+    const b = pt(body.kneeF);
+    bandEl = <line x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} {...bandStyle} strokeWidth={4} />;
+  } else if (anim.band === 'foot') {
+    const a = pt(body.wristN);
+    const b = pt(body.toeN);
+    bandEl = <line x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} {...bandStyle} />;
+  } else if (anim.band) {
+    const anchor: V3 = anim.view === 'front' ? [cam.px, anim.band[1], cam.px - anim.band[0]] : [anim.band[0], anim.band[1], 0];
+    const a = pt(body.wristN);
+    const b = pt(anchor);
+    bandEl = <line x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} {...bandStyle} />;
+  }
+  if (bandEl) items.push({ depth: 100, order: 9, el: <g key="band">{bandEl}</g> });
+
+  items.sort((a, b) => a.depth - b.depth || a.order - b.order);
+
+  // ----- matériel (en 3D simple) -----
+  const P3 = (x: number, y: number, z: number) => proj(cam, [x, y, z]);
+  const poly = (pts: V[]) => pts.map((p) => `${X(p).toFixed(1)},${Y(p).toFixed(1)}`).join(' ');
   const props = (anim.props ?? []).map((pr, i) => {
     switch (pr.kind) {
       case 'box': {
-        const top = FLOOR - (pr.y ?? 0) - pr.h;
-        if (pr.h < 15) return <rect key={i} x={pr.x} y={top} width={pr.w} height={pr.h} rx={2} fill="#3f3f46" />;
+        const y0 = pr.y ?? 0;
+        const top = y0 + pr.h;
+        const zd = 18;
+        if (pr.h < 15)
+          return <polygon key={i} points={poly([P3(pr.x, top, -zd), P3(pr.x + pr.w, top, -zd), P3(pr.x + pr.w, top, zd), P3(pr.x, top, zd)])} fill="#3f3f46" stroke="#18181b" />;
+        const legs: [number, number][] = [
+          [pr.x + 4, -zd + 4],
+          [pr.x + pr.w - 4, -zd + 4],
+          [pr.x + 4, zd - 4],
+          [pr.x + pr.w - 4, zd - 4],
+        ];
         return (
           <g key={i}>
-            <rect x={pr.x + 4} y={top + 6} width={5} height={pr.h - 6} fill="#2a2a31" />
-            <rect x={pr.x + pr.w - 9} y={top + 6} width={5} height={pr.h - 6} fill="#2a2a31" />
-            <rect x={pr.x + 6} y={top + pr.h * 0.62} width={pr.w - 12} height={3} fill="#24242a" />
-            <rect x={pr.x} y={top} width={pr.w} height={8} rx={3.5} fill={`url(#pad-${uid})`} stroke="#18181b" />
+            {legs.map(([x, z], k) => {
+              const a = P3(x, y0, z);
+              const b = P3(x, top, z);
+              return <line key={k} x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} stroke="#2a2a31" strokeWidth={4.5} strokeLinecap="round" />;
+            })}
+            <polygon points={poly([P3(pr.x, top, -zd), P3(pr.x + pr.w, top, -zd), P3(pr.x + pr.w, top, zd), P3(pr.x, top, zd)])} fill="#3a3a42" stroke="#18181b" strokeWidth={1} />
+            <polygon points={poly([P3(pr.x, top - 6, zd), P3(pr.x + pr.w, top - 6, zd), P3(pr.x + pr.w, top, zd), P3(pr.x, top, zd)])} fill="#2c2c33" stroke="#18181b" strokeWidth={1} />
           </g>
         );
       }
-      case 'table':
+      case 'table': {
+        const zd = 40;
+        const legs: [number, number][] = [
+          [pr.x + 4, -zd + 4],
+          [pr.x + pr.w - 4, -zd + 4],
+          [pr.x + 4, zd - 4],
+          [pr.x + pr.w - 4, zd - 4],
+        ];
         return (
           <g key={i}>
-            <rect x={pr.x + 4} y={FLOOR - pr.h + 4} width={5} height={pr.h - 4} fill="#2a2a31" />
-            <rect x={pr.x + pr.w - 9} y={FLOOR - pr.h + 4} width={5} height={pr.h - 4} fill="#2a2a31" />
-            <rect x={pr.x - 4} y={FLOOR - pr.h - 2} width={pr.w + 8} height={6} rx={2} fill="#4a3a2c" stroke="#1c1612" />
+            {legs.map(([x, z], k) => {
+              const a = P3(x, 0, z);
+              const b = P3(x, pr.h, z);
+              return <line key={k} x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} stroke="#2a2a31" strokeWidth={4} strokeLinecap="round" />;
+            })}
+            <polygon points={poly([P3(pr.x - 4, pr.h, -zd), P3(pr.x + pr.w + 4, pr.h, -zd), P3(pr.x + pr.w + 4, pr.h, zd), P3(pr.x - 4, pr.h, zd)])} fill="#4a3a2c" stroke="#1c1612" strokeWidth={1.2} />
           </g>
         );
-      case 'bar':
+      }
+      case 'bar': {
+        const a = P3(pr.x, pr.y, -60);
+        const b = P3(pr.x, pr.y, 60);
         return (
           <g key={i}>
-            <rect x={pr.x - 70} y={FLOOR - pr.y - 2.5} width={140} height={5} rx={2.5} fill={`url(#metal-${uid})`} stroke="#18181b" strokeWidth={0.6} />
+            <circle cx={X(a)} cy={Y(a)} r={3.2} fill="#71717a" />
+            <line x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} stroke="#71717a" strokeWidth={5} strokeLinecap="round" />
+            <line x1={X(a)} y1={Y(a) - 1} x2={X(b)} y2={Y(b) - 1} stroke="#d4d4d8" strokeWidth={1.2} strokeLinecap="round" />
           </g>
         );
-      case 'wall':
-        return pr.side === 'left' ? (
+      }
+      case 'wall': {
+        // mur perpendiculaire à l'axe avant : vu de côté c'est un aplat, de face il est derrière ou devant
+        const behind = pr.side === 'left' ? cam.s < 0 : cam.s > 0;
+        if (Math.abs(cam.c) < 0.35) return behind ? null : <rect key={i} x={vb.x} y={vb.y} width={vb.w} height={FLOOR - vb.y} fill="#17171c" opacity={0.6} />;
+        const edge = P3(pr.x, 0, 0);
+        const dirRight = (pr.side === 'left' ? -1 : 1) * Math.sign(cam.c);
+        const x0 = dirRight > 0 ? X(edge) : vb.x - 50;
+        const x1 = dirRight > 0 ? vb.x + vb.w + 50 : X(edge);
+        return (
           <g key={i}>
-            <rect x={-300} y={-200} width={pr.x + 300} height={FLOOR + 200} fill="#1a1a1f" />
-            <rect x={pr.x - 3} y={-200} width={3} height={FLOOR + 200} fill="#26262c" />
-          </g>
-        ) : (
-          <g key={i}>
-            <rect x={pr.x} y={-200} width={W + 300 - pr.x} height={FLOOR + 200} fill="#1a1a1f" />
-            <rect x={pr.x} y={-200} width={3} height={FLOOR + 200} fill="#26262c" />
+            <rect x={x0} y={vb.y - 50} width={Math.max(0, x1 - x0)} height={FLOOR - vb.y + 50} fill="#1a1a1f" />
+            <rect x={X(edge) - 1.5} y={vb.y - 50} width={3} height={FLOOR - vb.y + 50} fill="#26262c" />
           </g>
         );
-      case 'post':
-        return <rect key={i} x={pr.x - 4} y={FLOOR - pr.h} width={8} height={pr.h} fill="#4a3a2c" stroke="#1c1612" />;
+      }
+      case 'post': {
+        const a = P3(pr.x, 0, -24);
+        const b = P3(pr.x, pr.h, -24);
+        return <line key={i} x1={X(a)} y1={Y(a)} x2={X(b)} y2={Y(b)} stroke="#4a3a2c" strokeWidth={7} />;
+      }
     }
   });
 
-  const weightAt = (p: V, key: string, far = false) => {
-    if (!anim.weight) return null;
-    const c = far && !front ? '#55555e' : '#9a9aa4';
-    const dk = far && !front ? '#3a3a42' : '#5d5d66';
-    if (anim.weight === 'kb')
-      return (
-        <g key={key}>
-          <path d={`M${X(p) - 5},${Y(p) + 3} Q${X(p)},${Y(p) - 7} ${X(p) + 5},${Y(p) + 3}`} stroke={dk} strokeWidth={3} fill="none" />
-          <circle cx={X(p)} cy={Y(p) + 10} r={8} fill={c} stroke={OUT} strokeWidth={1.2} />
-        </g>
-      );
-    if (anim.weight === 'pack')
-      return (
-        <g key={key}>
-          <rect x={X(p) - 8} y={Y(p) - 1} width={16} height={19} rx={5} fill="#52525b" stroke={OUT} strokeWidth={1.2} />
-          <rect x={X(p) - 5} y={Y(p) + 9} width={10} height={6} rx={2} fill="#3f3f46" />
-        </g>
-      );
-    return (
-      <g key={key}>
-        <rect x={X(p) - 7} y={Y(p) - 1.5} width={14} height={3} fill={dk} />
-        <rect x={X(p) - 11} y={Y(p) - 6} width={5} height={12} rx={1.5} fill={c} stroke={OUT} strokeWidth={1} />
-        <rect x={X(p) + 6} y={Y(p) - 6} width={5} height={12} rx={1.5} fill={c} stroke={OUT} strokeWidth={1} />
-      </g>
-    );
-  };
-  const gripPoint = j.handEnd ?? j.wrist;
+  // ombre au sol
+  const pts2 = body.segs.flatMap((s) => [proj(cam, s.a), proj(cam, s.b)]);
+  const minX = Math.min(...pts2.map((p) => p[0]));
+  const maxX = Math.max(...pts2.map((p) => p[0]));
 
-  let bandEl = null;
-  const bandStyle = { stroke: '#3fb26b', strokeWidth: 2.4, strokeLinecap: 'round' as const };
-  if (anim.band === 'knees') bandEl = <line x1={X(j.knee)} y1={Y(j.knee)} x2={X(j.knee2)} y2={Y(j.knee2)} {...bandStyle} strokeWidth={front ? 3 : 6} />;
-  else if (anim.band === 'foot') bandEl = <line x1={X(j.wrist)} y1={Y(j.wrist)} x2={X(j.toe)} y2={Y(j.toe)} {...bandStyle} />;
-  else if (anim.band) bandEl = <line x1={X(j.wrist)} y1={Y(j.wrist)} x2={X(anim.band)} y2={Y(anim.band)} {...bandStyle} />;
+  // étiquettes : positions dans le cadre (0-1)
+  const labels: MuscleLabel[] = [...best.entries()].map(([m, v]) => ({
+    m,
+    tint: tint(m)!,
+    x: (X(v.center) - vb.x) / vb.w,
+    y: (Y(v.center) - vb.y) / vb.h,
+  }));
 
-  const backPt = at(torsoF, 0.62, widthAt(tProf.l, 0.62) + 6);
-  const loadEl =
-    anim.load === 'back' ? (
-      <g>
-        <ellipse cx={X(backPt)} cy={Y(backPt)} rx={9} ry={12} transform={`rotate(${(-Math.atan2(torsoF.d[1], torsoF.d[0]) * 180) / Math.PI + 90} ${X(backPt)} ${Y(backPt)})`} fill="#52525b" stroke={OUT} strokeWidth={1.2} />
-      </g>
-    ) : anim.load === 'hips' ? (
-      <g>{weightAt([pelvis[0], pelvis[1] + 12], 'hipw')}</g>
-    ) : null;
-
-  const shadowX = (Math.min(j.ankle[0], j.ankle2[0], j.hip[0], j.shoulder[0]) + Math.max(j.ankle[0], j.ankle2[0], j.hip[0], j.shoulder[0])) / 2;
-  const shadowW = Math.max(30, Math.abs(Math.max(j.ankle[0], j.toe[0], j.shoulder[0], j.head[0]) - Math.min(j.ankle[0], j.toe2[0], j.hip[0], j.head[0])) / 2 + 12);
-
-  return (
-    <svg viewBox={animViewBox(anim)} width="100%" style={{ display: 'block' }} role="img" aria-label="Démonstration du mouvement">
+  const svg = (
+    <svg viewBox={`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`} width="100%" style={{ display: 'block', aspectRatio: `${vb.w} / ${vb.h}` }} role="img" aria-label="Démonstration du mouvement">
       <defs>
         <radialGradient id={`bg-${uid}`} cx="50%" cy="35%" r="75%">
           <stop offset="0%" stopColor="#1d1d22" />
@@ -706,10 +1307,6 @@ export function Figure({ anim, pose, primary = [], secondary = [], small }: { an
           <stop offset="0%" stopColor="#f1f1f3" />
           <stop offset="100%" stopColor="#b9b9c1" />
         </linearGradient>
-        <linearGradient id={`skf-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#8c8c96" />
-          <stop offset="100%" stopColor="#5f5f69" />
-        </linearGradient>
         <linearGradient id={`mp-${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ff8a5c" />
           <stop offset="100%" stopColor="#e2401f" />
@@ -718,56 +1315,24 @@ export function Figure({ anim, pose, primary = [], secondary = [], small }: { an
           <stop offset="0%" stopColor="#ffc29a" />
           <stop offset="100%" stopColor="#f0905c" />
         </linearGradient>
-        <linearGradient id={`pad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#52525b" />
-          <stop offset="100%" stopColor="#2f2f36" />
-        </linearGradient>
-        <linearGradient id={`metal-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#d4d4d8" />
-          <stop offset="100%" stopColor="#6b6b74" />
-        </linearGradient>
         <pattern id={`fib-${uid}`} width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(70)">
           <line x1="0" y1="0" x2="0" y2="2.6" stroke="#7a1d08" strokeWidth="0.7" />
         </pattern>
       </defs>
-      <rect x={-400} y={-400} width={1200} height={1200} fill={`url(#bg-${uid})`} />
+      <rect x={vb.x - 50} y={vb.y - 50} width={vb.w + 100} height={vb.h + 100} fill={`url(#bg-${uid})`} />
       {props}
-      <rect x={-400} y={FLOOR + 1} width={1200} height={200} fill="#141418" />
-      <line x1={-400} y1={FLOOR + 1} x2={W + 400} y2={FLOOR + 1} stroke="#34343b" strokeWidth={1.5} />
-      {!small && <ellipse cx={shadowX} cy={FLOOR + 3} rx={shadowW} ry={3.5} fill="#000" opacity={0.45} />}
-
-      {/* côté éloigné */}
-      {group(farLeg, farSkin, legMuscles(thighF, shinF, innerFar, true), 'farLeg', front ? undefined : [])}
-      {shoe(farFoot, 'farFoot', true)}
-      {group(farArm, farSkin, armMuscles(upperF, foreF, true), 'farArm')}
-      {anim.weight === 'db' && !anim.oneHand && weightAt(j.wrist2, 'w2', true)}
-
-      {/* buste, cou, tête */}
-      {group([neckD], skinN, [], 'neck')}
-      {group([torsoD], skinN, torsoMuscles(), 'torso', [band(torsoF, tProf, front ? 'l' : 'r', -0.2, 1.05, 0.55, 1)])}
-      {loadEl}
-      <g>
-        {outline(headPath, 'ho')}
-        <path d={headPath} fill={skinN} />
-        {!front && <ellipse cx={X(hp(0.5, -1))} cy={Y(hp(0.5, -1))} rx={2} ry={2.8} fill="#a1a1aa" />}
-        {front ? (
-          <>
-            <circle cx={X(hp(2.5, 3.2))} cy={Y(hp(2.5, 3.2))} r={1.1} fill="#27272a" />
-            <circle cx={X(hp(2.5, -3.2))} cy={Y(hp(2.5, -3.2))} r={1.1} fill="#27272a" />
-          </>
-        ) : (
-          <circle cx={X(hp(2.8, 6.2))} cy={Y(hp(2.8, 6.2))} r={1.1} fill="#27272a" />
-        )}
-      </g>
-
-      {/* côté proche */}
-      {group(nearLeg, skinN, legMuscles(thighN, shinN, innerNear, false), 'nearLeg', [shadeLimb(thighN, PROF.thigh), shadeLimb(shinN, PROF.shin)])}
-      {shoe(nearFoot, 'nearFoot', false)}
-      {bandEl}
-      {group(nearArm, skinN, armMuscles(upperN, foreN, false), 'nearArm', [shadeLimb(upperN, PROF.upper), shadeLimb(foreN, PROF.fore)])}
-      {weightAt(gripPoint, 'w1')}
+      <rect x={vb.x - 50} y={FLOOR + 1} width={vb.w + 100} height={200} fill="#141418" />
+      <line x1={vb.x - 50} y1={FLOOR + 1} x2={vb.x + vb.w + 50} y2={FLOOR + 1} stroke="#34343b" strokeWidth={1.5} />
+      {!small && <ellipse cx={(minX + maxX) / 2} cy={FLOOR + 3} rx={Math.max(26, (maxX - minX) / 2 + 8)} ry={3.5} fill="#000" opacity={0.45} />}
+      {items.map((it) => it.el)}
     </svg>
   );
+  return { svg, labels, vb };
+}
+
+export function Figure({ anim, pose, primary, secondary, small, yaw }: { anim: Anim; pose: Pose; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; small?: boolean; yaw?: number }) {
+  const uid = useId().replace(/:/g, '');
+  return buildFigure({ anim, pose, yaw: yaw ?? defaultYaw(anim), primary, secondary, small, uid }).svg;
 }
 
 /** Placement des mains vu de dessus (pompes). */
@@ -790,42 +1355,210 @@ function HandsDiagram({ hands }: { hands: NonNullable<Anim['hands']> }) {
   );
 }
 
-/** Animation complète : lecture en boucle, ralenti, pause, curseur et bande d'images. */
-export function ExerciseAnimation({ anim, primary, secondary }: { anim: Anim; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[] }) {
+const MUSCLE_NAMES: Record<MuscleGroupId, string> = {
+  chest: 'Pectoraux',
+  shoulders: 'Épaules',
+  traps: 'Trapèzes',
+  lats: 'Dorsaux',
+  biceps: 'Biceps',
+  triceps: 'Triceps',
+  forearms: 'Avant-bras',
+  abs: 'Abdominaux',
+  obliques: 'Obliques',
+  lower_back: 'Lombaires',
+  glutes: 'Fessiers',
+  quads: 'Quadriceps',
+  hamstrings: 'Ischio-jambiers',
+  adductors: 'Adducteurs',
+  calves: 'Mollets',
+};
+
+/** Étiquettes réparties à gauche et à droite, sans chevauchement. */
+type Placed = MuscleLabel & { side: 'l' | 'r' | 't'; ly: number; lx: number };
+function layoutLabels(labels: MuscleLabel[], top: boolean): Placed[] {
+  const out: Placed[] = [];
+  if (top) {
+    // rangée(s) au-dessus du corps, espacées horizontalement
+    const list = [...labels].sort((a, b) => a.x - b.x);
+    const gap = 0.25;
+    const xs = list.map((l) => Math.min(0.86, Math.max(0.14, l.x)));
+    for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i], xs[i - 1] + gap);
+    const over = xs.length ? xs[xs.length - 1] - 0.86 : 0;
+    if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] -= over;
+    list.forEach((l, i) => out.push({ ...l, side: 't', lx: Math.max(0.12, xs[i]), ly: i % 2 && list.length > 3 ? 0.25 : 0.16 }));
+    return out;
+  }
+  for (const side of ['l', 'r'] as const) {
+    const list = labels.filter((l) => (side === 'l' ? l.x < 0.5 : l.x >= 0.5)).sort((a, b) => a.y - b.y);
+    const gap = 0.13;
+    const ys = list.map((l) => Math.min(0.92, Math.max(0.08, l.y)));
+    for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + gap);
+    const over = ys.length ? ys[ys.length - 1] - 0.92 : 0;
+    if (over > 0) for (let i = 0; i < ys.length; i++) ys[i] = Math.max(0.08, ys[i] - over);
+    list.forEach((l, i) => out.push({ ...l, side, ly: ys[i], lx: side === 'l' ? 0.21 : 0.79 }));
+  }
+  return out;
+}
+
+const LABEL_MARGIN = 0.32;
+const LABEL_MARGIN_TOP = 0.3;
+
+/** Animation complète : lecture, ralenti, rotation 3D, étiquettes des muscles et bande d'images. */
+export function ExerciseAnimation({ anim, primary, secondary, roles }: { anim: Anim; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; roles?: Partial<Record<MuscleGroupId, string>> }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const uid = useId().replace(/:/g, '');
   const [playing, setPlaying] = useState(!reduce);
   const [speed, setSpeed] = useState(1);
   const [time, setTime] = useState(0);
+  const [yaw, setYaw] = useState(defaultYaw(anim));
+  const [target, setTarget] = useState<number | null>(null);
+  const [spin, setSpin] = useState(false);
+  const [showLabels, setShowLabels] = useState(true);
+  const [selected, setSelected] = useState<MuscleGroupId | null>(null);
+  const drag = useRef<{ x: number; yaw: number } | null>(null);
   const last = useRef<number | null>(null);
   const total = cycleLength(anim);
   const film = useMemo(() => filmstripTimes(anim), [anim]);
 
   useEffect(() => {
-    if (!playing) {
+    if (!playing && target === null && !spin) {
       last.current = null;
       return;
     }
     let raf = 0;
     const tick = (now: number) => {
-      if (last.current !== null) setTime((t) => (t + ((now - last.current!) / 1000) * speed) % total);
+      const dt = last.current !== null ? (now - last.current) / 1000 : 0;
       last.current = now;
+      if (playing) setTime((t) => (t + dt * speed) % total);
+      if (spin) setYaw((y) => (y + dt * 40) % 360);
+      else if (target !== null)
+        setYaw((y) => {
+          let d = target - y;
+          d = ((d + 540) % 360) - 180;
+          if (Math.abs(d) < 0.5) {
+            setTarget(null);
+            return target;
+          }
+          return y + d * Math.min(1, dt * 7);
+        });
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, total]);
+  }, [playing, speed, total, target, spin]);
 
   const { pose, label, index } = poseAt(anim, time);
+  const yawN = ((yaw % 360) + 360) % 360;
+  const top = labelsOnTop(anim);
+  const margin = showLabels && (primary?.length || secondary?.length) ? (top ? LABEL_MARGIN_TOP : LABEL_MARGIN) : 0;
+  const built = buildFigure({ anim, pose, yaw: yawN, primary, secondary, uid, margin });
+  const placed = showLabels ? layoutLabels(built.labels, top) : [];
+  const views: [string, number][] = [
+    ['Côté', 0],
+    ['3/4', anim.view === 'front' ? 45 : 35],
+    ['Face', 90],
+    ['Dos', 270],
+  ];
+
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <div style={{ background: '#101013', borderRadius: 16, overflow: 'hidden', position: 'relative' }}>
-        <Figure anim={anim} pose={pose} primary={primary} secondary={secondary} />
-        <div style={{ position: 'absolute', left: 10, top: 8, right: 10 }} className="row-between">
-          <span className="tag accent" style={{ maxWidth: '75%' }}>
+      <div
+        style={{ background: '#101013', borderRadius: 16, overflow: 'hidden', position: 'relative', touchAction: 'pan-y', cursor: 'grab' }}
+        onPointerDown={(e) => {
+          drag.current = { x: e.clientX, yaw };
+          setTarget(null);
+          setSpin(false);
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current) return;
+          setYaw(drag.current.yaw + (e.clientX - drag.current.x) * 0.7);
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerLeave={() => (drag.current = null)}
+      >
+        {built.svg}
+        {placed.length > 0 && (
+          <>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+              {placed.map((l) => (
+                <line
+                  key={l.m}
+                  x1={l.x * 100}
+                  y1={l.y * 100}
+                  x2={l.lx * 100}
+                  y2={l.side === 't' ? l.ly * 100 + 4 : l.ly * 100}
+                  stroke={l.tint === 'p' ? '#ff7a4d' : '#ffb488'}
+                  strokeWidth={1.2}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
+            {placed.map((l) => (
+              <span key={`d${l.m}`} style={{ position: 'absolute', left: `${l.x * 100}%`, top: `${l.y * 100}%`, width: 7, height: 7, marginLeft: -3.5, marginTop: -3.5, borderRadius: 4, background: '#fff', border: `2px solid ${l.tint === 'p' ? '#ff5a36' : '#ff9f6b'}`, pointerEvents: 'none' }} />
+            ))}
+            {placed.map((l) => (
+              <button
+                key={`b${l.m}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => setSelected(selected === l.m ? null : l.m)}
+                style={{
+                  position: 'absolute',
+                  top: `${l.ly * 100}%`,
+                  ...(l.side === 't' ? { left: `${l.lx * 100}%`, transform: 'translate(-50%, -50%)', maxWidth: '24%' } : { [l.side === 'l' ? 'left' : 'right']: 4, transform: 'translateY(-50%)', maxWidth: '21%' }),
+                  padding: '3px 7px',
+                  borderRadius: 8,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  textAlign: l.side === 'l' ? 'left' : l.side === 'r' ? 'right' : 'center',
+                  background: l.tint === 'p' ? '#ff5a36' : 'rgba(255,159,107,0.22)',
+                  color: l.tint === 'p' ? '#fff' : '#ffc9a6',
+                  border: selected === l.m ? '1.5px solid #fff' : '1.5px solid transparent',
+                  whiteSpace: 'normal',
+                }}
+              >
+                {MUSCLE_NAMES[l.m]}
+              </button>
+            ))}
+          </>
+        )}
+        <div style={{ position: 'absolute', left: 10, top: 8, right: 10, pointerEvents: 'none' }} className="row-between">
+          <span className="tag accent" style={{ maxWidth: '62%' }}>
             {label}
           </span>
-          <span className="tiny faint">{anim.view === 'front' ? 'Vue de face' : 'Vue de côté'}</span>
+          <span className="tiny faint">{viewName(yawN)}</span>
         </div>
+      </div>
+
+      {selected && (
+        <div className="card tight small">
+          <b>{MUSCLE_NAMES[selected]}</b> {primary?.includes(selected) ? '· muscle principal' : '· muscle secondaire'}
+          {roles?.[selected] && <div className="muted">{roles[selected]}</div>}
+        </div>
+      )}
+
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        {views.map(([n, y]) => (
+          <button
+            key={n}
+            className={`btn sm ${Math.abs((((yawN - y) % 360) + 540) % 360 - 180) < 8 && !spin ? 'primary' : ''}`}
+            onClick={() => {
+              setSpin(false);
+              setTarget(y);
+            }}
+          >
+            {n}
+          </button>
+        ))}
+        <button className={`btn sm ${spin ? 'primary' : ''}`} onClick={() => setSpin(!spin)}>
+          360°
+        </button>
+        <button className={`btn sm ${showLabels ? 'primary' : ''}`} onClick={() => setShowLabels(!showLabels)}>
+          Muscles
+        </button>
+      </div>
+      <div className="tiny faint" style={{ marginTop: -2 }}>
+        Fais glisser l’image pour tourner autour du mannequin · touche un muscle pour savoir à quoi il sert.
       </div>
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
         <button className="btn sm" onClick={() => setPlaying(!playing)} style={{ minWidth: 76 }}>
@@ -866,7 +1599,7 @@ export function ExerciseAnimation({ anim, primary, secondary }: { anim: Anim; pr
             style={{ background: '#101013', borderRadius: 10, padding: 2, textAlign: 'center' }}
             aria-label={`Image ${i + 1} : ${f.label}`}
           >
-            <Figure anim={anim} pose={poseAt(anim, f.time).pose} primary={primary} secondary={secondary} small />
+            <Figure anim={anim} pose={poseAt(anim, f.time).pose} primary={primary} secondary={secondary} small yaw={yawN} />
             <div className="tiny faint" style={{ padding: '0 2px 3px', lineHeight: 1.2, fontSize: 10 }}>
               {f.label}
             </div>

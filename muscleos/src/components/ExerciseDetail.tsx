@@ -30,7 +30,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
             </span>
           ))}
         </div>
-        {anim && <ExerciseAnimation anim={anim} primary={[e.primary]} secondary={e.secondary} />}
+        {anim && <ExerciseAnimation anim={anim} primary={[e.primary]} secondary={e.secondary} roles={MUSCLE_ROLE} />}
         <div className="grid-3">
           <div className="card tight">
             <div className="tiny faint">Difficulté</div>

@@ -394,7 +394,7 @@ export const ANIMATIONS: Record<string, Anim> = {
   hanging_knee_raise: { ...pullup(), keys: [pullup().keys[0], P(pullup().keys[0], { torso: 96, thigh: 5, shin: -85, foot: -10 })], tl: UP_DOWN('Genoux vers la poitrine — expire', 'Descente contrôlée — inspire', 1, 1.8), note: undefined },
   hanging_leg_raise: { ...pullup(), keys: [pullup().keys[0], P(pullup().keys[0], { torso: 98, thigh: 5, shin: 5, foot: 60 })], tl: UP_DOWN('Jambes tendues jusqu’à l’horizontale — expire', 'Descente lente — inspire', 1.2, 2), note: undefined },
   mountain_climber: {
-    keys: [P(PLANK_HIGH_S, { thigh2: PLANK_HIGH_S.thigh, shin2: PLANK_HIGH_S.shin }), P(PLANK_HIGH_S, { thigh: -22, shin: 198, foot: 215, thigh2: PLANK_HIGH_S.thigh, shin2: PLANK_HIGH_S.shin }), P(PLANK_HIGH_S, { thigh2: -22, shin2: 198, foot2: 215 })],
+    keys: [P(PLANK_HIGH_S, { thigh2: PLANK_HIGH_S.thigh, shin2: PLANK_HIGH_S.shin }), P(PLANK_HIGH_S, { torso: 10, head: 5, thigh: -30, shin: 172, foot: 165, thigh2: PLANK_HIGH_S.thigh, shin2: PLANK_HIGH_S.shin }), P(PLANK_HIGH_S, { torso: 10, head: 5, thigh2: -30, shin2: 172, foot2: 165 })],
     tl: [
       [0, 1, 0.35, 'Genou droit vers la poitrine'],
       [1, 0, 0.35, 'Retour'],
@@ -480,7 +480,9 @@ export const ANIMATIONS: Record<string, Anim> = {
       [0, 0, 0.3, 'Demi-squat, élastique tendu'],
       [0, 1, 0.7, 'Pas sur le côté'],
       [1, 2, 0.7, 'Le pied suit sans relâcher'],
-      [2, 0, 0.01, ''],
+      [2, 2, 0.3, 'Élastique toujours tendu'],
+      [2, 1, 0.7, 'Pas dans l’autre sens'],
+      [1, 0, 0.7, 'Le pied suit'],
     ],
     band: 'knees',
   },

@@ -19,6 +19,7 @@ import {
 import { MusclesWorked } from '../components/BodyMap';
 import { ExerciseAnimation, LoopAnimation } from '../animation/engine';
 import { MOBILITY_ANIMATIONS } from '../animation/library';
+import { MUSCLE_ROLE } from '../data/technique';
 import { GuidedTimer, type TimerPhase } from '../components/GuidedTimer';
 import { PageHeader, Segmented, Sheet } from '../components/ui';
 import { IconBack, IconPlay } from '../components/Icons';
@@ -44,7 +45,7 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
           <span className="tag">{LEVEL_LABEL[m.level]}</span>
           <span className="tag">{m.dose}</span>
         </div>
-        {MOBILITY_ANIMATIONS[m.id] && <ExerciseAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} secondary={active} />}
+        {MOBILITY_ANIMATIONS[m.id] && <ExerciseAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} secondary={active} roles={MUSCLE_ROLE} />}
         <p className="small" style={{ margin: 0 }}>
           <b>Ce que ça te libère :</b> {m.benefit}
         </p>
