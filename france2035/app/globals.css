@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night-950: #070e1c;
+  --color-night-900: #0b1426;
+  --color-night-850: #0f1a2e;
+  --color-night-800: #14213a;
+  --color-night-700: #1d2c4a;
+  --color-line: #26365a;
+  --color-ink: #e8edf5;
+  --color-muted: #9aa8bf;
+  --color-faint: #6c7a93;
+  --color-accent: #338ced;
+  --color-accent-soft: #1b3a63;
+  --color-brass: #c8a96a;
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-night-950); color: var(--color-ink); font-feature-settings: "tnum" 1, "cv11" 1; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+::selection { background: var(--color-accent-soft); }
+
+input[type="range"] { accent-color: var(--color-accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in { animation: fade 240ms ease-out both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+
+@media print {
+  body { background: #fff; color: #111; }
+  .no-print { display: none !important; }
+}

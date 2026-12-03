@@ -1,0 +1,27 @@
+# FRANCE 2035 (dossier france2035/, projet autonome) : vérifications à chaque modification du dossier.
+name: FRANCE 2035
+
+on:
+  push:
+    branches: [main]
+    paths: ["france2035/**", ".github/workflows/france2035.yml"]
+  pull_request:
+    paths: ["france2035/**", ".github/workflows/france2035.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: france2035
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: france2035/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
