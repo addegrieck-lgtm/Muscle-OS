@@ -16,6 +16,8 @@ npm run check      # typecheck + 54 tests (calculs budgétaires, consolidation, 
 npm run build && npm start
 ```
 
+Mise en ligne gratuite sur Cloudflare Workers : voir [docs/HOSTING.md](docs/HOSTING.md) (`npm run cf:deploy` ou Workers Builds avec le répertoire racine `france2035`).
+
 Aucune variable d'environnement, aucune clé, aucune base de données n'est nécessaire : l'application fonctionne entièrement en mode autonome. Un modèle d'IA est facultatif (voir `.env.example`).
 
 ## Ce qui fonctionne (v0.1)

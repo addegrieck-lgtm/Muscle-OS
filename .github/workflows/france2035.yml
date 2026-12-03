@@ -25,3 +25,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Build Cloudflare Workers (OpenNext)
+        run: npm run cf:build

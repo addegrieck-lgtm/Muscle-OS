@@ -1,0 +1,20 @@
+// FRANCE 2035 sur Cloudflare Workers (adaptateur OpenNext pour Next.js).
+// Cloudflare Workers Builds : répertoire racine « france2035 », commande de build
+// « npx opennextjs-cloudflare build », commande de déploiement « npx opennextjs-cloudflare deploy ».
+// Voir docs/HOSTING.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "france2035",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "france2035" }],
+  // Conserve les variables saisies dans le tableau de bord Cloudflare (AI_BASE_URL, AI_MODEL,
+  // AI_API_KEY en secret) : sans cela, chaque déploiement les effacerait.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
