@@ -33,13 +33,31 @@ Workers & Pages → `france2035` → Paramètres → Variables et secrets : `AI_
 ### À savoir
 
 - Les pages portent `noindex` : la plateforme n'est pas référencée par les moteurs de recherche tant que ce réglage n'est pas retiré (`app/layout.tsx`).
-- Aucune donnée n'est stockée côté serveur : programme et imports restent dans le navigateur de chaque visiteur.
+- Les comptes, espaces, documents et scénarios sont stockés dans la base D1 (voir ci-dessous). Le constructeur de programme de la v0.1 reste dans le navigateur.
 - Offre gratuite Workers : un quota quotidien de requêtes et une limite de temps CPU par requête (vérifier les valeurs actuelles sur la page de tarification Cloudflare). Les simulations sont légères (calculs de quelques millisecondes).
 - Test local dans le moteur Workers : `npm run cf:preview` (http://localhost:8787).
 
+## Base de données D1 (v0.2)
+
+`wrangler.jsonc` déclare un binding `DB` (base `france2035`) **sans identifiant** : les versions récentes de Wrangler créent la base automatiquement au premier déploiement. Le schéma est créé par l'application au premier accès (idempotent) ; `migrations/0001_socle.sql` contient le même SQL (`npm run db:migration` le régénère).
+
+Si le déploiement ne crée pas la base (ancienne version de Wrangler, droits du jeton) :
+
+```sh
+npx wrangler d1 create france2035          # affiche un database_id
+# ajouter "database_id": "<id>" dans d1_databases de wrangler.jsonc, puis redéployer
+npx wrangler d1 migrations apply france2035 --remote   # facultatif : l'application crée aussi le schéma
+```
+
+Sans base liée, le site fonctionne et les fonctions de compte répondent « base indisponible » (HTTP 503).
+
+- **Administrateur** : définir la variable `ADMIN_EMAILS` (Paramètres → Variables) avec votre adresse ; le compte correspondant pourra relancer la vérification des connecteurs.
+- **Sauvegarde** : `npx wrangler d1 export france2035 --remote --output=sauvegarde.sql`. Restauration à une date antérieure (« Time Travel ») et choix de juridiction UE : vérifier les options et durées actuelles dans la documentation Cloudflare.
+- **Collecte des indicateurs** : aujourd'hui `npm run collect` puis commit du fichier `data/collected/indicators.json` (le redéploiement publie les nouvelles valeurs). Planification automatique (Cron Trigger + stockage D1/R2) : prochaine étape.
+
 ## Autres options
 
-- **Base de données** (phase ultérieure) : Cloudflare D1 (SQLite, offre gratuite limitée en stockage et en lectures quotidiennes) ou PostgreSQL (Neon, Supabase : offres gratuites avec mise en veille). Schéma : `db/schema.sql`.
+- PostgreSQL (Neon, Supabase : offres gratuites avec mise en veille) pour une phase ultérieure. Schéma de conception : `db/schema.sql`.
 
 ## IA
 

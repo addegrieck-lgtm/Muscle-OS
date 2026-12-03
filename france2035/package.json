@@ -15,7 +15,9 @@
     "check": "npm run typecheck && npm test",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "collect": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 vite-node --config vitest.config.ts scripts/collect.ts --",
+    "db:migration": "vite-node --config vitest.config.ts scripts/gen-migration.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",

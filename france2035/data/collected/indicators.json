@@ -1,0 +1,5985 @@
+{
+ "schemaVersion": 1,
+ "collectedAt": "2026-12-03T20:14:38.951Z",
+ "series": {
+  "pib.eurostat": {
+   "key": "pib.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_gdp?na_item=B1GQ&unit=CP_MEUR&geo=FR",
+   "sourceLabel": "Produit intérieur brut (PIB) et principales composantes (production, dépenses et revenu) - données annuelles",
+   "sourceUnit": "Prix courants, millions d'euros",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=FR&lang=fr&sinceTimePeriod=2000&unit=CP_MEUR&na_item=B1GQ",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:55.390Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 1473517.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 1530070.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 1578330.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 1622312.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 1696107.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 1762047.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 1846020.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 1937876.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 1989999.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 1935840.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 1996075.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 2062141.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 2088286.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 2120351.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 2153733.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 2201401.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 2231819.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 2291680.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 2355362.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 2432206.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 2318276.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 2508102.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 2653997.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 2833826.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 2935236.2,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 2991055.9,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "croissance.eurostat": {
+   "key": "croissance.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_gdp?na_item=B1GQ&unit=CLV_PCH_PRE&geo=FR",
+   "sourceLabel": "Produit intérieur brut (PIB) et principales composantes (production, dépenses et revenu) - données annuelles",
+   "sourceUnit": "Volumes chaînés, variation en pourcentage par rapport à la période précédente",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=FR&lang=fr&sinceTimePeriod=2000&unit=CLV_PCH_PRE&na_item=B1GQ",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:56.050Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 4.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 2.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 2.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 2.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": -2.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 2.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": -7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 6.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 2.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 1.5,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 0.8,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "croissance.insee-trim": {
+   "key": "croissance.insee-trim",
+   "connectorId": "insee",
+   "sourceSeriesId": "insee:011794844",
+   "sourceLabel": "Comptes trimestriels (base 2020) - Évolution du Produit intérieur brut total - Volume aux prix de l'année précédente chaînés - Série CVS-CJO",
+   "sourceUnit": "POURCENT",
+   "frequency": "T",
+   "requestUrl": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/011794844",
+   "datasetUrl": "https://www.insee.fr/fr/statistiques/serie/011794844",
+   "sourceUpdatedAt": "2026-11-27",
+   "retrievedAt": "2026-12-03T20:14:56.193Z",
+   "observations": [
+    {
+     "period": "1949-T2",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1949-T3",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1949-T4",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1950-T1",
+     "value": 2.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1950-T2",
+     "value": 2.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1950-T3",
+     "value": 2.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1950-T4",
+     "value": 2.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1951-T1",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1951-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1951-T3",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1951-T4",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1952-T1",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1952-T2",
+     "value": -0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1952-T3",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1952-T4",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1953-T1",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1953-T2",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1953-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1953-T4",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1954-T1",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1954-T2",
+     "value": 1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1954-T3",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1954-T4",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1955-T1",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1955-T2",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1955-T3",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1955-T4",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1956-T1",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1956-T2",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1956-T3",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1956-T4",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1957-T1",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1957-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1957-T3",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1957-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1958-T1",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1958-T2",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1958-T3",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1958-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1959-T1",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1959-T2",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1959-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1959-T4",
+     "value": 2.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1960-T1",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1960-T2",
+     "value": 2.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1960-T3",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1960-T4",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1961-T1",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1961-T2",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1961-T3",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1961-T4",
+     "value": 1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1962-T1",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1962-T2",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1962-T3",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1962-T4",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1963-T1",
+     "value": -0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1963-T2",
+     "value": 4.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1963-T3",
+     "value": 3.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1963-T4",
+     "value": -0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1964-T1",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1964-T2",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1964-T3",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1964-T4",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1965-T1",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1965-T2",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1965-T3",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1965-T4",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1966-T1",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1966-T2",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1966-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1966-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1967-T1",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1967-T2",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1967-T3",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1967-T4",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1968-T1",
+     "value": 2.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1968-T2",
+     "value": -5.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1968-T3",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1968-T4",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1969-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1969-T2",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1969-T3",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1969-T4",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1970-T1",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1970-T2",
+     "value": 1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1970-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1970-T4",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1971-T1",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1971-T2",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1971-T3",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1971-T4",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1972-T1",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1972-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1972-T3",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1972-T4",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1973-T1",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1973-T2",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1973-T3",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1973-T4",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1974-T1",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1974-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1974-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1974-T4",
+     "value": -1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T1",
+     "value": -0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T3",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T4",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T2",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T4",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T1",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T2",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T3",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T4",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T1",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T2",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T4",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T1",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T3",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T1",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T2",
+     "value": -0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T3",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T4",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T1",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T2",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T3",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T1",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T3",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T1",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T2",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T3",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T1",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T4",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T2",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T4",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T2",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T4",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T1",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T2",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T3",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T4",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T1",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T2",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T3",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T4",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T1",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T2",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T4",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T1",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T2",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T3",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T4",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T1",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T2",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T3",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T1",
+     "value": -0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T3",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T1",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T2",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T3",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T4",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T1",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T3",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T1",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T3",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T4",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T1",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T2",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T3",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T4",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T1",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T4",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T1",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T2",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T3",
+     "value": 1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T4",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T2",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T3",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T1",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T4",
+     "value": -0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T1",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T3",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T4",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T2",
+     "value": -0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T3",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T4",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T1",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T2",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T3",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T4",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T3",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T4",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T2",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T3",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T4",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T1",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T3",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T2",
+     "value": -0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T3",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T4",
+     "value": -1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T1",
+     "value": -1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T3",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T4",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T3",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T1",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T3",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T1",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T2",
+     "value": -0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T3",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T4",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T1",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T2",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T3",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T1",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T3",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T4",
+     "value": -0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T1",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T3",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T4",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T1",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T2",
+     "value": -0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T3",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T1",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T2",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T3",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T4",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T1",
+     "value": -0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T3",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T4",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T1",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T2",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T3",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T4",
+     "value": -0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T1",
+     "value": -5,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T2",
+     "value": -12.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T3",
+     "value": 15.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T1",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T2",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T3",
+     "value": 3,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T4",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T1",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T2",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T4",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T1",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T2",
+     "value": 0.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T3",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T4",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T1",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T4",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T1",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T2",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T3",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T4",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T1",
+     "value": -0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T2",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T3",
+     "value": -0.2,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "inflation.eurostat": {
+   "key": "inflation.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:prc_hicp_aind?coicop=CP00&unit=RCH_A_AVG&geo=FR",
+   "sourceLabel": "IPCH - données annuelles (indice moyen et taux de variation) (1996-2025)",
+   "sourceUnit": "Taux de variation moyen annuel",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?geo=FR&lang=fr&sinceTimePeriod=2000&unit=RCH_A_AVG&coicop=CP00",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-02-06T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:56.340Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 1.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 2.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 2.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 1.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 3.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 2.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 2.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 0.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 0.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 1.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 2.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 5.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 5.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 2.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": 0.9,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "chomage.insee": {
+   "key": "chomage.insee",
+   "connectorId": "insee",
+   "sourceSeriesId": "insee:001688527",
+   "sourceLabel": "Taux de chômage au sens du BIT - Ensemble - France hors Mayotte - Données CVS",
+   "sourceUnit": "POURCENT",
+   "frequency": "T",
+   "requestUrl": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/001688527",
+   "datasetUrl": "https://www.insee.fr/fr/statistiques/serie/001688527",
+   "sourceUpdatedAt": "2026-11-10",
+   "retrievedAt": "2026-12-03T20:14:56.477Z",
+   "observations": [
+    {
+     "period": "1975-T1",
+     "value": 3.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T2",
+     "value": 3.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T3",
+     "value": 3.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1975-T4",
+     "value": 3.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T1",
+     "value": 4,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T2",
+     "value": 4,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T3",
+     "value": 3.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1976-T4",
+     "value": 4,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T1",
+     "value": 4.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T2",
+     "value": 4.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T3",
+     "value": 4.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1977-T4",
+     "value": 4.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T1",
+     "value": 4.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T2",
+     "value": 4.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T3",
+     "value": 4.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1978-T4",
+     "value": 5,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T1",
+     "value": 5.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T2",
+     "value": 5.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T3",
+     "value": 5.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1979-T4",
+     "value": 5.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T1",
+     "value": 5.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T2",
+     "value": 5.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T3",
+     "value": 5.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1980-T4",
+     "value": 5.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T1",
+     "value": 6.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T2",
+     "value": 6.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T3",
+     "value": 6.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1981-T4",
+     "value": 6.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T1",
+     "value": 7,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T2",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T3",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1982-T4",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T1",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T2",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T3",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1983-T4",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T1",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T2",
+     "value": 8.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T3",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1984-T4",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T1",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T2",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T3",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1985-T4",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T1",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T2",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T3",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1986-T4",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T1",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T2",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T3",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1987-T4",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T1",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T2",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T3",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1988-T4",
+     "value": 8.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T1",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T2",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T3",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1989-T4",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T1",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T2",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T3",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "1990-T4",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T1",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T2",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T3",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1991-T4",
+     "value": 8.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T1",
+     "value": 8.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T2",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T3",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1992-T4",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T1",
+     "value": 9.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T2",
+     "value": 9.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T3",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1993-T4",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T1",
+     "value": 10.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T2",
+     "value": 10.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T3",
+     "value": 10.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1994-T4",
+     "value": 10.4,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T1",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T2",
+     "value": 9.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T3",
+     "value": 9.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1995-T4",
+     "value": 9.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T1",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T2",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T3",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T4",
+     "value": 10.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T1",
+     "value": 10.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T2",
+     "value": 10.7,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T3",
+     "value": 10.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T4",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T1",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T2",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T3",
+     "value": 10.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T4",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T1",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T2",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T3",
+     "value": 9.9,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T4",
+     "value": 9.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T1",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T2",
+     "value": 8.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T3",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T4",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T1",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T2",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T3",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T4",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T1",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T2",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T3",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T4",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T1",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T2",
+     "value": 8.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T3",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T4",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T1",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T2",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T3",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T4",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T1",
+     "value": 8.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T2",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T3",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T4",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T1",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T2",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T3",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T4",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T1",
+     "value": 8.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T2",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T3",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T4",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T1",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T2",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T3",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T4",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T1",
+     "value": 8.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T2",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T3",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T4",
+     "value": 9.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T1",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T2",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T3",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T4",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T1",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T2",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T3",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T4",
+     "value": 9.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T1",
+     "value": 9.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T2",
+     "value": 9.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T3",
+     "value": 9.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T4",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T1",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T2",
+     "value": 10.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T3",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T4",
+     "value": 10.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T1",
+     "value": 10.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T2",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T3",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T4",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T1",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T2",
+     "value": 10.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T3",
+     "value": 10.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T4",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T1",
+     "value": 10.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T2",
+     "value": 10,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T3",
+     "value": 9.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T4",
+     "value": 10,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T1",
+     "value": 9.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T2",
+     "value": 9.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T3",
+     "value": 9.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T4",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T1",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T2",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T3",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T4",
+     "value": 8.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T1",
+     "value": 8.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T2",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T3",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T4",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T1",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T2",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T3",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T4",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T1",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T2",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T3",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T4",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T1",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T2",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T3",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T4",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T1",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T2",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T3",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T4",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T1",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T2",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T3",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T4",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T1",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T2",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T3",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T4",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T1",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T2",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T3",
+     "value": 8.2,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "chomage.eurostat": {
+   "key": "chomage.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:une_rt_a?age=Y15-74&sex=T&unit=PC_ACT&geo=FR",
+   "sourceLabel": "Chômage par sexe et âge - données annuelles",
+   "sourceUnit": "Pourcentage de la population active",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?geo=FR&lang=fr&sinceTimePeriod=2000&age=Y15-74&unit=PC_ACT&sex=T",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/une_rt_a/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-11-06T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:56.634Z",
+   "observations": [
+    {
+     "period": "2003",
+     "value": 8.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 9.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 9.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 9.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 10.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 10.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 10.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 9.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 8.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 7.9,
+     "status": "definition-differente"
+    },
+    {
+     "period": "2022",
+     "value": 7.3,
+     "status": "definition-differente"
+    },
+    {
+     "period": "2023",
+     "value": 7.4,
+     "status": "definition-differente"
+    },
+    {
+     "period": "2024",
+     "value": 7.4,
+     "status": "definition-differente"
+    },
+    {
+     "period": "2025",
+     "value": 7.7,
+     "status": "definition-differente"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "chomage.ocde": {
+   "key": "chomage.ocde",
+   "connectorId": "oecd",
+   "sourceSeriesId": "oecd:OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/FRA..._Z.Y._T.Y_GE15..M",
+   "sourceLabel": "Monthly unemployment rates",
+   "sourceUnit": "Percentage of labour force in the same subgroup",
+   "frequency": "M",
+   "requestUrl": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/FRA..._Z.Y._T.Y_GE15..M?startPeriod=2020-01&dimensionAtObservation=AllDimensions&format=csvfilewithlabels",
+   "datasetUrl": "https://data-explorer.oecd.org/",
+   "sourceUpdatedAt": null,
+   "retrievedAt": "2026-12-03T20:14:56.998Z",
+   "observations": [
+    {
+     "period": "2020-01",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-02",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-03",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-04",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-05",
+     "value": 7,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-06",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-07",
+     "value": 8.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-08",
+     "value": 9.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-09",
+     "value": 9,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-10",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-11",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-12",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-01",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-02",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-03",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-04",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-05",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-06",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-07",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-08",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-09",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-10",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-11",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-12",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-01",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-02",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-03",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-04",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-05",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-06",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-07",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-08",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-09",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-10",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-11",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-12",
+     "value": 7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-01",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-02",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-03",
+     "value": 7.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-04",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-05",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-06",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-07",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-08",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-09",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-10",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-11",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-12",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-01",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-02",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-03",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-04",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-05",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-06",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-07",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-08",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-09",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-10",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-11",
+     "value": 7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-12",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-01",
+     "value": 7.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-02",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-03",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-04",
+     "value": 7.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-05",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-06",
+     "value": 7.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-07",
+     "value": 7.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-08",
+     "value": 7.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-09",
+     "value": 7.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-10",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-11",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-12",
+     "value": 8,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-01",
+     "value": 8.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-02",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-03",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-04",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-05",
+     "value": 8.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-06",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-07",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-08",
+     "value": 8.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-09",
+     "value": 8.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-10",
+     "value": 8.3,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "dette.eurostat": {
+   "key": "dette.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:gov_10dd_edpt1?na_item=GD&sector=S13&unit=PC_GDP&geo=FR",
+   "sourceLabel": "Déficit/surplus, dette et données associées du gouvernement",
+   "sourceUnit": "Pourcentage du produit intérieur brut (PIB)",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PC_GDP&sector=S13&na_item=GD",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-10-21T11:00:00+0200",
+   "retrievedAt": "2026-12-03T20:14:57.148Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 59.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 59.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 61.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 65.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 66.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 68.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 65.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 65.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 69.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 84.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 86.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 88.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 91.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 94.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 96.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 97,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 98.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 98.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 98.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 98.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 114.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 112.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 111.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 109.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 112.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": 115.7,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "dette.insee-trim": {
+   "key": "dette.insee-trim",
+   "connectorId": "insee",
+   "sourceSeriesId": "insee:010777608",
+   "sourceLabel": "Dette trimestrielle des administrations publiques au sens de Maastricht - Ensemble - En point de PIB - Base 2020",
+   "sourceUnit": "POURCENT",
+   "frequency": "T",
+   "requestUrl": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/010777608",
+   "datasetUrl": "https://www.insee.fr/fr/statistiques/serie/010777608",
+   "sourceUpdatedAt": "2026-09-29",
+   "retrievedAt": "2026-12-03T20:14:57.315Z",
+   "observations": [
+    {
+     "period": "1995-T4",
+     "value": 57.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T1",
+     "value": 58.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T2",
+     "value": 59.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T3",
+     "value": 60,
+     "status": "definitif"
+    },
+    {
+     "period": "1996-T4",
+     "value": 60.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T1",
+     "value": 60.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T2",
+     "value": 63,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T3",
+     "value": 63,
+     "status": "definitif"
+    },
+    {
+     "period": "1997-T4",
+     "value": 62,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T1",
+     "value": 61.2,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T2",
+     "value": 61.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T3",
+     "value": 62.6,
+     "status": "definitif"
+    },
+    {
+     "period": "1998-T4",
+     "value": 62.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T1",
+     "value": 62.3,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T2",
+     "value": 61.8,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T3",
+     "value": 62.1,
+     "status": "definitif"
+    },
+    {
+     "period": "1999-T4",
+     "value": 61.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T1",
+     "value": 60.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T2",
+     "value": 60.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T3",
+     "value": 59.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2000-T4",
+     "value": 59.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T1",
+     "value": 58.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T2",
+     "value": 59.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T3",
+     "value": 59.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2001-T4",
+     "value": 59.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T1",
+     "value": 59.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T2",
+     "value": 60.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T3",
+     "value": 60.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2002-T4",
+     "value": 61.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T1",
+     "value": 62.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T2",
+     "value": 64.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T3",
+     "value": 65.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003-T4",
+     "value": 65.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T1",
+     "value": 65.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T2",
+     "value": 67.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T3",
+     "value": 67,
+     "status": "definitif"
+    },
+    {
+     "period": "2004-T4",
+     "value": 66.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T1",
+     "value": 67.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T2",
+     "value": 68.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T3",
+     "value": 67.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005-T4",
+     "value": 68.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T1",
+     "value": 68.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T2",
+     "value": 67,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T3",
+     "value": 66.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2006-T4",
+     "value": 65.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T1",
+     "value": 66.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T2",
+     "value": 67.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T3",
+     "value": 66.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2007-T4",
+     "value": 65.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T1",
+     "value": 66.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T2",
+     "value": 67.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T3",
+     "value": 67.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2008-T4",
+     "value": 69.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T1",
+     "value": 74.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T2",
+     "value": 79.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T3",
+     "value": 82.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2009-T4",
+     "value": 84.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T1",
+     "value": 85.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T2",
+     "value": 88.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T3",
+     "value": 86.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2010-T4",
+     "value": 86.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T1",
+     "value": 87.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T2",
+     "value": 89.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T3",
+     "value": 88.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2011-T4",
+     "value": 88.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T1",
+     "value": 91.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T2",
+     "value": 92.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T3",
+     "value": 91.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012-T4",
+     "value": 91.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T1",
+     "value": 93.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T2",
+     "value": 94.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T3",
+     "value": 94,
+     "status": "definitif"
+    },
+    {
+     "period": "2013-T4",
+     "value": 94.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T1",
+     "value": 96.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T2",
+     "value": 96.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T3",
+     "value": 96.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2014-T4",
+     "value": 96.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T1",
+     "value": 98,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T2",
+     "value": 98.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T3",
+     "value": 97.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2015-T4",
+     "value": 97,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T1",
+     "value": 98.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T2",
+     "value": 99.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T3",
+     "value": 99.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2016-T4",
+     "value": 98.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T1",
+     "value": 100.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T2",
+     "value": 101.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T3",
+     "value": 100.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2017-T4",
+     "value": 98.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T1",
+     "value": 99.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T2",
+     "value": 99.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T3",
+     "value": 99.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2018-T4",
+     "value": 98.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T1",
+     "value": 99.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T2",
+     "value": 99,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T3",
+     "value": 99.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2019-T4",
+     "value": 98.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T1",
+     "value": 101.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T2",
+     "value": 113,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T3",
+     "value": 115.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2020-T4",
+     "value": 114.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T1",
+     "value": 117.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T2",
+     "value": 114.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T3",
+     "value": 115.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2021-T4",
+     "value": 112.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T1",
+     "value": 114.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T2",
+     "value": 113.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T3",
+     "value": 113.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2022-T4",
+     "value": 111.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T1",
+     "value": 112.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T2",
+     "value": 111.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T3",
+     "value": 110.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2023-T4",
+     "value": 109.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T1",
+     "value": 110,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T2",
+     "value": 111.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T3",
+     "value": 113.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2024-T4",
+     "value": 112.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T1",
+     "value": 113.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T2",
+     "value": 115.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T3",
+     "value": 117,
+     "status": "definitif"
+    },
+    {
+     "period": "2025-T4",
+     "value": 115.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T1",
+     "value": 117.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2026-T2",
+     "value": 119,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "dette.fmi": {
+   "key": "dette.fmi",
+   "connectorId": "imf",
+   "sourceSeriesId": "imf:GGXWDG_NGDP:FRA",
+   "sourceLabel": "GGXWDG_NGDP",
+   "sourceUnit": "",
+   "frequency": "A",
+   "requestUrl": "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP/FRA",
+   "datasetUrl": "https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO/FRA",
+   "sourceUpdatedAt": null,
+   "retrievedAt": "2026-12-03T20:14:58.083Z",
+   "observations": [
+    {
+     "period": "1980",
+     "value": 21.3,
+     "status": "inconnu"
+    },
+    {
+     "period": "1981",
+     "value": 22.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "1982",
+     "value": 26.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "1983",
+     "value": 27.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "1984",
+     "value": 30.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "1985",
+     "value": 31.9,
+     "status": "inconnu"
+    },
+    {
+     "period": "1986",
+     "value": 32.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "1987",
+     "value": 34.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "1988",
+     "value": 34.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "1989",
+     "value": 35.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "1990",
+     "value": 36.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "1991",
+     "value": 37.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "1992",
+     "value": 41.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "1993",
+     "value": 48.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "1994",
+     "value": 51.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "1995",
+     "value": 57.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "1996",
+     "value": 60.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "1997",
+     "value": 62,
+     "status": "inconnu"
+    },
+    {
+     "period": "1998",
+     "value": 62.1,
+     "status": "inconnu"
+    },
+    {
+     "period": "1999",
+     "value": 61.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "2000",
+     "value": 59.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "2001",
+     "value": 59.3,
+     "status": "inconnu"
+    },
+    {
+     "period": "2002",
+     "value": 61.3,
+     "status": "inconnu"
+    },
+    {
+     "period": "2003",
+     "value": 65.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "2004",
+     "value": 66.9,
+     "status": "inconnu"
+    },
+    {
+     "period": "2005",
+     "value": 68.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "2006",
+     "value": 65.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "2007",
+     "value": 65.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "2008",
+     "value": 69.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "2009",
+     "value": 84.1,
+     "status": "inconnu"
+    },
+    {
+     "period": "2010",
+     "value": 86.3,
+     "status": "inconnu"
+    },
+    {
+     "period": "2011",
+     "value": 88.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "2012",
+     "value": 91.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "2013",
+     "value": 94.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "2014",
+     "value": 96.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "2015",
+     "value": 97,
+     "status": "inconnu"
+    },
+    {
+     "period": "2016",
+     "value": 98.1,
+     "status": "inconnu"
+    },
+    {
+     "period": "2017",
+     "value": 98.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "2018",
+     "value": 98.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "2019",
+     "value": 98.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "2020",
+     "value": 114.9,
+     "status": "inconnu"
+    },
+    {
+     "period": "2021",
+     "value": 112.8,
+     "status": "inconnu"
+    },
+    {
+     "period": "2022",
+     "value": 111.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "2023",
+     "value": 109.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "2024",
+     "value": 112.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "2025",
+     "value": 115.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "2026",
+     "value": 118.5,
+     "status": "inconnu"
+    },
+    {
+     "period": "2027",
+     "value": 120.4,
+     "status": "inconnu"
+    },
+    {
+     "period": "2028",
+     "value": 121.7,
+     "status": "inconnu"
+    },
+    {
+     "period": "2029",
+     "value": 122.6,
+     "status": "inconnu"
+    },
+    {
+     "period": "2030",
+     "value": 123.2,
+     "status": "inconnu"
+    },
+    {
+     "period": "2031",
+     "value": 123.6,
+     "status": "inconnu"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "solde.eurostat": {
+   "key": "solde.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:gov_10dd_edpt1?na_item=B9&sector=S13&unit=PC_GDP&geo=FR",
+   "sourceLabel": "Déficit/surplus, dette et données associées du gouvernement",
+   "sourceUnit": "Pourcentage du produit intérieur brut (PIB)",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PC_GDP&sector=S13&na_item=B9",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-10-21T11:00:00+0200",
+   "retrievedAt": "2026-12-03T20:14:58.315Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": -1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": -1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": -3.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": -4.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": -3.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": -3.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": -2.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": -3,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": -3.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": -7.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": -7.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": -5.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": -5.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": -4.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": -4.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": -3.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": -3.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": -3.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": -2.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": -2.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": -8.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": -6.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": -4.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": -5.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": -5.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": -5.1,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "depenses.eurostat": {
+   "key": "depenses.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:gov_10a_main?na_item=TE&sector=S13&unit=PC_GDP&geo=FR",
+   "sourceLabel": "Principaux agrégats des administrations publiques, y compris recettes et dépenses",
+   "sourceUnit": "Pourcentage du produit intérieur brut (PIB)",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PC_GDP&sector=S13&na_item=TE",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-10-21T11:00:00+0200",
+   "retrievedAt": "2026-12-03T20:14:58.478Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 52.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 52.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 53.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 54.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 54,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 54.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 53.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 53.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 54.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 58,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 57.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 57,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 57.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 58.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 58.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 57.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 57.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 57.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 56.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 55.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 61.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 59.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 58.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 56.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 57,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": 57.3,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "recettes.eurostat": {
+   "key": "recettes.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:gov_10a_main?na_item=TR&sector=S13&unit=PC_GDP&geo=FR",
+   "sourceLabel": "Principaux agrégats des administrations publiques, y compris recettes et dépenses",
+   "sourceUnit": "Pourcentage du produit intérieur brut (PIB)",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PC_GDP&sector=S13&na_item=TR",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-10-21T11:00:00+0200",
+   "retrievedAt": "2026-12-03T20:14:58.639Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 51.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 51.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 50.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 50.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 50.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 50.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 51.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 50.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 50.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 50.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 50.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 51.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 52.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 53.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 53.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 53.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 53.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 54.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 54,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 53,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 52.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 52.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 53.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 51.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 51.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": 52.2,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "prelevements.eurostat": {
+   "key": "prelevements.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:gov_10a_taxag?na_item=D2_D5_D91_D61_M_D995&sector=S13_S212&unit=PC_GDP&geo=FR",
+   "sourceLabel": "Principaux agrégats fiscaux de la comptabilité nationale",
+   "sourceUnit": "Pourcentage du produit intérieur brut (PIB)",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_taxag?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PC_GDP&sector=S13_S212&na_item=D2_D5_D91_D61_M_D995",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-11-05T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:58.789Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 45.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 45.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 44.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 44.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 44.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 44.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 45.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 44.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 44.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 44.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 44.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 45.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 46.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 47.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 47.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 47.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 47.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 48.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 48.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 47.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 47.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 46.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 47.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 45.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 45.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2025",
+     "value": 46,
+     "status": "definitif"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "export.eurostat": {
+   "key": "export.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_gdp?na_item=P6&unit=CP_MEUR&geo=FR",
+   "sourceLabel": "Produit intérieur brut (PIB) et principales composantes (production, dépenses et revenu) - données annuelles",
+   "sourceUnit": "Prix courants, millions d'euros",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=FR&lang=fr&sinceTimePeriod=2000&unit=CP_MEUR&na_item=P6",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:58.959Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 438490,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 450309.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 453465.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 440246.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 467075.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 496255.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 534014.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 559242.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 581061.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 501013.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 555437.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 609132.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 633913.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 648642.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 662096.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 697701.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 702983.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 740484,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 775337.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 799941.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 662035.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 784736.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 971788.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 974750.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 997004.4,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 1009372.3,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "import.eurostat": {
+   "key": "import.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_gdp?na_item=P7&unit=CP_MEUR&geo=FR",
+   "sourceLabel": "Produit intérieur brut (PIB) et principales composantes (production, dépenses et revenu) - données annuelles",
+   "sourceUnit": "Prix courants, millions d'euros",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=FR&lang=fr&sinceTimePeriod=2000&unit=CP_MEUR&na_item=P7",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:59.105Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 412997.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 420197.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 416708,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 413071.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 444578,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 487369.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 534264.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 567682,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 596616.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 509477.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 574092.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 640641.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 653702.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 662142.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 677509.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 700292.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 710712.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 758179.9,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 798097.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 815748,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 702012.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 815144.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 1044267.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 1024109.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 1007691.3,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 1023790,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "emploi.eurostat": {
+   "key": "emploi.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_pe?na_item=EMP_DC&unit=THS_PER&geo=FR",
+   "sourceLabel": "Population et emploi - comptes nationaux - données annuelles",
+   "sourceUnit": "Milliers de personnes",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_pe?geo=FR&lang=fr&sinceTimePeriod=2000&unit=THS_PER&na_item=EMP_DC",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_pe/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:59.257Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 25690,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 26059,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 26188,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 26197,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 26232,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 26413,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 26702,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 27089,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 27228,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 26922,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 26948,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 27156,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 27253,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 27305,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 27452,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 27521,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 27720,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 28047,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 28328,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 28662,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 28645,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 29395,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 30064,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 30376,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 30592,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 30638,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "productivite.eurostat": {
+   "key": "productivite.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:nama_10_lp_ulc?na_item=RLPR_HW&unit=PCH_PRE&geo=FR",
+   "sourceLabel": "Productivité du travail et coût salariaux unitaires - données annuelles",
+   "sourceUnit": "Variation en pourcentage par rapport à la période précédente",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_lp_ulc?geo=FR&lang=fr&sinceTimePeriod=2000&unit=PCH_PRE&na_item=RLPR_HW",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_lp_ulc/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-12-02T23:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:59.421Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 2.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 1.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 2.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 0.7,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 1.1,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 2.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": -0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": -0.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": -1,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 1.3,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2013",
+     "value": 1.6,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 1,
+     "status": "definitif"
+    },
+    {
+     "period": "2015",
+     "value": 0.8,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 0,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 2,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2019",
+     "value": 0.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 0.2,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": -1.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": -1.5,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 0.4,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 0,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 1.5,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  },
+  "population.eurostat": {
+   "key": "population.eurostat",
+   "connectorId": "eurostat",
+   "sourceSeriesId": "eurostat:demo_pjan?age=TOTAL&sex=T&unit=NR&geo=FR",
+   "sourceLabel": "Population au 1er janvier par âge et sexe",
+   "sourceUnit": "Nombre",
+   "frequency": "A",
+   "requestUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?geo=FR&lang=fr&sinceTimePeriod=2000&age=TOTAL&sex=T&unit=NR",
+   "datasetUrl": "https://ec.europa.eu/eurostat/databrowser/view/demo_pjan/default/table?lang=fr",
+   "sourceUpdatedAt": "2026-11-26T11:00:00+0100",
+   "retrievedAt": "2026-12-03T20:14:59.572Z",
+   "observations": [
+    {
+     "period": "2000",
+     "value": 60545022,
+     "status": "definitif"
+    },
+    {
+     "period": "2001",
+     "value": 60979315,
+     "status": "definitif"
+    },
+    {
+     "period": "2002",
+     "value": 61424036,
+     "status": "definitif"
+    },
+    {
+     "period": "2003",
+     "value": 61864088,
+     "status": "definitif"
+    },
+    {
+     "period": "2004",
+     "value": 62292241,
+     "status": "definitif"
+    },
+    {
+     "period": "2005",
+     "value": 62772870,
+     "status": "definitif"
+    },
+    {
+     "period": "2006",
+     "value": 63229635,
+     "status": "definitif"
+    },
+    {
+     "period": "2007",
+     "value": 63645065,
+     "status": "definitif"
+    },
+    {
+     "period": "2008",
+     "value": 64007193,
+     "status": "definitif"
+    },
+    {
+     "period": "2009",
+     "value": 64350226,
+     "status": "definitif"
+    },
+    {
+     "period": "2010",
+     "value": 64658856,
+     "status": "definitif"
+    },
+    {
+     "period": "2011",
+     "value": 64978721,
+     "status": "definitif"
+    },
+    {
+     "period": "2012",
+     "value": 65276983,
+     "status": "rupture"
+    },
+    {
+     "period": "2013",
+     "value": 65600350,
+     "status": "definitif"
+    },
+    {
+     "period": "2014",
+     "value": 66165980,
+     "status": "rupture"
+    },
+    {
+     "period": "2015",
+     "value": 66458153,
+     "status": "definitif"
+    },
+    {
+     "period": "2016",
+     "value": 66638391,
+     "status": "definitif"
+    },
+    {
+     "period": "2017",
+     "value": 66809816,
+     "status": "definitif"
+    },
+    {
+     "period": "2018",
+     "value": 67026224,
+     "status": "provisoire"
+    },
+    {
+     "period": "2019",
+     "value": 67290471,
+     "status": "definitif"
+    },
+    {
+     "period": "2020",
+     "value": 67473651,
+     "status": "definitif"
+    },
+    {
+     "period": "2021",
+     "value": 67728568,
+     "status": "definitif"
+    },
+    {
+     "period": "2022",
+     "value": 68091703,
+     "status": "definitif"
+    },
+    {
+     "period": "2023",
+     "value": 68436003,
+     "status": "definitif"
+    },
+    {
+     "period": "2024",
+     "value": 68669303,
+     "status": "provisoire"
+    },
+    {
+     "period": "2025",
+     "value": 68882600,
+     "status": "provisoire"
+    }
+   ],
+   "revisions": [],
+   "lastError": null
+  }
+ }
+}

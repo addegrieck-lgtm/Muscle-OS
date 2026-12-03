@@ -226,3 +226,25 @@ export function BarList({ items, unit, title, decimals = 1 }: { items: { label: 
     </figure>
   );
 }
+
+/**
+ * Mini-courbe d'évolution (tuiles du tableau de bord). Les valeurs manquantes interrompent le tracé.
+ * Aucun axe : la tuile affiche la période et la valeur exactes ; le détail est sur la fiche.
+ */
+export function Sparkline({ values, label, height = 36 }: { values: number[]; label: string; height?: number }) {
+  if (values.length < 2) return <div style={{ height }} className="text-[10px] text-faint">Historique insuffisant</div>;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const W = 100;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * W, height - 3 - ((v - min) / span) * (height - 6)] as const);
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`).join("");
+  const last = pts.at(-1)!;
+  return (
+    <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" role="img" aria-label={label} className="block w-full" style={{ height }}>
+      {min < 0 && max > 0 && <line x1={0} x2={W} y1={height - 3 - ((0 - min) / span) * (height - 6)} y2={height - 3 - ((0 - min) / span) * (height - 6)} stroke="var(--color-line)" strokeWidth={1} vectorEffect="non-scaling-stroke" strokeDasharray="2 2" />}
+      <path d={d} fill="none" stroke="var(--color-series-1)" strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r={2.2} fill="var(--color-series-1)" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}

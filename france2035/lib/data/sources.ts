@@ -161,3 +161,10 @@ export const SOURCES: Source[] = [
 export function getSource(id: string): Source | undefined {
   return SOURCES.find((s) => s.id === id);
 }
+
+/** Nom court affiché sur les tuiles : l'organisme producteur de la statistique (ex. Eurostat plutôt que Commission européenne). */
+export function sourceShortName(id: string): string {
+  const s = getSource(id);
+  if (!s) return id;
+  return s.name.length <= 20 ? s.name : s.organisation;
+}

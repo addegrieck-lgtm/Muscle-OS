@@ -32,3 +32,11 @@ Capacité libérée = effectif × Σ(part du temps × taux d'automatisation) × 
 ## Analyse multicritère (`lib/engines/multicriteria.ts`)
 
 Score = moyenne pondérée des critères notés ; couverture = part des poids notés. Robustesse = part de 500 tirages déterministes de pondérations (×0,5 à ×1,5) où l'option arrive en tête.
+
+## Moteur de calcul traçable (`lib/calc/`)
+
+Chaque calcul déclare `id`, `version`, `formula`, `limits`, un validateur d'entrées et ses hypothèses. `runCalculation` produit une `CalcTrace` (voir DATA_MODEL.md) avec empreintes SHA-256 : un même calcul sur les mêmes entrées est reproductible à l'octet près. Calculs enregistrés (v1.0.0) : `indicateur.difference`, `dette.trajectoire`, `dette.solde-stabilisant`, `programme.consolidation`, `effectifs.transformation`, `futurs.scenario-national`. Toute modification de formule impose une nouvelle version et un test.
+
+## Laboratoire des futurs possibles (`lib/engines/futures.ts`)
+
+Combine des réformes (issues du programme) sur une base nationale, applique des interactions déclarées par l'utilisateur (facteur multiplicatif + justification obligatoire) et évalue les effets à 1/3/5/10 ans sur 7 objectifs nationaux. Contrôles : double comptage (même assiette, bloquant), réforme dupliquée, interaction invalide ou circulaire, mesures de sens opposé sur un même objectif (contradiction signalée), objectif non atteint. Les effets croisés ne sont jamais inventés : sans interaction déclarée, les effets s'additionnent et la limite est affichée.

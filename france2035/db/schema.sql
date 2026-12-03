@@ -1,7 +1,8 @@
 -- FRANCE 2035 — schéma de base de données (PostgreSQL 16 ; compatible Cloudflare D1/SQLite
 -- moyennant le remplacement de JSONB par TEXT et de TIMESTAMPTZ par TEXT).
--- En v0.1 l'application n'utilise pas encore de base : les données de référence sont versionnées
--- dans lib/data/*.ts et le programme de l'utilisateur est stocké dans son navigateur.
+-- Schéma de CONCEPTION du référentiel statistique (DataPoint, mesures, réformes).
+-- La base réellement utilisée depuis la v0.2 (comptes, espaces, documents, scénarios, audit) est
+-- Cloudflare D1 : son schéma fait foi dans lib/core/schema.ts et migrations/0001_socle.sql.
 -- Ce schéma reprend à l'identique le modèle validé par zod (lib/types.ts).
 
 CREATE TABLE source (

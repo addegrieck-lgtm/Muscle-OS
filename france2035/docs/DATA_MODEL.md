@@ -40,3 +40,29 @@ Exemple :
 curl -X POST localhost:3200/api/simulate -H 'content-type: application/json' \
   -d '{"scenario":"prudent","measures":[{"id":"m","title":"Économie test","domain":"finances","type":"economie","perimeter":"apu","certainty":"probable","initialCost":0,"annualAmount":20,"rampYears":3,"transitionCost":0,"startYear":2027,"baseKeys":["test"]}]}'
 ```
+
+## Socle v0.2 (base D1)
+
+Schéma : `lib/core/schema.ts` (= `migrations/0001_socle.sql`). Tables : `users`, `sessions` (empreinte du jeton), `rate_limits`, `workspaces` (`personnel` | `institution`), `memberships` (rôle), `projects`, `documents` (`interne` | `confidentiel`, `published_at`), `scenarios` (entrées, trace de calcul), `calc_runs`, `revisions` (instantané JSON de chaque version d'un projet, document ou scénario), `notifications`, `audit_log`, `connector_checks`, `meta` (version du schéma).
+
+## Observation collectée
+
+`data/collected/indicators.json` : pour chaque série, `points[]` (`period` AAAA / AAAA-Tn / AAAA-MM, `value`, `status` : definitif, provisoire, estime, rupture, definition-differente, inconnu), source, URL, unité, `sourceUpdatedAt`, `retrievedAt`, `revisions[]`, `lastError`. Les vues d'indicateur ajoutent la nature : officielle, estimation, projection, hypothèse, calcul.
+
+## Trace de calcul (`CalcTrace`)
+
+`calcId`, `version`, `formula`, `inputs` (validés), `assumptions` (valeur, unité, origine), `result`, `limits`, `computedAt`, `inputHash` et `resultHash` (SHA-256 du JSON canonique). Un recalcul avec les mêmes entrées doit redonner le même `resultHash` (vérifié par `POST …/scenarios/:id/recalcul`).
+
+## API v1 (`/api/v1`)
+
+Réponses : `{ "ok": true, "data": … }` ou `{ "ok": false, "error": { "code", "message" } }`.
+
+| Route | Accès | Rôle |
+|---|---|---|
+| `GET indicateurs`, `GET catalogue`, `GET connecteurs`, `GET calculs`, `GET moteurs`, `GET permissions`, `GET recherche?q=`, `GET publications[/:id]` | public | Données et métadonnées publiques |
+| `POST calculs/:id/executer` | public | Exécute un calcul et renvoie sa trace |
+| `POST connecteurs/:id/verifier` | administrateur | Sonde réelle d'un connecteur, résultat enregistré |
+| `GET session`, `POST auth/inscription`, `POST auth/connexion`, `POST auth/deconnexion` | — | Comptes |
+| `GET moi/export`, `DELETE moi`, `GET/POST notifications` | connecté | RGPD, notifications |
+| `GET/POST espaces`, `GET/PATCH/DELETE espaces/:id` | membre | Espaces |
+| `…/membres`, `…/projets`, `…/documents`, `…/documents/:id/publication`, `…/scenarios`, `…/scenarios/:id/recalcul`, `…/historique/:type/:id`, `…/journal` | selon rôle | Contenu d'espace (matrice : `GET permissions`) |

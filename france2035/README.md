@@ -12,15 +12,33 @@ Prérequis : Node 22.
 cd france2035
 npm install
 npm run dev        # http://localhost:3200
-npm run check      # typecheck + 54 tests (calculs budgétaires, consolidation, effectifs, données, contenus, assistant)
+npm run check      # typecheck + 105 tests (socle, permissions, connecteurs, calculs, données)
+npm run collect    # collecte réelle des 13 indicateurs (réseau requis) → data/collected/
+npm run cf:preview # test dans le moteur Workers avec base D1 locale (comptes, espaces)
 npm run build && npm start
 ```
 
 Mise en ligne gratuite sur Cloudflare Workers : voir [docs/HOSTING.md](docs/HOSTING.md) (`npm run cf:deploy` ou Workers Builds avec le répertoire racine `france2035`).
 
-Aucune variable d'environnement, aucune clé, aucune base de données n'est nécessaire : l'application fonctionne entièrement en mode autonome. Un modèle d'IA est facultatif (voir `.env.example`).
+Aucune clé payante n'est nécessaire. Les comptes et espaces de travail utilisent une base Cloudflare D1 (offre gratuite) liée sous le nom `DB` ; sans base (`npm run dev`), tout le contenu public fonctionne et les fonctions de compte répondent explicitement « indisponible ». Variables facultatives : `ADMIN_EMAILS`, modèle d'IA (voir `.env.example`).
 
-## Ce qui fonctionne (v0.1)
+## Nouveautés v0.2 — socle technique
+
+| Brique | État |
+|---|---|
+| Comptes, sessions, rôles | Inscription/connexion (PBKDF2, cookie HttpOnly, CSRF, limitation de débit), rôles plateforme (membre/admin via `ADMIN_EMAILS`) et d'espace (propriétaire, administrateur, éditeur, lecteur), contrôles côté serveur |
+| Trois espaces | Personnel (laboratoire privé, jamais publié automatiquement), citoyen (données publiques sourcées + publications volontaires), institutionnel (espaces séparés, membres, documents confidentiels, journal d'audit) |
+| Projets, documents, scénarios | Versionnés (historique des révisions), scénarios avec trace de calcul reproductible et recalcul vérifié |
+| Notifications, journal d'audit, export/suppression RGPD | Opérationnels |
+| API centrale `/api/v1` | Une seule route, réponses `{ok,data}` / `{ok:false,error}` |
+| Moteur de sources | 15 connecteurs décrits, vérifiés réellement : 8 opérationnels (voir docs/SOURCES.md) |
+| Tableau de bord national | 13 indicateurs collectés automatiquement (INSEE, Eurostat, OCDE, FMI) avec historique, statut, source, dates, révisions |
+| Moteur de calcul | Indépendant de l'interface, traçable (entrées, hypothèses, formule, version, empreintes SHA-256, limites) |
+| Laboratoire des futurs possibles | Combinaison de réformes, doubles comptages, contradictions, effets croisés, horizons 1/3/5/10 ans |
+| 9 moteurs | Contrats et points d'intégration (`lib/engines/registry.ts`, affichés sur `/methodes`, API `/api/v1/moteurs`) |
+| Interface | Navigation latérale groupée, recherche globale (Ctrl+K), filtres, tableaux, mobile |
+
+## Modules hérités de la v0.1
 
 | Module | État |
 |---|---|
@@ -39,7 +57,7 @@ Aucune variable d'environnement, aucune clé, aucune base de données n'est néc
 | API | `GET /api/indicators`, `GET /api/sources`, `POST /api/simulate`, `POST /api/workforce`, `POST /api/assistant` |
 
 Voir **[docs/ROADMAP.md](docs/ROADMAP.md)** pour ce qui reste à développer, et :
-[Architecture](docs/ARCHITECTURE.md) · [Modèle de données et API](docs/DATA_MODEL.md) · [Sources](docs/SOURCES.md) · [Méthodes de calcul](docs/METHODS.md) · [Hébergement et coûts](docs/HOSTING.md)
+[Architecture](docs/ARCHITECTURE.md) · [Sécurité et RGPD](docs/SECURITY.md) · [Modèle de données et API](docs/DATA_MODEL.md) · [Sources](docs/SOURCES.md) · [Méthodes de calcul](docs/METHODS.md) · [Hébergement et coûts](docs/HOSTING.md)
 
 ## Principes
 

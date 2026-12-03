@@ -16,5 +16,10 @@
   // Conserve les variables saisies dans le tableau de bord Cloudflare (AI_BASE_URL, AI_MODEL,
   // AI_API_KEY en secret) : sans cela, chaque déploiement les effacerait.
   "keep_vars": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Base des espaces de travail (comptes, projets, documents, scénarios, audit) : Cloudflare D1,
+  // offre gratuite. Sans « database_id », Wrangler crée la base au premier déploiement
+  // (provisionnement automatique) ; le schéma est appliqué par l'application au premier accès
+  // (lib/core/schema.ts) et disponible en migration dans migrations/. Voir docs/HOSTING.md.
+  "d1_databases": [{ "binding": "DB", "database_name": "france2035", "migrations_dir": "migrations" }]
 }

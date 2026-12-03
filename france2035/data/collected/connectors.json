@@ -1,0 +1,125 @@
+{
+  "checkedAt": "2026-12-03T20:14:38.951Z",
+  "results": [
+    {
+      "connectorId": "insee",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:38.951Z",
+      "probeUrl": "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/001688527",
+      "detail": "207 observations, dernière 2026-T3",
+      "durationMs": 930
+    },
+    {
+      "connectorId": "eurostat",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:39.882Z",
+      "probeUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?geo=FR&lang=fr&sinceTimePeriod=2020&unit=PC_GDP&sector=S13&na_item=GD",
+      "detail": "6 observations, dernière 2025",
+      "durationMs": 656
+    },
+    {
+      "connectorId": "worldbank",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:40.538Z",
+      "probeUrl": "https://api.worldbank.org/v2/country/FR/indicator/SP.POP.TOTL?format=json&per_page=200",
+      "detail": "66 observations",
+      "durationMs": 352
+    },
+    {
+      "connectorId": "imf",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:40.890Z",
+      "probeUrl": "https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP/FRA",
+      "detail": "52 années (observations et projections)",
+      "durationMs": 693
+    },
+    {
+      "connectorId": "oecd",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:41.583Z",
+      "probeUrl": "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/FRA..._Z.Y._T.Y_GE15..M?startPeriod=2025-01&dimensionAtObservation=AllDimensions&format=csvfilewithlabels",
+      "detail": "22 observations mensuelles",
+      "durationMs": 320
+    },
+    {
+      "connectorId": "dg-budget",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:41.903Z",
+      "probeUrl": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets?limit=10&order_by=modified%20desc&select=dataset_id,title,publisher,modified,records_count&where=search(title%2C%22PLF%22)%20and%20publisher%3D%22DB%22",
+      "detail": "150 jeux trouvés pour « PLF » (éditeur DB)",
+      "durationMs": 1082
+    },
+    {
+      "connectorId": "dg-tresor",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:42.985Z",
+      "probeUrl": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets?limit=5&select=dataset_id,title&refine=publisher:DGTRESOR",
+      "detail": "23 jeux publiés par la DG Trésor",
+      "durationMs": 403
+    },
+    {
+      "connectorId": "drees",
+      "status": "operationnel",
+      "checkedAt": "2026-12-03T20:14:43.388Z",
+      "probeUrl": "https://data.drees.solidarites-sante.gouv.fr/api/explore/v2.1/catalog/datasets?limit=5&select=dataset_id,title",
+      "detail": "265 jeux au catalogue",
+      "durationMs": 935
+    },
+    {
+      "connectorId": "banque-de-france",
+      "status": "cle-requise",
+      "checkedAt": "2026-12-03T20:14:44.323Z",
+      "probeUrl": "https://webstat.banque-france.fr/api/explore/v2.1/catalog/datasets?limit=1&select=dataset_id",
+      "detail": "Catalogue lisible (42804 séries) ; observations soumises à clé API",
+      "durationMs": 898
+    },
+    {
+      "connectorId": "data-gouv",
+      "status": "echec",
+      "checkedAt": "2026-12-03T20:14:45.221Z",
+      "probeUrl": "https://www.data.gouv.fr/api/1/datasets/?q=dette%20publique&page_size=1",
+      "detail": "reseau : Erreur réseau : fetch failed",
+      "durationMs": 7670
+    },
+    {
+      "connectorId": "assemblee-nationale",
+      "status": "catalogue-seulement",
+      "checkedAt": "2026-12-03T20:14:52.891Z",
+      "probeUrl": "https://data.assemblee-nationale.fr/",
+      "detail": "Portail accessible ; fichiers ZIP non indexés",
+      "durationMs": 674
+    },
+    {
+      "connectorId": "senat",
+      "status": "catalogue-seulement",
+      "checkedAt": "2026-12-03T20:14:53.566Z",
+      "probeUrl": "https://data.senat.fr/",
+      "detail": "Portail accessible ; fichiers non indexés",
+      "durationMs": 1096
+    },
+    {
+      "connectorId": "cour-des-comptes",
+      "status": "sans-api",
+      "checkedAt": "2026-12-03T20:14:54.662Z",
+      "probeUrl": null,
+      "detail": "Pas d'accès machine : veille manuelle.",
+      "durationMs": 0
+    },
+    {
+      "connectorId": "france-strategie",
+      "status": "sans-api",
+      "checkedAt": "2026-12-03T20:14:54.662Z",
+      "probeUrl": null,
+      "detail": "Pas d'accès machine : veille manuelle.",
+      "durationMs": 0
+    },
+    {
+      "connectorId": "commission-europeenne",
+      "status": "sans-api",
+      "checkedAt": "2026-12-03T20:14:54.662Z",
+      "probeUrl": null,
+      "detail": "Pas d'accès machine : veille manuelle.",
+      "durationMs": 0
+    }
+  ]
+}
