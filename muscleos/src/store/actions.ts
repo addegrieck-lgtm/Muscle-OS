@@ -1,4 +1,5 @@
 import { store, type AppState } from './store';
+import { clearCloud } from './cloudSync';
 import { emptyIntake, nutritionPlan } from './selectors';
 import type {
   MobilitySession,
@@ -383,6 +384,7 @@ export async function importData(file: File) {
 
 export function resetAll() {
   store.reset();
+  void clearCloud();
 }
 
 export const yesterday = () => addDays(today(), -1);

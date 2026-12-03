@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles/global.css';
+import { startCloudSync } from './store/cloudSync';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,3 +19,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // Demande de stockage persistant (évite l'éviction des données locales par le navigateur).
 navigator.storage?.persist?.().catch(() => undefined);
+
+// Sauvegarde dans le compte Claude quand l'app est ouverte comme artifact claude.ai.
+void startCloudSync();

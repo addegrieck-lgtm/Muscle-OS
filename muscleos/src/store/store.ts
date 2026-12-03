@@ -42,6 +42,8 @@ export interface AppState {
   coachMessages: CoachMessage[];
   coachSettings: CoachSettings;
   calorieOffset: number;
+  /** horodatage de la dernière modification (synchronisation avec le compte) */
+  savedAt?: number;
   mobilitySessions: MobilitySession[];
   mobilityTests: MobilityTestEntry[];
   lastSessionSummary?: { sessionId: string; messages: { exerciseId: string; message: string; change: string }[] };
@@ -89,7 +91,7 @@ export function createStore(adapter: StorageAdapter<AppState>) {
     get: () => state,
     set(updater: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
       const patch = typeof updater === 'function' ? updater(state) : updater;
-      state = { ...state, ...patch };
+      state = { ...state, ...patch, savedAt: Date.now() };
       persist();
       listeners.forEach((l) => l());
     },

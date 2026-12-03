@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useApp } from './store/store';
 import { ensureCurrent } from './store/actions';
 import { useRoute } from './hooks/useRoute';
+import { useCloudStatus } from './store/cloudSync';
 import { TabBar } from './components/TabBar';
 import { Onboarding } from './pages/Onboarding';
 import { Home } from './pages/Home';
@@ -19,6 +20,7 @@ import { Mobility } from './pages/Mobility';
 export function App() {
   const user = useApp((s) => s.user);
   const { route, param } = useRoute();
+  const cloud = useCloudStatus();
 
   // Mise à jour du programme / des repas au lancement et au retour dans l'app (changement de jour/semaine).
   useEffect(() => {
@@ -28,6 +30,15 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [user?.id]);
 
+  if (!user && cloud === 'checking')
+    return (
+      <div className="app" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div className="title-md">Chargement de ton profil…</div>
+          <div className="small muted" style={{ marginTop: 6 }}>Récupération de ta sauvegarde</div>
+        </div>
+      </div>
+    );
   if (!user) return <div className="app"><Onboarding /></div>;
 
   const page = (() => {

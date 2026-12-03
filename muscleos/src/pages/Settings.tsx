@@ -9,12 +9,14 @@ import { userGoals } from '../engines/goals';
 import { PageHeader, SectionTitle, Segmented, Stepper } from '../components/ui';
 import { IconBack } from '../components/Icons';
 import { navigate } from '../hooks/useRoute';
+import { useCloudStatus } from '../store/cloudSync';
 import { today } from '../utils';
 
 const EQ: Equipment[] = ['chair', 'table', 'backpack', 'dumbbells', 'kettlebell', 'bands', 'pullup_bar', 'bench', 'other'];
 const CARDIO: CardioEquipment[] = ['outdoor_run', 'treadmill', 'bike', 'jump_rope', 'none', 'other'];
 
 export function Settings() {
+  const cloud = useCloudStatus();
   const user = useApp((s) => s.user)!;
   const coach = useApp((s) => s.coachSettings);
   const [msg, setMsg] = useState('');
@@ -160,7 +162,13 @@ export function Settings() {
 
       <SectionTitle>Mes données</SectionTitle>
       <div className="card stack">
-        <p className="small muted">Tout est stocké sur cet appareil. Exporte régulièrement une sauvegarde (fichier JSON).</p>
+        {cloud !== 'off' ? (
+          <p className="small" style={{ margin: 0 }}>
+            {cloud === 'error' ? '⚠️ Sauvegarde dans ton compte Claude momentanément impossible.' : cloud === 'saving' ? '☁️ Sauvegarde dans ton compte Claude…' : '☁️ Sauvegardé dans ton compte Claude (espace privé) : tes données sont retrouvées à chaque ouverture.'}
+          </p>
+        ) : (
+          <p className="small muted">Tout est stocké sur cet appareil. Exporte régulièrement une sauvegarde (fichier JSON).</p>
+        )}
         <div className="grid-2">
           <button
             className="btn"
