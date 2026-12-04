@@ -69,13 +69,13 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 async function readRemote(): Promise<{ state: AppState; savedAt: number } | null> {
   if (!db) return null;
-  const meta = await db.doc(`${base}/state`).get();
+  const meta = await db.doc(`${base}/muscleos-state`).get();
   if (!meta.exists) return null;
   const m = meta.data() as { n?: number; savedAt?: number; len?: number };
   const n = m.n ?? 0;
   const parts: string[] = [];
   for (let i = 0; i < n; i++) {
-    const c = await db.doc(`${base}/part${i}`).get();
+    const c = await db.doc(`${base}/muscleos-part${i}`).get();
     const s = (c.data() as { s?: string } | undefined)?.s;
     if (typeof s !== 'string') return null;
     parts.push(s);
@@ -93,8 +93,8 @@ async function writeRemote(json: string) {
   if (!db) return;
   const n = Math.max(1, Math.ceil(json.length / CHUNK));
   // morceaux d'abord, puis la fiche qui les référence (une lecture ne voit jamais un état à moitié écrit)
-  for (let i = 0; i < n; i++) await db.doc(`${base}/part${i}`).set({ s: json.slice(i * CHUNK, (i + 1) * CHUNK) });
-  await db.doc(`${base}/state`).set({ n, len: json.length, savedAt: Date.now(), v: 1 });
+  for (let i = 0; i < n; i++) await db.doc(`${base}/muscleos-part${i}`).set({ s: json.slice(i * CHUNK, (i + 1) * CHUNK) });
+  await db.doc(`${base}/muscleos-state`).set({ n, len: json.length, savedAt: Date.now(), v: 1 });
 }
 
 async function flush() {
@@ -141,7 +141,8 @@ export async function startCloudSync() {
       return;
     }
     db = dbNs;
-    base = `data/users/${id}/muscleos`;
+    // chemins de document : nombre pair de segments (data/users/<id> est une collection)
+    base = `data/users/${id}`;
     const remote = await withTimeout(readRemote(), 12_000);
     const local = store.get();
     if (remote && (!local.user || (remote.savedAt > (local.savedAt ?? 0) && remote.state.user))) {
@@ -155,7 +156,7 @@ export async function startCloudSync() {
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && void flush());
   } catch (e) {
     console.warn('Connexion au compte impossible', e);
-    setStatus('off');
+    setStatus('error');
   }
 }
 
@@ -163,7 +164,7 @@ export async function startCloudSync() {
 export async function clearCloud() {
   if (!db) return;
   try {
-    await db.doc(`${base}/state`).delete();
+    await db.doc(`${base}/muscleos-state`).delete();
     lastSaved = '';
   } catch {
     /* ignore */
