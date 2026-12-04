@@ -795,3 +795,223 @@ export const MOBILITY_ANIMATIONS: Record<string, Anim> = {
     props: [{ kind: 'wall', x: 210 }],
   },
 };
+
+// ================= MMA =================
+// Garde orthodoxe, personnage tourné vers la droite : côté proche = droit (arrière), côté éloigné = gauche (avant).
+
+const GUARD_ARMS: Partial<Pose> = { armIK: [167, 141], armIK2: [175, 140], elbowBend: -1, elbowBend2: -1, armPlane: -26, armPlane2: -24 };
+const FIGHT: Pose = {
+  root: 'hip',
+  at: [150, 84],
+  torso: 84,
+  head: 80,
+  spine: 2,
+  legIK: [122, 10],
+  legIK2: [181, 7],
+  kneeBend: 1,
+  kneeBend2: 1,
+  foot: -18,
+  foot2: 0,
+  hipTwist: -20,
+  twist: -24,
+  ...GUARD_ARMS,
+};
+const F = (over: Partial<Pose>): Pose => ({ ...FIGHT, ...over });
+const STRIKE = (out: string, back: string, o = 0.2, b = 0.3): Anim['tl'] => [
+  [0, 0, 0.5, 'Garde'],
+  [0, 1, o, out],
+  [1, 1, 0.15, 'Impact'],
+  [1, 0, b, back],
+];
+
+export const MMA_ANIMATIONS: Record<string, Anim> = {
+  stance: {
+    keys: [FIGHT, F({ at: [150, 82], legIK: [122, 11] })],
+    tl: [
+      [0, 1, 0.6, 'Garde : genoux souples, mains aux pommettes'],
+      [1, 0, 0.6, 'Garde : genoux souples, mains aux pommettes'],
+    ],
+    note: 'Garde orthodoxe : pied gauche devant. Gaucher : tout est inversé.',
+  },
+  footwork: {
+    keys: [FIGHT, F({ at: [158, 84], legIK2: [197, 7] }), F({ at: [166, 84], legIK: [138, 10], legIK2: [197, 7] }), F({ at: [158, 84], legIK: [122, 10], legIK2: [197, 7] })],
+    tl: [
+      [0, 0, 0.3, 'Garde'],
+      [0, 1, 0.35, 'Pied avant d’abord'],
+      [1, 2, 0.35, 'Le pied arrière suit'],
+      [2, 2, 0.3, 'Garde retrouvée'],
+      [2, 3, 0.35, 'Recul : pied arrière d’abord'],
+      [3, 0, 0.35, 'Le pied avant suit'],
+    ],
+  },
+  jab: {
+    keys: [FIGHT, F({ armIK2: [214, 146], armPlane2: -8, twist: -42, hipTwist: -26, at: [153, 84] })],
+    tl: STRIKE('Jab : bras avant en ligne droite — expire', 'Retour en garde, même chemin', 0.18, 0.25),
+  },
+  cross: {
+    keys: [FIGHT, F({ armIK: [216, 147], armPlane: -10, armIK2: [170, 150], twist: 28, hipTwist: 12, foot: -45, legIK: [125, 13], at: [155, 84] })],
+    tl: STRIKE('Direct : pivot du pied arrière, hanche, épaule — expire', 'Retour en garde', 0.22, 0.3),
+  },
+  lead_hook: {
+    keys: [FIGHT, F({ armIK2: undefined, upper2: -4, fore2: 92, armPlane2: 72, foreRoll2: 88, twist: 18, hipTwist: 8, foot2: -30 })],
+    tl: STRIKE('Crochet : coude à hauteur du poing, rotation du buste — expire', 'Retour en garde', 0.24, 0.3),
+  },
+  rear_uppercut: {
+    keys: [FIGHT, F({ at: [150, 76], torso: 80, legIK: [122, 10] }), F({ at: [153, 86], armIK: [180, 150], armPlane: -22, twist: 26, hipTwist: 10, foot: -42 })],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.25, 'Fléchis les genoux, pas la main'],
+      [1, 2, 0.22, 'Uppercut : poussée des jambes, poing qui monte — expire'],
+      [2, 2, 0.15, 'Impact'],
+      [2, 0, 0.35, 'Retour en garde'],
+    ],
+  },
+  low_kick: {
+    keys: [
+      FIGHT,
+      F({ legIK: undefined, thigh: 25, shin: -95, foot: -60, hipTwist: 35, twist: 20, torso: 92 }),
+      F({ legIK: undefined, thigh: -18, shin: -30, foot: -40, hipTwist: 78, twist: 45, torso: 100, armIK: undefined, upper: -135, fore: -120, at: [150, 86] }),
+    ],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.25, 'Pas d’ouverture, pivot du pied d’appui'],
+      [1, 2, 0.22, 'Le tibia frappe la cuisse — expire'],
+      [2, 0, 0.5, 'Retour en garde'],
+    ],
+  },
+  body_kick: {
+    keys: [
+      FIGHT,
+      F({ legIK: undefined, thigh: 40, shin: -70, foot: -40, hipTwist: 45, twist: 25, torso: 95 }),
+      F({ legIK: undefined, thigh: 12, shin: 6, foot: 0, hipTwist: 88, twist: 50, torso: 108, armIK: undefined, upper: -140, fore: -125, at: [148, 86] }),
+    ],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.25, 'Pivot sur la pointe du pied d’appui'],
+      [1, 2, 0.25, 'La hanche passe par-dessus, tibia aux côtes — expire'],
+      [2, 0, 0.55, 'Retour en garde'],
+    ],
+  },
+  teep: {
+    keys: [FIGHT, F({ legIK: undefined, thigh: 50, shin: -70, foot: -10, torso: 92, hipTwist: 0 }), F({ legIK: undefined, thigh: 6, shin: 4, foot: 75, torso: 104, hipTwist: 10, at: [146, 86] })],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.25, 'Genou haut'],
+      [1, 2, 0.22, 'Pousse avec la plante du pied — expire'],
+      [2, 1, 0.25, 'Ramène le genou'],
+      [1, 0, 0.3, 'Pied reposé en garde'],
+    ],
+  },
+  knee: {
+    keys: [FIGHT, F({ armIK: [203, 150], armIK2: [203, 152], armPlane: -32, armPlane2: -32, twist: 0, hipTwist: 0 }), F({ legIK: undefined, thigh: 62, shin: -98, foot: -70, at: [160, 88], torso: 76, armIK: [193, 124], armIK2: [193, 126], armPlane: -32, armPlane2: -32, twist: 5, hipTwist: 10 })],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.3, 'Mains sur la nuque (contrôle)'],
+      [1, 2, 0.22, 'Tire vers le bas, genou qui monte, hanche en avant — expire'],
+      [2, 1, 0.3, 'Repose la jambe'],
+      [1, 0, 0.35, 'Garde'],
+    ],
+  },
+  slip_roll: {
+    keys: [FIGHT, F({ at: [150, 78], lean: 14, twist: 0 }), F({ at: [150, 64], torso: 72, head: 72 }), F({ at: [150, 78], lean: -14, twist: -36 })],
+    tl: [
+      [0, 0, 0.3, 'Garde'],
+      [0, 1, 0.3, 'Esquive : le genou plie, la tête sort de l’axe'],
+      [1, 2, 0.3, 'Passage sous le coup (en U)'],
+      [2, 3, 0.3, 'Remontée de l’autre côté'],
+      [3, 0, 0.35, 'Garde, prêt à contrer'],
+    ],
+  },
+  check_block: {
+    keys: [
+      FIGHT,
+      F({ armIK: [157, 168], armPlane: -40 }),
+      F({ legIK2: undefined, thigh2: 38, shin2: -96, foot2: -20, legPlane2: 28, armIK: [160, 166], armIK2: [167, 165], armPlane2: -40, at: [146, 86] }),
+    ],
+    tl: [
+      [0, 0, 0.4, 'Garde'],
+      [0, 1, 0.25, 'Blocage haut : avant-bras contre la tempe'],
+      [1, 0, 0.3, 'Garde'],
+      [0, 2, 0.25, 'Blocage de jambe : genou vers le coude'],
+      [2, 2, 0.3, 'Tibia face au coup'],
+      [2, 0, 0.3, 'Garde'],
+    ],
+  },
+  sprawl: {
+    keys: [
+      FIGHT,
+      { root: 'hip', at: [138, 20], torso: 14, head: 30, spine: -4, legIK: [52, 11], legIK2: [52, 11], foot: 195, foot2: 195, legPlane: 14, legPlane2: 14, armIK: [192, 2], armIK2: [192, 2], elbowBend: -1, elbowBend2: -1, armPlane: -4, armPlane2: -4, twist: 0, hipTwist: 0 },
+    ],
+    tl: [
+      [0, 0, 0.5, 'Garde'],
+      [0, 1, 0.35, 'Jambes projetées en arrière, hanches au sol — expire'],
+      [1, 1, 0.5, 'Hanches lourdes, tête haute'],
+      [1, 0, 0.55, 'Retour en garde'],
+    ],
+  },
+  double_leg: {
+    keys: [
+      FIGHT,
+      F({ at: [150, 62], torso: 62, head: 72, armIK: [190, 108], armIK2: [196, 110], twist: -10, hipTwist: -10 }),
+      { root: 'hip', at: [190, 52], torso: 55, head: 62, spine: 3, legIK2: [218, 7], kneeBend2: 1, foot2: 0, legIK: [144, 6], kneeBend: 1, foot: 185, armIK: [232, 46], armIK2: [232, 48], elbowBend: -1, elbowBend2: -1, armPlane: 12, armPlane2: 12, twist: 0, hipTwist: 0 },
+    ],
+    tl: [
+      [0, 0, 0.5, 'Garde'],
+      [0, 1, 0.4, 'Changement de niveau : les hanches descendent, dos droit'],
+      [1, 2, 0.4, 'Pas de pénétration, genou arrière au sol'],
+      [2, 2, 0.5, 'Tête à l’extérieur, bras derrière les genoux'],
+      [2, 0, 0.8, 'Retour en garde'],
+    ],
+  },
+  clinch_pummel: {
+    keys: [
+      F({ legIK: [146, 7], legIK2: [168, 7], hipTwist: 0, twist: 0, torso: 80, armIK: [198, 160], armIK2: [198, 160], armPlane: -32, armPlane2: -32 }),
+      F({ legIK: [146, 7], legIK2: [168, 7], hipTwist: 0, twist: 10, torso: 80, armIK: [196, 130], armIK2: [198, 162], armPlane: -10, armPlane2: -32 }),
+      F({ legIK: [146, 7], legIK2: [168, 7], hipTwist: 0, twist: -10, torso: 80, armIK: [198, 162], armIK2: [196, 130], armPlane: -32, armPlane2: -10 }),
+    ],
+    tl: [
+      [0, 0, 0.5, 'Contrôle de nuque : mains l’une sur l’autre, coudes serrés'],
+      [0, 1, 0.45, 'Pummeling : un bras passe dessous'],
+      [1, 2, 0.6, 'L’autre bras « nage » à son tour'],
+      [2, 0, 0.45, 'Retour au contrôle'],
+    ],
+  },
+  shrimp: {
+    keys: [
+      { root: 'shoulder', at: [100, 12], torso: 180, head: 180, legIK: [190, 7], legIK2: [190, 7], foot: 10, foot2: 10, armIK: [118, 44], armIK2: [118, 44], elbowBend: 1, elbowBend2: 1 },
+      { root: 'shoulder', at: [104, 12], torso: 172, head: 180, lean: 55, legIK: [182, 7], legIK2: undefined, thigh2: 20, shin2: 2, foot2: 20, foot: 10, armIK: [126, 36], armIK2: [126, 36], elbowBend: 1, elbowBend2: 1 },
+    ],
+    tl: [
+      [0, 0, 0.4, 'Sur le dos, pieds à plat'],
+      [0, 1, 0.5, 'Pousse sur un pied, tourne sur l’épaule, hanches en arrière'],
+      [1, 1, 0.3, 'Corps en « C »'],
+      [1, 0, 0.6, 'Retour sur le dos'],
+    ],
+  },
+  bridge: {
+    keys: [
+      { root: 'shoulder', at: [100, 12], torso: 180, head: 180, legIK: [176, 7], foot: 10, upper: -5, fore: 0 },
+      { root: 'shoulder', at: [100, 12], torso: 214, head: 180, lean: 30, twist: 18, legIK: [176, 7], foot: 10, upper: -5, fore: 0 },
+    ],
+    tl: [
+      [0, 0, 0.5, 'Talons près des fesses'],
+      [0, 1, 0.35, 'Pont explosif vers l’épaule — expire'],
+      [1, 1, 0.3, 'Regard par-dessus l’épaule'],
+      [1, 0, 0.6, 'Retour au sol'],
+    ],
+  },
+  technical_standup: {
+    keys: [
+      { root: 'hip', at: [140, 12], torso: 118, head: 105, armIK: [110, 2], elbowBend: 1, armIK2: [168, 70], elbowBend2: -1, legIK2: [184, 7], kneeBend2: 1, foot2: 0, legIK: [150, 10], kneeBend: 1, foot: 0 },
+      { root: 'hip', at: [140, 40], torso: 108, head: 100, armIK: [110, 2], elbowBend: 1, armIK2: [168, 92], elbowBend2: -1, legIK2: [184, 7], kneeBend2: 1, foot2: 0, legIK: [116, 9], foot: -10, kneeBend: 1 },
+      F({ at: [134, 84], legIK: [104, 10], legIK2: [164, 7] }),
+    ],
+    tl: [
+      [0, 0, 0.5, 'Assis : main derrière, pied à plat, bras qui protège'],
+      [0, 1, 0.5, 'Hanches en l’air sur la main et le pied'],
+      [1, 2, 0.6, 'La jambe passe en arrière, relevé en garde'],
+      [2, 2, 0.5, 'En garde, à distance'],
+      [2, 0, 0.8, 'Retour au sol'],
+    ],
+  },
+};

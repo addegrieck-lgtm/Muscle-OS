@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { MMA_ANIMATIONS } from '../animation/library';
+import { ExerciseAnimation } from '../animation/engine';
+import { webglAvailable } from '../animation/webgl';
+import { MUSCLE_ROLE } from '../data/technique';
+
+const Human3D = lazy(() => import('../animation/Human3D'));
 import { GuidedTimer, fmt, type TimerPhase } from '../components/GuidedTimer';
 import { MMA_CATEGORIES, MMA_SAFETY, MMA_TECHNIQUES, MMA_WORKOUTS, mmaTechnique, workoutMinutes, workoutMuscles, type MmaCategory, type MmaTechnique, type MmaWorkout } from '../data/mma';
 import { MusclesWorked } from '../components/BodyMap';
@@ -23,6 +29,14 @@ export function TechniqueSheet({ technique, onClose }: { technique?: MmaTechniqu
           <span className="tag">{LEVEL_LABEL[t.level]}</span>
           <span className="tag">{MMA_CATEGORIES.find((c) => c.id === t.category)?.label}</span>
         </div>
+        {MMA_ANIMATIONS[t.id] &&
+          (webglAvailable() ? (
+            <Suspense fallback={<div className="card tight small muted">Chargement du mannequin 3D…</div>}>
+              <Human3D anim={MMA_ANIMATIONS[t.id]} primary={t.primary} secondary={t.secondary} roles={MUSCLE_ROLE} />
+            </Suspense>
+          ) : (
+            <ExerciseAnimation anim={MMA_ANIMATIONS[t.id]} primary={t.primary} secondary={t.secondary} roles={MUSCLE_ROLE} />
+          ))}
         <p className="small" style={{ margin: 0 }}>
           {t.purpose}
         </p>

@@ -127,15 +127,16 @@ describe('Souplesse & mobilité', () => {
   });
 });
 
-import { exerciseAnimation, MOBILITY_ANIMATIONS } from '../src/animation/library';
+import { exerciseAnimation, MMA_ANIMATIONS, MOBILITY_ANIMATIONS } from '../src/animation/library';
 import { cycleLength, poseAt, solve, filmstripTimes } from '../src/animation/engine';
 
 describe('Animations des mouvements', () => {
   const all = [
     ...EXERCISES.map((e) => [e.id, exerciseAnimation(e.id)] as const),
     ...MOBILITY_MOVES.map((m) => [m.id, MOBILITY_ANIMATIONS[m.id]] as const),
+    ...MMA_TECHNIQUES.map((t) => [t.id, MMA_ANIMATIONS[t.id]] as const),
   ];
-  it('chaque exercice et chaque mouvement de souplesse a une animation', () => {
+  it('chaque exercice, mouvement de souplesse et technique MMA a une animation', () => {
     for (const [id, a] of all) expect(a, id).toBeDefined();
   });
   it('aucune articulation ne traverse le sol, coordonnées valides, bande d’images non vide', () => {
@@ -173,7 +174,7 @@ describe('Mannequin 3D', () => {
   });
 
   it('mouvement fluide : pas de saut de position entre deux instants rapprochés', () => {
-    const all = [...EXERCISES.map((e) => [e.id, exerciseAnimation(e.id)] as const), ...MOBILITY_MOVES.map((m) => [m.id, MOBILITY_ANIMATIONS[m.id]] as const)];
+    const all = [...EXERCISES.map((e) => [e.id, exerciseAnimation(e.id)] as const), ...MOBILITY_MOVES.map((m) => [m.id, MOBILITY_ANIMATIONS[m.id]] as const), ...MMA_TECHNIQUES.map((t) => [t.id, MMA_ANIMATIONS[t.id]] as const)];
     for (const [id, a] of all) {
       const total = cycleLength(a!);
       let prev = body3(a!, poseAt(a!, 0).pose);

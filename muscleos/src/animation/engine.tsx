@@ -42,6 +42,20 @@ export interface Pose {
   kneeBend2?: number;
   elbowBend?: number;
   elbowBend2?: number;
+  /** rotation des épaules autour de l'axe vertical (°, + = épaule droite vers l'avant) */
+  twist?: number;
+  /** rotation du bassin (°, + = hanche droite vers l'avant) */
+  hipTwist?: number;
+  /** inclinaison latérale du haut du corps (°, + = vers la droite) */
+  lean?: number;
+  /** plan du bras / de la jambe tourné vers l'extérieur (°) — côté droit (1) et gauche (2) */
+  armPlane?: number;
+  armPlane2?: number;
+  legPlane?: number;
+  legPlane2?: number;
+  /** rotation de l'avant-bras autour du bras (°) : coude écarté, avant-bras vers l'avant (crochet) */
+  foreRoll?: number;
+  foreRoll2?: number;
 }
 
 export type Prop =
@@ -207,7 +221,7 @@ export function solve(p: Pose, view: 'side' | 'front' = 'side'): Joints {
 
 // ---------- Interpolation ----------
 
-const KEYS: (keyof Pose)[] = ['torso', 'spine', 'fs', 'shrug', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2', 'kneeBend', 'kneeBend2', 'elbowBend', 'elbowBend2'];
+const KEYS: (keyof Pose)[] = ['torso', 'spine', 'fs', 'shrug', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2', 'kneeBend', 'kneeBend2', 'elbowBend', 'elbowBend2', 'twist', 'hipTwist', 'lean', 'armPlane', 'armPlane2', 'legPlane', 'legPlane2', 'foreRoll', 'foreRoll2'];
 const VKEYS: (keyof Pose)[] = ['at', 'legIK', 'legIK2', 'armIK', 'armIK2'];
 
 const ANGLE_KEYS = new Set<keyof Pose>(['torso', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2']);
@@ -251,6 +265,15 @@ function derive(p: Pose, k: keyof Pose, view: 'side' | 'front', ref?: number): n
       return ang(angleOf(j.elbow, j.wrist));
     case 'spine':
     case 'shrug':
+    case 'twist':
+    case 'hipTwist':
+    case 'lean':
+    case 'armPlane':
+    case 'armPlane2':
+    case 'legPlane':
+    case 'legPlane2':
+    case 'foreRoll':
+    case 'foreRoll2':
       return 0;
     case 'fs':
       return 1;
@@ -272,7 +295,33 @@ function derive(p: Pose, k: keyof Pose, view: 'side' | 'front', ref?: number): n
   return undefined;
 }
 
+const IK_ANGLES: Partial<Record<keyof Pose, (keyof Pose)[]>> = {
+  legIK: ['thigh', 'shin'],
+  legIK2: ['thigh2', 'shin2'],
+  armIK: ['upper', 'fore'],
+  armIK2: ['upper2', 'fore2'],
+};
+
 export function lerpPose(a: Pose, b: Pose, t: number, view: 'side' | 'front' = 'side'): Pose {
+  // un membre en cinématique inverse d'un côté et en angles de l'autre : on interpole en angles
+  // (le coude ou le genou garde sa vraie configuration, ex. crochet coude plié)
+  const mixed = (Object.keys(IK_ANGLES) as (keyof Pose)[]).filter((k) => !!a[k] !== !!b[k]);
+  if (mixed.length) {
+    a = { ...a };
+    b = { ...b };
+    for (const k of mixed) {
+      for (const ang of IK_ANGLES[k]!) {
+        const ra = a as unknown as Record<string, unknown>;
+        const rb = b as unknown as Record<string, unknown>;
+        if (ra[k]) ra[ang] = derive(a, ang, view, rb[ang] as number | undefined);
+        if (rb[k]) rb[ang] = derive(b, ang, view, ra[ang] as number | undefined);
+        if (ra[ang] === undefined) ra[ang] = derive(a, ang, view);
+        if (rb[ang] === undefined) rb[ang] = derive(b, ang, view);
+      }
+      delete (a as unknown as Record<string, unknown>)[k];
+      delete (b as unknown as Record<string, unknown>)[k];
+    }
+  }
   const out: Pose = { ...a };
   const rec = out as unknown as Record<string, unknown>;
   for (const k of KEYS) {
@@ -366,7 +415,7 @@ export function filmstripTimes(a: Anim): { time: number; label: string }[] {
 // la silhouette et les zones musculaires visibles sont calculées pour l'angle de vue.
 // ============================================================================
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const FLOOR = 226;
 const X = (p: V) => p[0];
 const Y = (p: V) => FLOOR - p[1];
@@ -386,7 +435,7 @@ const perp3 = (ref: V3, d: V3): V3 => {
 
 /** Profil d'épaisseur : [position le long de l'os (0 → 1), rayon]. */
 type Prof = [number, number][];
-const widthAt = (pts: Prof, t: number): number => {
+export const widthAt = (pts: Prof, t: number): number => {
   if (t <= pts[0][0]) return pts[0][1];
   for (let i = 1; i < pts.length; i++) {
     if (t <= pts[i][0]) {
@@ -398,9 +447,9 @@ const widthAt = (pts: Prof, t: number): number => {
   return pts[pts.length - 1][1];
 };
 
-type SegKind = 'thigh' | 'shin' | 'upper' | 'fore' | 'torso' | 'neck';
+export type SegKind = 'thigh' | 'shin' | 'upper' | 'fore' | 'torso' | 'neck';
 /** rayons avant (f), arrière (b), latéral (l) */
-const SECTION: Record<SegKind, { f: Prof; b: Prof; l: Prof; ts: number[] }> = {
+export const SECTION: Record<SegKind, { f: Prof; b: Prof; l: Prof; ts: number[] }> = {
   thigh: {
     f: [[-0.06, 5.5], [0.04, 9.5], [0.3, 10.2], [0.6, 9.1], [0.86, 6.8], [1, 5.8], [1.07, 2.8]],
     b: [[-0.06, 5.5], [0.04, 9.5], [0.35, 9.6], [0.7, 7.7], [1, 5.6], [1.07, 2.8]],
@@ -444,7 +493,7 @@ const PSI = Array.from({ length: 36 }, (_, i) => (i * Math.PI * 2) / 36);
 const COS = PSI.map(Math.cos);
 const SIN = PSI.map(Math.sin);
 
-interface Seg3 {
+export interface Seg3 {
   id: string;
   kind: SegKind;
   a: V3;
@@ -456,7 +505,7 @@ interface Seg3 {
   bend?: number;
 }
 
-interface Body3 {
+export interface Body3 {
   segs: Seg3[];
   head: V3;
   neckBase: V3;
@@ -495,48 +544,124 @@ export function body3(anim: Anim, pose: Pose): Body3 {
   const px = pivotOf(anim);
   if (view === 'side') {
     const P = (v: V, z: number): V3 => [v[0], v[1], z];
-    const inPlane = (a: V, b: V, sgn: number): V3 => {
-      const d = norm3([b[0] - a[0], b[1] - a[1], 0]);
-      return [-d[1] * sgn, d[0] * sgn, 0];
-    };
     const zl = 8.5;
     const za = 16.5;
     const pelvis = P(j.hip, 0);
-    const shoulderMid = P(j.shoulder, 0);
-    const torsoFront = inPlane(j.hip, j.shoulder, -1);
-    const headAxis = norm3(sub3(P(j.head, 0), shoulderMid));
-    const neckBase: V3 = [shoulderMid[0] + headAxis[0] * 2 - torsoFront[0] * 2, shoulderMid[1] + headAxis[1] * 2 - torsoFront[1] * 2, 0];
+    const shoulderMid0 = P(j.shoulder, 0);
+    // rotations 3D (le squelette est calculé dans le plan sagittal)
+    const rotY = (p: V3, c: V3, deg: number): V3 => {
+      if (!deg) return p;
+      const r = (deg * Math.PI) / 180;
+      const cs = Math.cos(r);
+      const sn = Math.sin(r);
+      const dx = p[0] - c[0];
+      const dz = p[2] - c[2];
+      return [c[0] + dx * cs - dz * sn, p[1], c[2] + dx * sn + dz * cs];
+    };
+    const rotX = (p: V3, c: V3, deg: number): V3 => {
+      if (!deg) return p;
+      const r = (deg * Math.PI) / 180;
+      const cs = Math.cos(r);
+      const sn = Math.sin(r);
+      const dy = p[1] - c[1];
+      const dz = p[2] - c[2];
+      return [p[0], c[1] + dy * cs - dz * sn, c[2] + dy * sn + dz * cs];
+    };
+    /** rotation autour d'un axe quelconque (Rodrigues) */
+    const rotAxis = (p: V3, c: V3, axis: V3, deg: number): V3 => {
+      if (!deg) return p;
+      const k = norm3(axis);
+      const r = (deg * Math.PI) / 180;
+      const v = sub3(p, c);
+      const cs = Math.cos(r);
+      const sn = Math.sin(r);
+      const kv = cross3(k, v);
+      const kd = dot3(k, v) * (1 - cs);
+      return [c[0] + v[0] * cs + kv[0] * sn + k[0] * kd, c[1] + v[1] * cs + kv[1] * sn + k[1] * kd, c[2] + v[2] * cs + kv[2] * sn + k[2] * kd];
+    };
+    const O: V3 = [0, 0, 0];
+    // membres : points dans leur plan, puis rotation du plan autour de l'épaule / de la hanche
+    const inPlane2 = (a: V, b: V): V3 => {
+      const d = norm3([b[0] - a[0], b[1] - a[1], 0]);
+      return [-d[1], d[0], 0];
+    };
+    const limb = (root: V, mid: V, end: V, tip: V | undefined, z: number, plane: number, roll: number) => {
+      const r = P(root, z);
+      let m = P(mid, z);
+      let e = P(end, z);
+      let t = tip ? P(tip, z) : undefined;
+      let f1 = inPlane2(root, mid);
+      let f2 = inPlane2(mid, end);
+      const sgn = z >= 0 ? 1 : -1; // vers l'extérieur du corps
+      m = rotY(m, r, plane * sgn);
+      e = rotY(e, r, plane * sgn);
+      if (t) t = rotY(t, r, plane * sgn);
+      f1 = rotY(f1, O, plane * sgn);
+      f2 = rotY(f2, O, plane * sgn);
+      if (roll) {
+        const ax = sub3(m, r);
+        e = rotAxis(e, m, ax, roll * -sgn);
+        if (t) t = rotAxis(t, m, ax, roll * -sgn);
+        f2 = rotAxis(f2, O, ax, roll * -sgn);
+      }
+      return { r, m, e, t, f1, f2 };
+    };
+    const legN = limb(j.hip, j.knee, j.ankle, j.toe, zl, pose.legPlane ?? 0, 0);
+    const legF = limb(j.hip, j.knee2, j.ankle2, j.toe2, -zl, pose.legPlane2 ?? 0, 0);
+    const armN = limb(j.shoulder, j.elbow, j.wrist, j.handEnd, za, pose.armPlane ?? 0, pose.foreRoll ?? 0);
+    const armF = limb(j.shoulder, j.elbow2, j.wrist2, undefined, -za, pose.armPlane2 ?? 0, pose.foreRoll2 ?? 0);
+    // bassin : rotation des jambes ; épaules : rotation et inclinaison du haut du corps
+    const hipT = -(pose.hipTwist ?? 0);
+    const shT = -(pose.twist ?? 0);
+    const leanD = pose.lean ?? 0;
+    const hipPts = (o: ReturnType<typeof limb>) => ({ r: rotY(o.r, pelvis, hipT), m: rotY(o.m, pelvis, hipT), e: rotY(o.e, pelvis, hipT), t: o.t && rotY(o.t, pelvis, hipT), f1: rotY(o.f1, O, hipT), f2: rotY(o.f2, O, hipT) });
+    const upper = (p: V3) => rotX(rotY(p, shoulderMid0, shT), pelvis, leanD);
+    const upperDir = (v: V3) => rotX(rotY(v, O, shT), O, leanD);
+    const shPts = (o: ReturnType<typeof limb>) => ({ r: upper(o.r), m: upper(o.m), e: upper(o.e), t: o.t && upper(o.t), f1: upperDir(o.f1), f2: upperDir(o.f2) });
+    const lN = hipPts(legN);
+    const lF = hipPts(legF);
+    const aN = shPts(armN);
+    const aF = shPts(armF);
+    const shoulderMid = rotX(shoulderMid0, pelvis, leanD);
+    const turn = (v: V3, deg: number): V3 => rotY(v, O, deg);
+    const torsoFront = rotX(turn(norm3([j.shoulder[1] - j.hip[1], -(j.shoulder[0] - j.hip[0]), 0]), (shT + hipT) / 2), O, leanD);
+    // la tête reste tournée vers l'avant (vers l'adversaire)
+    const headP = rotX(rotY(P(j.head, 0), shoulderMid0, shT * 0.25), pelvis, leanD);
+    const headAxis = norm3(sub3(headP, shoulderMid));
+    const neckBase: V3 = [shoulderMid[0] + headAxis[0] * 2 - torsoFront[0] * 2, shoulderMid[1] + headAxis[1] * 2 - torsoFront[1] * 2, shoulderMid[2] + headAxis[2] * 2 - torsoFront[2] * 2];
+    const fr = (f: V3, a: V3, b: V3) => perp3(f, norm3(sub3(b, a)));
     const segs: Seg3[] = [
-      { id: 'thighF', kind: 'thigh', a: P(j.hip, -zl), b: P(j.knee2, -zl), front: inPlane(j.hip, j.knee2, 1), side: -1 },
-      { id: 'shinF', kind: 'shin', a: P(j.knee2, -zl), b: P(j.ankle2, -zl), front: inPlane(j.knee2, j.ankle2, 1), side: -1 },
-      { id: 'upperF', kind: 'upper', a: P(j.shoulder, -za), b: P(j.elbow2, -za), front: inPlane(j.shoulder, j.elbow2, 1), side: -1 },
-      { id: 'foreF', kind: 'fore', a: P(j.elbow2, -za), b: P(j.wrist2, -za), front: inPlane(j.elbow2, j.wrist2, 1), side: -1 },
-      { id: 'torso', kind: 'torso', a: pelvis, b: shoulderMid, front: torsoFront, side: 0, bend: j.spine },
-      { id: 'neck', kind: 'neck', a: neckBase, b: [j.head[0] - headAxis[0] * 6, j.head[1] - headAxis[1] * 6, 0], front: [-headAxis[1], headAxis[0], 0].map((v) => -v) as V3, side: 0 },
-      { id: 'thighN', kind: 'thigh', a: P(j.hip, zl), b: P(j.knee, zl), front: inPlane(j.hip, j.knee, 1), side: 1 },
-      { id: 'shinN', kind: 'shin', a: P(j.knee, zl), b: P(j.ankle, zl), front: inPlane(j.knee, j.ankle, 1), side: 1 },
-      { id: 'upperN', kind: 'upper', a: P(j.shoulder, za), b: P(j.elbow, za), front: inPlane(j.shoulder, j.elbow, 1), side: 1 },
-      { id: 'foreN', kind: 'fore', a: P(j.elbow, za), b: P(j.wrist, za), front: inPlane(j.elbow, j.wrist, 1), side: 1 },
+      { id: 'thighF', kind: 'thigh', a: lF.r, b: lF.m, front: fr(lF.f1, lF.r, lF.m), side: -1 },
+      { id: 'shinF', kind: 'shin', a: lF.m, b: lF.e, front: fr(lF.f2, lF.m, lF.e), side: -1 },
+      { id: 'upperF', kind: 'upper', a: aF.r, b: aF.m, front: fr(aF.f1, aF.r, aF.m), side: -1 },
+      { id: 'foreF', kind: 'fore', a: aF.m, b: aF.e, front: fr(aF.f2, aF.m, aF.e), side: -1 },
+      { id: 'torso', kind: 'torso', a: pelvis, b: shoulderMid, front: perp3(torsoFront, norm3(sub3(shoulderMid, pelvis))), side: 0, bend: j.spine },
+      { id: 'neck', kind: 'neck', a: neckBase, b: [headP[0] - headAxis[0] * 6, headP[1] - headAxis[1] * 6, headP[2] - headAxis[2] * 6], front: perp3(torsoFront, headAxis), side: 0 },
+      { id: 'thighN', kind: 'thigh', a: lN.r, b: lN.m, front: fr(lN.f1, lN.r, lN.m), side: 1 },
+      { id: 'shinN', kind: 'shin', a: lN.m, b: lN.e, front: fr(lN.f2, lN.m, lN.e), side: 1 },
+      { id: 'upperN', kind: 'upper', a: aN.r, b: aN.m, front: fr(aN.f1, aN.r, aN.m), side: 1 },
+      { id: 'foreN', kind: 'fore', a: aN.m, b: aN.e, front: fr(aN.f2, aN.m, aN.e), side: 1 },
     ];
+    const face = perp3(rotY(torsoFront, O, -shT * 0.75), headAxis);
     return {
       segs,
-      head: P(j.head, 0),
+      head: headP,
       neckBase,
-      face: [headAxis[1], -headAxis[0], 0],
+      face,
       pelvis,
       hands: [
-        { wrist: P(j.wrist2, -za), elbow: P(j.elbow2, -za), side: -1 },
-        { wrist: P(j.wrist, za), elbow: P(j.elbow, za), end: j.handEnd ? P(j.handEnd, za) : undefined, side: 1 },
+        { wrist: aF.e, elbow: aF.m, side: -1 },
+        { wrist: aN.e, elbow: aN.m, end: aN.t, side: 1 },
       ],
       feet: [
-        { ankle: P(j.ankle2, -zl), toe: P(j.toe2, -zl), side: -1 },
-        { ankle: P(j.ankle, zl), toe: P(j.toe, zl), side: 1 },
+        { ankle: lF.e, toe: lF.t!, side: -1 },
+        { ankle: lN.e, toe: lN.t!, side: 1 },
       ],
-      wristN: P(j.wrist, za),
-      wristF: P(j.wrist2, -za),
-      kneeN: P(j.knee, zl),
-      kneeF: P(j.knee2, -zl),
-      toeN: P(j.toe, zl),
+      wristN: aN.e,
+      wristF: aF.e,
+      kneeN: lN.m,
+      kneeF: lF.m,
+      toeN: lN.t!,
       torsoFront,
       torsoA: pelvis,
       torsoB: shoulderMid,
@@ -757,7 +882,7 @@ function muscleBand(g: SegGeo, t0: number, t1: number, psi0: number, span: numbe
   return { path: smooth([...top, ...bot.reverse()]), center: [cx / top.length, cy / top.length], area };
 }
 
-interface MuscleDef {
+export interface MuscleDef {
   m: MuscleGroupId;
   kind: SegKind;
   t: [number, number];
@@ -766,7 +891,7 @@ interface MuscleDef {
   span: number;
 }
 const D = Math.PI / 180;
-const MUSCLE_DEFS: MuscleDef[] = [
+export const MUSCLE_DEFS: MuscleDef[] = [
   { m: 'chest', kind: 'torso', t: [0.6, 0.95], psi: 0, span: 62 * D },
   { m: 'abs', kind: 'torso', t: [0.06, 0.56], psi: 0, span: 32 * D },
   { m: 'obliques', kind: 'torso', t: [0.16, 0.54], psi: 78 * D, span: 26 * D },
@@ -1355,7 +1480,7 @@ function HandsDiagram({ hands }: { hands: NonNullable<Anim['hands']> }) {
   );
 }
 
-const MUSCLE_NAMES: Record<MuscleGroupId, string> = {
+export const MUSCLE_NAMES: Record<MuscleGroupId, string> = {
   chest: 'Pectoraux',
   shoulders: 'Épaules',
   traps: 'Trapèzes',
@@ -1374,8 +1499,8 @@ const MUSCLE_NAMES: Record<MuscleGroupId, string> = {
 };
 
 /** Étiquettes réparties à gauche et à droite, sans chevauchement. */
-type Placed = MuscleLabel & { side: 'l' | 'r' | 't'; ly: number; lx: number };
-function layoutLabels(labels: MuscleLabel[], top: boolean): Placed[] {
+export type Placed = MuscleLabel & { side: 'l' | 'r' | 't'; ly: number; lx: number };
+export function layoutLabels(labels: MuscleLabel[], top: boolean): Placed[] {
   const out: Placed[] = [];
   if (top) {
     // rangée(s) au-dessus du corps, espacées horizontalement
