@@ -3,6 +3,7 @@ import { useApp } from './store/store';
 import { ensureCurrent } from './store/actions';
 import { useRoute } from './hooks/useRoute';
 import { useCloudStatus } from './store/cloudSync';
+import { useThemeSync } from './design/theme';
 import { TabBar } from './components/TabBar';
 import { Onboarding } from './pages/Onboarding';
 import { Home } from './pages/Home';
@@ -17,11 +18,13 @@ import { Settings } from './pages/Settings';
 import { Mma } from './pages/Mma';
 import { Mobility } from './pages/Mobility';
 import { Anatomy } from './pages/Anatomy';
+import { DesignSystem } from './pages/DesignSystem';
 
 export function App() {
   const user = useApp((s) => s.user);
   const { route, param } = useRoute();
   const cloud = useCloudStatus();
+  useThemeSync();
 
   // Mise à jour du programme / des repas au lancement et au retour dans l'app (changement de jour/semaine).
   useEffect(() => {
@@ -70,6 +73,8 @@ export function App() {
         return <Sources />;
       case 'settings':
         return <Settings />;
+      case 'design':
+        return <DesignSystem />;
       default:
         return <Home />;
     }

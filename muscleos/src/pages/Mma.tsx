@@ -9,7 +9,7 @@ import { GuidedTimer, fmt, type TimerPhase } from '../components/GuidedTimer';
 import { MMA_CATEGORIES, MMA_SAFETY, MMA_TECHNIQUES, MMA_WORKOUTS, mmaTechnique, workoutMinutes, workoutMuscles, type MmaCategory, type MmaTechnique, type MmaWorkout } from '../data/mma';
 import { MusclesWorked } from '../components/BodyMap';
 import { PageHeader, Segmented, Sheet } from '../components/ui';
-import { IconBack, IconPlay } from '../components/Icons';
+import { IconBack, IconBook, IconCheck, IconClose, IconPlay, IconStretch, IconWarning } from '../components/Icons';
 import { logCardio } from '../store/actions';
 import { navigate } from '../hooks/useRoute';
 import { today } from '../utils';
@@ -97,8 +97,8 @@ export function TechniqueSheet({ technique, onClose }: { technique?: MmaTechniqu
           <div className="stack small" style={{ gap: 10 }}>
             {t.mistakes.map(([err, fix]) => (
               <div key={err}>
-                <div>❌ {err}</div>
-                <div className="muted">✅ {fix}</div>
+                <div className="row" style={{ alignItems: 'flex-start', gap: 6 }}><IconClose className="ico-inline bad" aria-hidden="true" />{err}</div>
+                <div className="muted row" style={{ alignItems: 'flex-start', gap: 6 }}><IconCheck className="ico-inline good" aria-hidden="true" />{fix}</div>
               </div>
             ))}
           </div>
@@ -114,7 +114,7 @@ export function TechniqueSheet({ technique, onClose }: { technique?: MmaTechniqu
             <div className="small">{t.drill}</div>
           </div>
         </div>
-        {t.safety && <div className="card warning small">⚠️ {t.safety}</div>}
+        {t.safety && <div className="card warning small"><IconWarning className="ico-inline" aria-hidden="true" />{t.safety}</div>}
         <p className="tiny faint" style={{ margin: 0 }}>
           Décrit pour une garde orthodoxe (pied gauche devant). Gaucher : inverse gauche et droite.
         </p>
@@ -192,7 +192,7 @@ function WorkoutSheet({ workout, onClose, onStart, onTechnique }: { workout?: Mm
                   const t = mmaTechnique(id);
                   return t ? (
                     <button key={id} className="chip" onClick={() => onTechnique(t)}>
-                      📖 {t.name}
+                      <IconBook className="ico-inline" aria-hidden="true" />{t.name}
                     </button>
                   ) : null;
                 })}
@@ -217,7 +217,7 @@ export function Mma() {
       <>
         <GuidedTimer
           title={running.title}
-          doneTitle="Séance terminée 🥋"
+          doneTitle="Séance terminée"
           phases={buildPhases(running)}
           onExit={() => setRunning(undefined)}
           onChip={(id) => setTechnique(mmaTechnique(id))}
@@ -269,7 +269,7 @@ export function Mma() {
             );
           })}
           <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mobility/hips')}>
-            <div style={{ fontWeight: 750 }}>🧘 Hanches libres avant de combattre</div>
+            <div style={{ fontWeight: 750 }}><IconStretch className="ico-inline" aria-hidden="true" />Hanches libres avant de combattre</div>
             <div className="small muted">Garde basse et coups de pied plus hauts : la routine de souplesse des hanches, guidée (≈ 15 min).</div>
           </button>
           <div className="card warning">

@@ -11,7 +11,7 @@ import { daysBetween, fmt, formatDate, startOfWeek, today, weekdayIndex } from '
 import { mobilityRoutine, routineMinutes } from '../data/mobility';
 import { navigate } from '../hooks/useRoute';
 import { Bar, Check, PageHeader, Ring, SectionTitle, Sheet } from '../components/ui';
-import { IconBook, IconChevron, IconDrop, IconPlay, IconRun, IconScale, IconSettings } from '../components/Icons';
+import { IconBolt, IconBook, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconFlame, IconMoon, IconPlay, IconProtein, IconRun, IconScale, IconSettings, IconStretch } from '../components/Icons';
 import { CardioLogSheet, CheckInForm, WeightSheet } from '../components/Sheets';
 
 export function Home() {
@@ -60,10 +60,10 @@ export function Home() {
         <div className="row-between">
           <div>
             <div className="eyebrow" style={{ color: 'var(--accent-soft)' }}>
-              🔥 Jour {dayNumber}
+              <IconFlame className="ico-inline" aria-hidden="true" />Jour {dayNumber}
             </div>
             <div className="title-lg" style={{ marginTop: 6 }}>
-              {user.name ? `Salut ${user.name}` : 'Salut'} 👋
+              {user.name ? `Salut ${user.name}` : 'Salut'}
             </div>
             <p className="small muted" style={{ marginTop: 4 }}>
               Semaine {s.program?.week ?? 1} · {s.program?.splitName}
@@ -118,7 +118,7 @@ export function Home() {
           <div className="card">
             <div className="row-between">
               <div style={{ flex: 1 }}>
-                <div className="eyebrow">🏋️ Musculation</div>
+                <div className="eyebrow"><IconDumbbell className="ico-inline" aria-hidden="true" />Musculation</div>
                 <div className="title-md" style={{ marginTop: 4 }}>
                   {workout.focus.map(muscleLabel).join(' + ') || workout.title}
                 </div>
@@ -130,7 +130,7 @@ export function Home() {
             </div>
             <div style={{ marginTop: 14 }}>
               {doneToday.some((d) => d.workoutId === workout.id) ? (
-                <div className="tag ok">✓ Terminée</div>
+                <div className="tag ok"><IconCheck className="ico-inline" aria-hidden="true" />Terminée</div>
               ) : s.activeSession ? (
                 <button className="btn accent block" onClick={() => navigate('session')}>
                   Reprendre la séance en cours
@@ -150,7 +150,7 @@ export function Home() {
           </div>
         ) : (
           <div className="card">
-            <div className="eyebrow">😴 Récupération</div>
+            <div className="eyebrow"><IconMoon className="ico-inline" aria-hidden="true" />Récupération</div>
             <div className="title-md" style={{ marginTop: 4 }}>
               Pas de musculation aujourd’hui
             </div>
@@ -167,12 +167,12 @@ export function Home() {
                 </div>
                 <div>
                   <div style={{ fontWeight: 700 }}>
-                    🏃 {day.cardio.title} · {Math.round(day.cardio.totalMinutes)} min
+                    <IconRun className="ico-inline" aria-hidden="true" />{day.cardio.title} · {Math.round(day.cardio.totalMinutes)} min
                   </div>
                   <div className="small muted">{day.cardio.hard && adj.replaceHardCardio ? 'À remplacer par du facile aujourd’hui (récupération)' : day.cardio.description.split('.')[0]}</div>
                 </div>
               </div>
-              {cardioToday.length ? <span className="tag ok">✓</span> : <button className="btn sm" onClick={() => setCardioOpen(true)}>Fait</button>}
+              {cardioToday.length ? <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span> : <button className="btn sm" onClick={() => setCardioOpen(true)}>Fait</button>}
             </div>
           </div>
         )}
@@ -181,11 +181,11 @@ export function Home() {
           <div className="card">
             <div className="row-between">
               <div>
-                <div style={{ fontWeight: 700 }}>🧘 {mobilityRoutine(day.mobility)!.title}</div>
+                <div style={{ fontWeight: 700 }}><IconStretch className="ico-inline" aria-hidden="true" />{mobilityRoutine(day.mobility)!.title}</div>
                 <div className="small muted">Souplesse · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min</div>
               </div>
               {s.mobilitySessions.some((m) => m.date === t) ? (
-                <span className="tag ok">✓</span>
+                <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span>
               ) : (
                 <button className="btn sm" onClick={() => navigate(`mobility/${day.mobility}`)}>
                   Go
@@ -199,11 +199,11 @@ export function Home() {
           <div className="card">
             <div className="row-between">
               <div>
-                <div style={{ fontWeight: 700 }}>🧱 Gainage & abdos</div>
+                <div style={{ fontWeight: 700 }}><IconCore className="ico-inline" aria-hidden="true" />Gainage & abdos</div>
                 <div className="small muted">Mini-séance ≈ {workoutById(s, 'w-core')?.estimatedMinutes ?? 12} min</div>
               </div>
               {doneToday.some((d) => d.workoutId === 'w-core') ? (
-                <span className="tag ok">✓</span>
+                <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span>
               ) : (
                 <button
                   className="btn sm"
@@ -230,7 +230,7 @@ export function Home() {
       {plan && (
         <div className="grid-2">
           <div className="card tight">
-            <div className="eyebrow">🍗 Protéines</div>
+            <div className="eyebrow"><IconProtein className="ico-inline" aria-hidden="true" />Protéines</div>
             <div className="stat-value" style={{ marginTop: 6 }}>
               {fmt(eaten.protein)}
               <small>/ {plan.protein} g</small>
@@ -240,7 +240,7 @@ export function Home() {
             </div>
           </div>
           <div className="card tight">
-            <div className="eyebrow">⚡ Calories</div>
+            <div className="eyebrow"><IconBolt className="ico-inline" aria-hidden="true" />Calories</div>
             <div className="stat-value" style={{ marginTop: 6 }}>
               {fmt(eaten.kcal)}
               <small>/ {fmt(plan.targetKcal)}</small>
@@ -250,7 +250,7 @@ export function Home() {
             </div>
           </div>
           <div className="card tight">
-            <div className="eyebrow">💧 Eau</div>
+            <div className="eyebrow"><IconDrop className="ico-inline" aria-hidden="true" />Eau</div>
             <div className="stat-value" style={{ marginTop: 6 }}>
               {fmt(intake.waterMl / 1000, 1)}
               <small>/ {fmt(plan.waterL, 1)} L</small>
@@ -265,7 +265,7 @@ export function Home() {
             </div>
           </div>
           <button className="card tight clickable" style={{ textAlign: 'left' }} onClick={() => setWeightOpen(true)}>
-            <div className="eyebrow">⚖️ Poids</div>
+            <div className="eyebrow"><IconScale className="ico-inline" aria-hidden="true" />Poids</div>
             <div className="stat-value" style={{ marginTop: 6 }}>
               {fmt(weight, 1)}
               <small>kg</small>
@@ -342,7 +342,7 @@ export function Home() {
 
       <button className="card clickable row-between" style={{ width: '100%', marginTop: 12, textAlign: 'left' }} onClick={() => navigate('coach')}>
         <div>
-          <div style={{ fontWeight: 700 }}>🤖 Une question ?</div>
+          <div style={{ fontWeight: 700 }}><IconCoach className="ico-inline" aria-hidden="true" />Une question ?</div>
           <div className="small muted">« Je n’ai que 20 minutes », « Que manger ce soir ? »…</div>
         </div>
         <IconChevron />

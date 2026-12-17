@@ -1,3 +1,4 @@
+import { IconBulb } from './Icons';
 import { useState } from 'react';
 import type { Diet, Meal } from '../types/models';
 import { BATCH_COOKING, FOOD_SAFETY, GOLDEN_RULES, HAND_PORTIONS, LUNCH_CONTEXTS, PLATE } from '../data/lunch';
@@ -134,7 +135,7 @@ export function LunchTips({ diet, proteinPerMeal, plannedLunch, onOpenLunch }: {
             </div>
             <div className="muted">Matières grasses : {i.fat}</div>
           </div>
-          {i.tip && <div className="tiny faint" style={{ marginTop: 6 }}>💡 {i.tip}</div>}
+          {i.tip && <div className="tiny faint" style={{ marginTop: 6 }}><IconBulb className="ico-inline" aria-hidden="true" />{i.tip}</div>}
         </div>
       ))}
       {ideas.length === 0 && <div className="empty">Aucune idée de cette catégorie pour ton régime alimentaire.</div>}

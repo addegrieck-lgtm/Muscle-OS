@@ -1,3 +1,4 @@
+import { GoalIcon } from './Icons';
 import type { GoalId, TrainingStyle } from '../types/models';
 import { GOALS } from '../data/reference';
 import { makePrimary, toggleGoal } from '../engines/goals';
@@ -15,7 +16,7 @@ export function GoalPicker({ goals, onChange }: { goals: GoalId[]; onChange: (p:
         return (
           <div key={g.id} className={`choice ${on ? 'on' : ''}`} style={{ alignItems: 'center' }}>
             <button type="button" onClick={() => onChange(toggleGoal(goals, g.id))} aria-pressed={on} style={{ all: 'unset', display: 'flex', gap: 12, flex: 1, cursor: 'pointer', alignItems: 'center' }}>
-              <span className="ico">{g.icon}</span>
+              <span className="ico"><GoalIcon id={g.id} /></span>
               <span style={{ flex: 1 }}>
                 <span style={{ display: 'block', fontWeight: 650 }}>{g.label}</span>
                 <span className="small muted">{g.description}</span>

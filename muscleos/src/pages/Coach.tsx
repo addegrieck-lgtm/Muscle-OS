@@ -56,7 +56,7 @@ export function Coach() {
       {messages.length === 0 && (
         <div className="stack fade-in">
           <div className="card hero">
-            <div className="title-md">Pose-moi une question 👋</div>
+            <div className="title-md">Pose-moi une question</div>
             <p className="small muted" style={{ marginTop: 6 }}>
               Je connais ton programme, tes repas, ta récupération et ta progression. Je ne pose jamais de diagnostic médical.
             </p>

@@ -1,4 +1,5 @@
 import type { SVGProps } from 'react';
+import type { GoalId } from '../types/models';
 
 const base = (p: SVGProps<SVGSVGElement>) => ({
   width: 22,
@@ -6,7 +7,7 @@ const base = (p: SVGProps<SVGSVGElement>) => ({
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.8,
+  strokeWidth: 1.5,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   ...p,
@@ -135,6 +136,122 @@ export const IconTrash = (p: SVGProps<SVGSVGElement>) => (
 );
 export const IconFlame = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
-    <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 2.5-1-3 0-6 1-8Z" />
+    <path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-3.6-2.4-5.6-3.6-8.6-.4 2-1.4 3.2-2.6 3.7C12.6 6.5 11.4 4.4 9 3c.3 3.4-3.5 6.2-3.5 11.5A6.5 6.5 0 0 0 12 21Z" />
+    <path d="M12 21a2.8 2.8 0 0 1-2.8-2.8c0-2 1.6-2.9 2.3-4.4.9 1.3 3.3 2.2 3.3 4.4A2.8 2.8 0 0 1 12 21Z" />
   </svg>
 );
+export const IconBolt = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />
+  </svg>
+);
+export const IconMoon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z" />
+  </svg>
+);
+export const IconSun = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+  </svg>
+);
+/** Souplesse / mobilité : silhouette en fente basse, bras ouverts. */
+export const IconStretch = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="4.5" r="1.8" />
+    <path d="M4 9.5c2.7 1 5.3 1.5 8 1.5s5.3-.5 8-1.5M12 11v3.5M12 14.5 6.5 20M12 14.5l5.5 5.5" />
+  </svg>
+);
+/** Gainage : planche sur les avant-bras. */
+export const IconCore = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="5" cy="11" r="1.8" />
+    <path d="M7 12.5 20 15M7.5 16.5h3.5l1-3M3 19h18" />
+  </svg>
+);
+export const IconGlove = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M7 11V7.5A3.5 3.5 0 0 1 10.5 4h3A4.5 4.5 0 0 1 18 8.5V13a5 5 0 0 1-5 5h-1.5A4.5 4.5 0 0 1 7 13.5V11Z" />
+    <path d="M7 11h4.5a2 2 0 0 0 0-4H11M9 18v2.5h7V17" />
+  </svg>
+);
+export const IconHeart = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
+    <path d="M7 12.5h2.5l1.5-2.5 2 4 1.5-2h2.5" />
+  </svg>
+);
+export const IconAnatomy = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="4" r="1.8" />
+    <path d="M8.5 7.5h7l-1 6h-5l-1-6ZM9.5 13.5 9 21M14.5 13.5 15 21M8.5 7.5 6 13M15.5 7.5 18 13M12 7.5v6" />
+  </svg>
+);
+export const IconLock = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+    <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+  </svg>
+);
+export const IconWarning = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 4 2.8 19.5h18.4L12 4Z" />
+    <path d="M12 10v4.5M12 17.2h.01" />
+  </svg>
+);
+export const IconBulb = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />
+  </svg>
+);
+export const IconTarget = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="4.5" />
+    <circle cx="12" cy="12" r=".8" fill="currentColor" />
+  </svg>
+);
+export const IconSparkle = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5ZM18.5 15.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z" />
+  </svg>
+);
+export const IconTrendUp = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="m4 16 5.5-5.5 3.5 3.5L20 7M15 7h5v5" />
+  </svg>
+);
+/** Protéines : pilon. */
+export const IconProtein = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M14.5 3.5a6 6 0 0 1 6 6c0 4-4.5 6.5-8 5.5L9 18.5a2 2 0 1 1-2.8 2.3 2 2 0 1 1-2.3-2.8L7.5 14.5c-1-3.5 1.5-8 5.5-8.5.5-.3 1-2.5 1.5-2.5Z" />
+  </svg>
+);
+export const IconCloud = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M7 18.5h10a4 4 0 0 0 .6-8 5.5 5.5 0 0 0-10.6 1.2A3.5 3.5 0 0 0 7 18.5Z" />
+  </svg>
+);
+export const IconBalance = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7Z" />
+  </svg>
+);
+
+
+const GOAL_ICONS: Record<GoalId, (p: SVGProps<SVGSVGElement>) => JSX.Element> = {
+  muscle_gain: IconDumbbell,
+  recomp: IconBalance,
+  fat_loss: IconFlame,
+  cardio: IconHeart,
+  strength: IconTarget,
+  mobility: IconStretch,
+  general: IconSparkle,
+};
+
+/** Icône d'un objectif (remplace les émojis de data/reference.ts dans l'interface). */
+export const GoalIcon = ({ id, ...p }: { id: GoalId } & SVGProps<SVGSVGElement>) => {
+  const I = GOAL_ICONS[id] ?? IconSparkle;
+  return <I {...p} />;
+};

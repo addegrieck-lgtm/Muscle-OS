@@ -1,8 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import './design/tokens.css';
 import './styles/global.css';
+import { applyInitialTheme } from './design/theme';
 import { startCloudSync } from './store/cloudSync';
+
+applyInitialTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

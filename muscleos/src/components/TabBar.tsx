@@ -2,7 +2,7 @@ import { navigate, type Route } from '../hooks/useRoute';
 import { IconBody, IconBowl, IconChart, IconCoach, IconDumbbell, IconHome } from './Icons';
 
 const TABS: { route: Route; label: string; Icon: typeof IconHome; match: Route[] }[] = [
-  { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings'] },
+  { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings', 'design'] },
   { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma', 'mobility'] },
   { route: 'nutrition', label: 'Nutrition', Icon: IconBowl, match: ['nutrition', 'nutrition-pantry', 'nutrition-shopping'] },
   { route: 'body', label: 'Corps', Icon: IconBody, match: ['body'] },
@@ -18,7 +18,7 @@ export function TabBar({ route }: { route: Route }) {
           const on = match.includes(route);
           return (
             <button key={r} className={`tab ${on ? 'on' : ''}`} onClick={() => navigate(r)} aria-current={on ? 'page' : undefined}>
-              <Icon strokeWidth={on ? 2.1 : 1.7} />
+              <Icon strokeWidth={on ? 1.8 : 1.5} />
               <span>{label}</span>
               <span className="tab-dot" />
             </button>

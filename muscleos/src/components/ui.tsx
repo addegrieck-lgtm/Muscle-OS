@@ -50,7 +50,7 @@ export function Bar({ value, max, variant }: { value: number; max: number; varia
   );
 }
 
-export function Ring({ value, max, size = 120, stroke = 10, color = 'var(--text)', children }: { value: number; max: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
+export function Ring({ value, max, size = 120, stroke = 10, color = 'var(--performance)', children }: { value: number; max: number; size?: number; stroke?: number; color?: string; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = max > 0 ? Math.min(1, value / max) : 0;

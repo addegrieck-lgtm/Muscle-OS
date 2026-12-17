@@ -6,7 +6,7 @@ import { BodyMap } from '../components/BodyMap';
 import { GoalPicker, TrainingStylePicker } from '../components/GoalPicker';
 import { userGoals } from '../engines/goals';
 import { Segmented, Stepper } from '../components/ui';
-import { IconBack } from '../components/Icons';
+import { IconBack, IconLock } from '../components/Icons';
 import { completeOnboarding } from '../store/actions';
 import { DISCLAIMER } from '../engines/safety';
 import { calculateNutrition } from '../engines/nutritionCalculator';
@@ -70,7 +70,7 @@ export function Onboarding() {
             <input className="input" value={u.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Prénom" autoComplete="given-name" />
           </div>
           <div className="card tight small muted">
-            🔒 Tout reste sur ton téléphone : aucune inscription, aucun serveur, aucun abonnement.
+            <IconLock className="ico-inline" aria-hidden="true" />Tout reste sur ton téléphone : aucune inscription, aucun serveur, aucun abonnement.
           </div>
           <p className="tiny faint">{DISCLAIMER}</p>
         </div>

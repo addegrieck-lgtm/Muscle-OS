@@ -14,7 +14,8 @@ export type Route =
   | 'progress'
   | 'coach'
   | 'sources'
-  | 'settings';
+  | 'settings'
+  | 'design';
 
 const parse = (): { route: Route; param?: string } => {
   const h = window.location.hash.replace(/^#\/?/, '');

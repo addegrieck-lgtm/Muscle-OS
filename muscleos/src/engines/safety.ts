@@ -45,7 +45,7 @@ export function assessText(text: string): SafetyAssessment {
       level: 'urgent',
       matched: [...new Set(urgent)],
       message:
-        `⚠️ Tu décris un signe qui doit être pris au sérieux (${[...new Set(urgent)].join(', ')}).\n\n` +
+        `Tu décris un signe qui doit être pris au sérieux (${[...new Set(urgent)].join(', ')}).\n\n` +
         '**Arrête immédiatement l’effort** et mets-toi au repos.\n' +
         'Si les symptômes sont importants, persistent ou reviennent, **demande un avis médical sans attendre**. ' +
         'En cas de douleur thoracique, malaise, difficulté à respirer ou symptôme soudain : appelle le **15 (SAMU)** ou le **112**.\n\n' +
@@ -58,7 +58,7 @@ export function assessText(text: string): SafetyAssessment {
       level: 'caution',
       matched: [...new Set(caution)],
       message:
-        '🩹 Tu signales une douleur ou une possible blessure.\n\n' +
+        'Tu signales une douleur ou une possible blessure.\n\n' +
         '• **Arrête l’exercice qui provoque la douleur** — ne « force » pas dessus.\n' +
         '• Tu peux continuer les exercices qui ne sollicitent pas la zone et ne déclenchent aucune douleur.\n' +
         '• Si la douleur est importante, persiste plus de quelques jours, s’accompagne d’un gonflement, d’une perte de mobilité ou de force : **consulte un médecin ou un kinésithérapeute**.\n\n' +

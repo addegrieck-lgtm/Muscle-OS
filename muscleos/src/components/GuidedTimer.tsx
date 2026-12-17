@@ -1,3 +1,4 @@
+import { IconBook } from './Icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Feedback } from '../types/models';
 import { PageHeader } from './ui';
@@ -151,7 +152,7 @@ export function GuidedTimer({ title, phases, onExit, onChip, onSave, doneTitle }
         <div className="chips" style={{ justifyContent: 'center', marginTop: 16 }}>
           {phase.chips.map((c) => (
             <button key={c.id} className="chip" onClick={() => onChip?.(c.id)}>
-              📖 {c.label}
+              <IconBook className="ico-inline" aria-hidden="true" />{c.label}
             </button>
           ))}
         </div>

@@ -148,7 +148,7 @@ function ExerciseBlock({
         </div>
       )}
       <button className={`chip ${log.pain ? 'accent-on' : ''}`} style={{ marginTop: 10 }} onClick={() => update((l) => ({ ...l, pain: !l.pain }))}>
-        {log.pain ? '⚠️ Douleur signalée' : 'Douleur ?'}
+        {log.pain ? 'Douleur signalée' : 'Douleur ?'}
       </button>
       {log.pain && (
         <div className="card warning small" style={{ marginTop: 10 }}>

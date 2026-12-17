@@ -1,3 +1,4 @@
+import { IconWarning } from './Icons';
 import { useState } from 'react';
 import type { CardioWorkout, Feedback, RecoveryEntry } from '../types/models';
 import { Scale5, Segmented, Sheet, Stepper } from './ui';
@@ -57,7 +58,7 @@ export function CardioLogSheet({ open, onClose, workout }: { open: boolean; onCl
                 Tu as signalé une douleur. Évite l’activité qui la provoque. Si elle est importante ou persiste, consulte un professionnel de santé. Le prochain cardio sera plus doux.
               </p>
             ) : (
-              <p>Bien joué ! Séance enregistrée. 💪</p>
+              <p>Bien joué ! Séance enregistrée.</p>
             )}
           </div>
           <button className="btn primary block" onClick={onClose}>
@@ -97,7 +98,7 @@ export function CardioLogSheet({ open, onClose, workout }: { open: boolean; onCl
             <Segmented value={feedback} onChange={setFeedback} options={(Object.keys(FEEDBACK_LABELS) as Feedback[]).map((f) => ({ value: f, label: FEEDBACK_LABELS[f] }))} />
           </div>
           <button className={`chip ${pain ? 'accent-on' : ''}`} onClick={() => setPain(!pain)}>
-            {pain ? '⚠️ ' : ''}Douleur ou symptôme inhabituel
+            {pain ? <IconWarning className="ico-inline" aria-hidden="true" /> : null}Douleur ou symptôme inhabituel
           </button>
           <button
             className="btn primary block"
@@ -135,7 +136,7 @@ export function CheckInForm({ initial, onDone }: { initial?: RecoveryEntry; onDo
         </div>
       ))}
       <button className={`chip ${v.pain ? 'accent-on' : ''}`} style={{ alignSelf: 'flex-start' }} onClick={() => setV({ ...v, pain: !v.pain })}>
-        {v.pain ? '⚠️ ' : ''}J’ai une douleur / un symptôme
+        {v.pain ? <IconWarning className="ico-inline" aria-hidden="true" /> : null}J’ai une douleur / un symptôme
       </button>
       {v.pain && (
         <div className="field">

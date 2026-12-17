@@ -46,6 +46,8 @@ export interface AppState {
   savedAt?: number;
   mobilitySessions: MobilitySession[];
   mobilityTests: MobilityTestEntry[];
+  /** apparence : auto (suit le téléphone), clair ou sombre */
+  theme?: 'auto' | 'light' | 'dark';
   lastSessionSummary?: { sessionId: string; messages: { exerciseId: string; message: string; change: string }[] };
 }
 

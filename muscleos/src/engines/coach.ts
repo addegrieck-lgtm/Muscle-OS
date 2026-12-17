@@ -125,10 +125,10 @@ const describeWorkoutToday = (ctx: CoachContext): string => {
   const day = ctx.program.schedule[weekdayIndex(ctx.today)];
   const parts: string[] = [];
   const w = ctx.program.workouts.find((x) => x.id === day.workoutId);
-  if (w) parts.push(`🏋️ **${w.title}** (${w.focus.map(muscleLabel).join(', ')}) ≈ ${w.estimatedMinutes} min`);
-  if (day.cardio) parts.push(`🏃 **${day.cardio.title}** ${Math.round(day.cardio.totalMinutes)} min`);
-  if (day.core) parts.push('🧱 **Gainage & abdos** ≈ 12 min');
-  return parts.length ? parts.join('\n') : '😴 Jour de repos (une marche légère est toujours bienvenue).';
+  if (w) parts.push(`**${w.title}** (${w.focus.map(muscleLabel).join(', ')}) ≈ ${w.estimatedMinutes} min`);
+  if (day.cardio) parts.push(`**${day.cardio.title}** ${Math.round(day.cardio.totalMinutes)} min`);
+  if (day.core) parts.push('**Gainage & abdos** ≈ 12 min');
+  return parts.length ? parts.join('\n') : 'Jour de repos (une marche légère est toujours bienvenue).';
 };
 
 // ---------------- Intentions ----------------

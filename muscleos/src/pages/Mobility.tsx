@@ -22,7 +22,7 @@ import { MOBILITY_ANIMATIONS } from '../animation/library';
 import { MUSCLE_ROLE } from '../data/technique';
 import { GuidedTimer, type TimerPhase } from '../components/GuidedTimer';
 import { PageHeader, Segmented, Sheet } from '../components/ui';
-import { IconBack, IconPlay } from '../components/Icons';
+import { IconBack, IconBook, IconCheck, IconClose, IconPlay, IconWarning } from '../components/Icons';
 import { useApp } from '../store/store';
 import { logMobility, saveMobilityTest } from '../store/actions';
 import { navigate, useRoute } from '../hooks/useRoute';
@@ -102,8 +102,8 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
           <div className="stack small" style={{ gap: 10 }}>
             {m.mistakes.map(([err, fix]) => (
               <div key={err}>
-                <div>❌ {err}</div>
-                <div className="muted">✅ {fix}</div>
+                <div className="row" style={{ alignItems: 'flex-start', gap: 6 }}><IconClose className="ico-inline bad" aria-hidden="true" />{err}</div>
+                <div className="muted row" style={{ alignItems: 'flex-start', gap: 6 }}><IconCheck className="ico-inline good" aria-hidden="true" />{fix}</div>
               </div>
             ))}
           </div>
@@ -130,7 +130,7 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
             <div className="small">{m.harder}</div>
           </div>
         </div>
-        {m.safety && <div className="card warning small">⚠️ {m.safety}</div>}
+        {m.safety && <div className="card warning small"><IconWarning className="ico-inline" aria-hidden="true" />{m.safety}</div>}
       </div>
     </Sheet>
   );
@@ -203,7 +203,7 @@ function RoutineSheet({ routine, onClose, onStart, onMove }: { routine?: Mobilit
                     {KIND_LABEL[m.kind]} · {s.seconds} s{m.perSide ? ' par côté' : ''}
                   </div>
                 </div>
-                <span className="tiny faint">📖</span>
+                <span className="tiny faint"><IconBook width={14} height={14} aria-hidden="true" /></span>
               </button>
             );
           })}
@@ -291,7 +291,7 @@ function Tests() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       >
-        {saved ? 'Bilan enregistré ✓' : complete ? 'Enregistrer mon bilan du jour' : 'Réponds aux 4 tests pour enregistrer'}
+        {saved ? 'Bilan enregistré' : complete ? 'Enregistrer mon bilan du jour' : 'Réponds aux 4 tests pour enregistrer'}
       </button>
       {tests.length > 1 && (
         <div className="card">
@@ -329,7 +329,7 @@ export function Mobility() {
       <>
         <GuidedTimer
           title={running.title}
-          doneTitle="Routine terminée 🧘"
+          doneTitle="Routine terminée"
           phases={routinePhases(running)}
           onExit={() => setRunning(undefined)}
           onChip={(id) => setMove(mobilityMove(id))}
@@ -372,7 +372,7 @@ export function Mobility() {
               ≈ {routineMinutes(todayRoutine)} min · {todayRoutine.when}
             </div>
           </div>
-          {doneToday ? <span className="tag ok">✓ Fait</span> : <button className="btn primary sm" onClick={() => start(todayRoutine)}>Go</button>}
+          {doneToday ? <span className="tag ok"><IconCheck className="ico-inline" aria-hidden="true" />Fait</span> : <button className="btn primary sm" onClick={() => start(todayRoutine)}>Go</button>}
         </div>
         <div className="divider" />
         <div className="grid-3 small">

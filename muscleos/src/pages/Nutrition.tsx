@@ -303,12 +303,12 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
             </p>
           </div>
           {s.shoppingList && groups.length === 0 && (
-            <div className="card empty">✅ Tu as déjà tout ce qu’il faut pour tes repas de la semaine.</div>
+            <div className="card empty">Tu as déjà tout ce qu’il faut pour tes repas de la semaine.</div>
           )}
           {groups.map((g) => (
             <div key={g.category} className="card">
               <div className="eyebrow" style={{ marginBottom: 6 }}>
-                {SHOPPING_LABELS[g.category].emoji} {SHOPPING_LABELS[g.category].label}
+                {SHOPPING_LABELS[g.category].label}
               </div>
               <div className="list">
                 {g.items.map((i) => (
@@ -509,7 +509,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
                   setOpenMeal(null);
                 }}
               >
-                {(s.intake[openMeal.date]?.eatenMealIds ?? []).includes(openMeal.meal.id) ? 'Pas mangé' : 'Mangé ✓'}
+                {(s.intake[openMeal.date]?.eatenMealIds ?? []).includes(openMeal.meal.id) ? 'Pas mangé' : 'Mangé'}
               </button>
             </div>
           </div>

@@ -8,7 +8,7 @@ import { fmt, formatDate, today } from '../utils';
 import { BodyMap } from '../components/BodyMap';
 import { LineChart } from '../components/Charts';
 import { PageHeader, SectionTitle, Segmented, Sheet } from '../components/ui';
-import { IconCamera, IconPlus, IconTrash } from '../components/Icons';
+import { IconCamera, IconCheck, IconLock, IconPlus, IconTrash } from '../components/Icons';
 import { navigate } from '../hooks/useRoute';
 
 type Tab = 'muscles' | 'measures' | 'photos';
@@ -143,7 +143,7 @@ export function Body() {
               <div>
                 {applied && !dirty ? (
                   <button className="btn block" onClick={() => navigate('training')}>
-                    ✓ Programme adapté — voir l’entraînement
+                    <IconCheck className="ico-inline" aria-hidden="true" />Programme adapté — voir l’entraînement
                   </button>
                 ) : (
                   <button
@@ -234,7 +234,7 @@ export function Body() {
 
       {tab === 'photos' && (
         <div className="stack fade-in">
-          <div className="card small muted">🔒 Les photos restent uniquement sur cet appareil (stockage local), pour ton suivi personnel.</div>
+          <div className="card small muted"><IconLock className="ico-inline" aria-hidden="true" />Les photos restent uniquement sur cet appareil (stockage local), pour ton suivi personnel.</div>
           <Segmented value={pose} onChange={setPose} options={POSES} />
           <input
             ref={fileRef}

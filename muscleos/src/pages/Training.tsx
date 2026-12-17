@@ -13,7 +13,7 @@ import { HBars } from '../components/Charts';
 import { ExerciseDetail } from '../components/ExerciseDetail';
 import { CardioLogSheet } from '../components/Sheets';
 import { mobilityRoutine, routineMinutes } from '../data/mobility';
-import { IconChevron, IconPlay, IconRefresh } from '../components/Icons';
+import { IconAnatomy, IconChevron, IconGlove, IconMoon, IconPlay, IconRefresh, IconSparkle, IconStretch, IconTrendUp } from '../components/Icons';
 
 function WorkoutCard({ w, onExercise, onStart }: { w: Workout; onExercise: (e: Exercise) => void; onStart: () => void }) {
   const [open, setOpen] = useState(false);
@@ -119,7 +119,7 @@ export function Training() {
       {summary && (
         <div className="card accent fade-in" style={{ marginBottom: 12 }}>
           <div className="row-between">
-            <div className="title-md">Bilan de ta séance ✅</div>
+            <div className="title-md">Bilan de ta séance</div>
             <button className="btn ghost sm" onClick={() => store.set({ lastSessionSummary: undefined })}>
               OK
             </button>
@@ -129,31 +129,31 @@ export function Training() {
               <div key={m.exerciseId}>
                 <strong>{getExercise(m.exerciseId).name}</strong>
                 <div className="muted">
-                  {m.change === 'variant' ? '🚀 ' : m.change === 'load' || m.change === 'reps' ? '📈 ' : m.change === 'reduce' || m.change === 'regress' ? '🔧 ' : '➖ '}
+                  {m.change === 'variant' ? <IconSparkle className="ico-inline" aria-hidden="true" /> : m.change === 'load' || m.change === 'reps' ? <IconTrendUp className="ico-inline" aria-hidden="true" /> : m.change === 'reduce' || m.change === 'regress' ? <IconRefresh className="ico-inline" aria-hidden="true" /> : null}
                   {m.message}
                 </div>
               </div>
             ))}
           </div>
           <button className="btn block" style={{ marginTop: 12 }} onClick={() => navigate('mobility/after')}>
-            🧘 Étirements de retour au calme (≈ {routineMinutes(mobilityRoutine('after')!)} min)
+            <IconStretch className="ico-inline" aria-hidden="true" />Étirements de retour au calme (≈ {routineMinutes(mobilityRoutine('after')!)} min)
           </button>
         </div>
       )}
 
       <div className="grid-2" style={{ marginBottom: 12 }}>
         <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mobility')}>
-          <div style={{ fontWeight: 750 }}>🧘 Souplesse</div>
+          <div style={{ fontWeight: 750 }}><IconStretch className="ico-inline" aria-hidden="true" />Souplesse</div>
           <div className="small muted">Routines guidées, étirements détaillés, tests de souplesse.</div>
         </button>
         <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mma')}>
-          <div style={{ fontWeight: 750 }}>🥋 MMA</div>
+          <div style={{ fontWeight: 750 }}><IconGlove className="ico-inline" aria-hidden="true" />MMA</div>
           <div className="small muted">Séances solo avec minuteur de rounds et fiches techniques.</div>
         </button>
       </div>
       <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('anatomy')}>
         <div>
-          <div style={{ fontWeight: 750 }}>🫀 Atlas anatomique 3D</div>
+          <div style={{ fontWeight: 750 }}><IconAnatomy className="ico-inline" aria-hidden="true" />Atlas anatomique 3D</div>
           <div className="small muted">Mannequin anatomique : chaque muscle identifiable et colorable, vues de face, de dos et de profil.</div>
         </div>
         <IconChevron />
@@ -221,7 +221,7 @@ export function Training() {
                 Souplesse
               </div>
               <div style={{ fontWeight: 750, marginTop: 4 }}>
-                🧘 {mobilityRoutine(day.mobility)!.title} · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min
+                <IconStretch className="ico-inline" aria-hidden="true" />{mobilityRoutine(day.mobility)!.title} · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min
               </div>
               <div className="small muted">{mobilityRoutine(day.mobility)!.when}</div>
             </div>
@@ -230,7 +230,7 @@ export function Training() {
         )}
         {day?.rest && (
           <div className="card">
-            <div style={{ fontWeight: 700 }}>😴 Repos</div>
+            <div style={{ fontWeight: 700 }}><IconMoon className="ico-inline" aria-hidden="true" />Repos</div>
             <p className="small muted">
               Récupération active possible : marche, mobilité, étirements doux.{' '}
               {!day.mobility && (

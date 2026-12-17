@@ -11,6 +11,7 @@ import { IconBack } from '../components/Icons';
 import { navigate } from '../hooks/useRoute';
 import { useCloudStatus } from '../store/cloudSync';
 import { today } from '../utils';
+import { setThemePref } from '../design/theme';
 
 const EQ: Equipment[] = ['chair', 'table', 'backpack', 'dumbbells', 'kettlebell', 'bands', 'pullup_bar', 'bench', 'other'];
 const CARDIO: CardioEquipment[] = ['outdoor_run', 'treadmill', 'bike', 'jump_rope', 'none', 'other'];
@@ -19,6 +20,7 @@ export function Settings() {
   const cloud = useCloudStatus();
   const user = useApp((s) => s.user)!;
   const coach = useApp((s) => s.coachSettings);
+  const theme = useApp((s) => s.theme ?? 'auto');
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -29,6 +31,25 @@ export function Settings() {
         <IconBack />
       </button>
       <PageHeader eyebrow="Toute modification recalcule ton programme" title="Profil" />
+
+      <div className="card stack" style={{ marginBottom: 12 }}>
+        <div className="field">
+          <label>Apparence</label>
+          <Segmented
+            value={theme}
+            onChange={setThemePref}
+            options={[
+              { value: 'auto', label: 'Auto' },
+              { value: 'light', label: 'Clair' },
+              { value: 'dark', label: 'Sombre' },
+            ]}
+          />
+          <span className="tiny faint">« Auto » suit le réglage clair/sombre de ton téléphone.</span>
+        </div>
+        <button className="btn ghost sm" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={() => navigate('design')}>
+          Voir le nuancier du design
+        </button>
+      </div>
 
       <div className="card stack">
         <div className="field">
@@ -164,7 +185,7 @@ export function Settings() {
       <div className="card stack">
         {cloud !== 'off' ? (
           <p className="small" style={{ margin: 0 }}>
-            {cloud === 'error' ? '⚠️ Sauvegarde dans ton compte Claude momentanément impossible.' : cloud === 'saving' ? '☁️ Sauvegarde dans ton compte Claude…' : '☁️ Sauvegardé dans ton compte Claude (espace privé) : tes données sont retrouvées à chaque ouverture.'}
+            {cloud === 'error' ? 'Sauvegarde dans ton compte Claude momentanément impossible.' : cloud === 'saving' ? 'Sauvegarde dans ton compte Claude…' : 'Sauvegardé dans ton compte Claude (espace privé) : tes données sont retrouvées à chaque ouverture.'}
           </p>
         ) : (
           <p className="small muted">Tout est stocké sur cet appareil. Exporte régulièrement une sauvegarde (fichier JSON).</p>
@@ -200,7 +221,7 @@ export function Settings() {
             if (!f) return;
             try {
               await importData(f);
-              setMsg('Données restaurées ✓');
+              setMsg('Données restaurées.');
             } catch {
               setMsg('Fichier invalide.');
             }
