@@ -218,7 +218,8 @@ export default function Anatomy3D({ levels, selectable = true, onSelect, height 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
-      `${import.meta.env.BASE_URL}models/anatomy.glb`,
+      // adresse du modèle : fichier de l'app, ou ressource hébergée (page de démonstration claude.ai)
+      (import.meta.env.VITE_ANATOMY_URL as string | undefined) || `${import.meta.env.BASE_URL}models/anatomy.glb`,
       (gltf) => {
         gltf.scene.traverse((o) => {
           const mesh = o as THREE.Mesh;
