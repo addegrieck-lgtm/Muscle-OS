@@ -8,8 +8,9 @@ import { rankExercisesFor, prescribe } from '../engines/workoutGenerator';
 import { navigate } from '../hooks/useRoute';
 import { ExerciseDetail } from '../components/ExerciseDetail';
 import { FEEDBACK_LABELS } from '../components/Sheets';
-import { Sheet } from '../components/ui';
-import { IconCheck, IconClose, IconInfo, IconRefresh } from '../components/Icons';
+import { Ring, Sheet } from '../components/ui';
+import { IconCheck, IconChevron, IconClose, IconInfo, IconRefresh } from '../components/Icons';
+
 
 function useNow(interval = 1000) {
   const [now, setNow] = useState(Date.now());
@@ -46,9 +47,15 @@ function ExerciseBlock({
   onRest,
   onInfo,
   onSwap,
+  current,
+  collapsed,
+  onToggle,
 }: {
   log: ExerciseLog;
   index: number;
+  current: boolean;
+  collapsed: boolean;
+  onToggle: () => void;
   onRest: (sec: number) => void;
   onInfo: (e: Exercise) => void;
   onSwap: (index: number) => void;
@@ -68,12 +75,32 @@ function ExerciseBlock({
     if (!wasDone && si < log.sets.length - 1) onRest(p.restSec);
   };
 
+  if (collapsed)
+    return (
+      <button type="button" className="card se-done" onClick={onToggle} aria-label={`${ex.name} : terminé, afficher le détail`}>
+        <span className="step-ico">
+          <IconCheck width={18} height={18} />
+        </span>
+        <span className="step-txt">
+          <b>{ex.name}</b>
+          <small>
+            {log.sets.filter((x) => x.done).length} séries · {log.sets.map((x) => x.reps).join(' / ')}
+            {ex.mode === 'time' ? ' s' : ''}
+            {log.feedback ? ` · ${FEEDBACK_LABELS[log.feedback]}` : ''}
+          </small>
+        </span>
+        <IconChevron width={16} height={16} />
+      </button>
+    );
+
   return (
-    <div className={`card ${allDone && log.feedback ? '' : ''}`} style={{ opacity: allDone && log.feedback ? 0.7 : 1 }}>
+    <div className={`card se-card ${current ? 'current' : ''}`}>
       <div className="row-between" style={{ alignItems: 'flex-start' }}>
         <div style={{ flex: 1 }}>
-          <div className="eyebrow">
-            {index + 1} · {muscleLabel(ex.primary)}
+          <div className="eyebrow se-eyebrow">
+            <span className="se-num">{index + 1}</span>
+            {muscleLabel(ex.primary)}
+            {current && <span className="se-now">En cours</span>}
           </div>
           <div className="title-md" style={{ marginTop: 4 }}>
             {ex.name}
@@ -91,18 +118,23 @@ function ExerciseBlock({
           <button className="icon-btn" onClick={() => onInfo(ex)} aria-label="Consignes">
             <IconInfo width={18} />
           </button>
+          {allDone && log.feedback && (
+            <button className="icon-btn" onClick={onToggle} aria-label="Replier">
+              <IconChevron width={18} style={{ transform: 'rotate(-90deg)' }} />
+            </button>
+          )}
         </div>
       </div>
 
       <div style={{ marginTop: 12 }}>
-        <div className="set-row head">
+        <div className={`set-row head ${ex.loadable ? '' : 'noload'}`}>
           <span>#</span>
           <span style={{ textAlign: 'center' }}>{ex.mode === 'time' ? 'Secondes' : 'Reps'}</span>
-          <span style={{ textAlign: 'center' }}>{ex.loadable ? 'Charge kg' : ''}</span>
+          {ex.loadable && <span style={{ textAlign: 'center' }}>Charge kg</span>}
           <span />
         </div>
         {log.sets.map((st, si) => (
-          <div key={si} className={`set-row ${st.done ? 'done' : ''}`}>
+          <div key={si} className={`set-row ${st.done ? 'done' : ''} ${ex.loadable ? '' : 'noload'}`}>
             <span className="n">{si + 1}</span>
             <input className="set-input" inputMode="numeric" value={st.reps || ''} placeholder={String(p.repMax)} onChange={(e) => setField(si, 'reps', parseInt(e.target.value, 10) || 0)} />
             {ex.loadable ? (
@@ -113,9 +145,7 @@ function ExerciseBlock({
                 placeholder="—"
                 onChange={(e) => setField(si, 'load', parseFloat(e.target.value.replace(',', '.')) || 0)}
               />
-            ) : (
-              <span />
-            )}
+            ) : null}
             <button className="set-check" onClick={() => toggleDone(si)} aria-label={`Valider la série ${si + 1}`}>
               <IconCheck width={20} />
             </button>
@@ -166,8 +196,10 @@ export function Session() {
   const progress = useApp((s) => s.progress);
   const now = useNow();
   const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [restTotal, setRestTotal] = useState(0);
   const [info, setInfo] = useState<Exercise | undefined>();
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState<number[]>([]);
 
   const restLeft = restEnd ? Math.ceil((restEnd - now) / 1000) : 0;
   useEffect(() => {
@@ -193,41 +225,68 @@ export function Session() {
   const elapsed = Math.floor((now - Date.parse(session.startedAt)) / 1000);
   const totalSets = session.exercises.reduce((a, e) => a + e.sets.length, 0);
   const doneSets = session.exercises.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
+  const isDone = (l: (typeof session.exercises)[number]) => l.sets.length > 0 && l.sets.every((x) => x.done);
+  const exDone = session.exercises.filter(isDone).length;
+  const currentIndex = session.exercises.findIndex((l) => !isDone(l));
   const swapEx = swapIndex != null ? getExercise(session.exercises[swapIndex].exerciseId) : undefined;
   const alternatives = swapEx ? rankExercisesFor(swapEx.primary, user.equipment, user.level, user.goal).filter((e) => e.id !== swapEx.id && !session.exercises.some((l) => l.exerciseId === e.id)) : [];
 
   return (
     <div className="page no-tabbar" style={{ paddingBottom: 140 }}>
-      <div className="row-between" style={{ marginBottom: 14 }}>
-        <button
-          className="icon-btn"
-          aria-label="Abandonner"
-          onClick={() => {
-            if (confirm('Abandonner la séance ? Les séries saisies seront perdues.')) {
-              cancelSession();
-              navigate('training');
-            }
-          }}
-        >
-          <IconClose />
-        </button>
-        <div style={{ textAlign: 'center' }}>
-          <div className="eyebrow">{session.title}</div>
-          <div style={{ fontWeight: 800, fontSize: 22, fontVariantNumeric: 'tabular-nums' }}>{mmss(elapsed)}</div>
+      <div className="card hero se-head">
+        <div className="row-between">
+          <button
+            className="icon-btn"
+            aria-label="Abandonner"
+            onClick={() => {
+              if (confirm('Abandonner la séance ? Les séries saisies seront perdues.')) {
+                cancelSession();
+                navigate('training');
+              }
+            }}
+          >
+            <IconClose />
+          </button>
+          <div className="eyebrow">Séance en cours</div>
+          <button className="icon-btn" onClick={() => navigate('home')} aria-label="Réduire (la séance continue)">
+            <IconChevron style={{ transform: 'rotate(90deg)' }} />
+          </button>
         </div>
-        <button className="icon-btn" onClick={() => navigate('home')} aria-label="Réduire">
-          ↓
-        </button>
-      </div>
-      <div className="bar accent" style={{ marginBottom: 16 }}>
-        <span style={{ width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%` }} />
+        <div className="se-head-body">
+          <div>
+            <h1 className="home-hero-title" style={{ maxWidth: 'none', marginTop: 0 }}>{session.title}</h1>
+            <div className="se-clock">{mmss(elapsed)}</div>
+            <div className="small muted">
+              {exDone}/{session.exercises.length} exercices terminés
+            </div>
+          </div>
+          <Ring value={doneSets} max={totalSets || 1} size={84} stroke={7} color="var(--brand-glacier)">
+            <b className="ring-num" style={{ fontSize: 20 }}>
+              {doneSets}/{totalSets}
+            </b>
+            <small className="tiny">séries</small>
+          </Ring>
+        </div>
       </div>
 
       {session.adjusted && <div className="card warning small" style={{ marginBottom: 12 }}>{session.adjusted}</div>}
 
       <div className="stack">
         {session.exercises.map((log, i) => (
-          <ExerciseBlock key={`${log.exerciseId}-${i}`} log={log} index={i} onRest={(sec) => setRestEnd(Date.now() + sec * 1000)} onInfo={setInfo} onSwap={setSwapIndex} />
+          <ExerciseBlock
+            key={`${log.exerciseId}-${i}`}
+            log={log}
+            index={i}
+            current={i === currentIndex}
+            collapsed={isDone(log) && !!log.feedback && !expanded.includes(i)}
+            onToggle={() => setExpanded((e) => (e.includes(i) ? e.filter((x) => x !== i) : [...e, i]))}
+            onRest={(sec) => {
+              setRestEnd(Date.now() + sec * 1000);
+              setRestTotal(sec);
+            }}
+            onInfo={setInfo}
+            onSwap={setSwapIndex}
+          />
         ))}
       </div>
 
@@ -236,16 +295,19 @@ export function Session() {
       </p>
 
       {restEnd && restLeft > 0 ? (
-        <div className="rest-timer row-between">
-          <div>
-            <div className="eyebrow">Repos</div>
-            <div style={{ fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{mmss(restLeft)}</div>
+        <div className="rest-timer on-night row-between">
+          <div className="row" style={{ gap: 14 }}>
+            <Ring value={restTotal - restLeft} max={restTotal || 1} size={54} stroke={5} color="var(--brand-glacier)" />
+            <div>
+              <div className="eyebrow">Repos</div>
+              <div style={{ fontSize: 30, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>{mmss(restLeft)}</div>
+            </div>
           </div>
           <div className="row" style={{ gap: 6 }}>
-            <button className="btn sm" onClick={() => setRestEnd(restEnd + 15000)}>
+            <button className="btn sm" onClick={() => { setRestEnd(restEnd + 15000); setRestTotal(restTotal + 15); }}>
               +15 s
             </button>
-            <button className="btn sm primary" onClick={() => setRestEnd(null)}>
+            <button className="btn sm accent" onClick={() => setRestEnd(null)}>
               Passer
             </button>
           </div>
@@ -254,7 +316,7 @@ export function Session() {
         <div className="fab-bottom">
           <div>
             <button
-              className="btn accent block"
+              className="btn primary block se-finish"
               disabled={doneSets === 0}
               onClick={() => {
                 // exercice terminé sans ressenti → « correct » par défaut

@@ -361,7 +361,7 @@ export function Mobility() {
       <button className="icon-btn" onClick={() => navigate('training')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow="Mobilité · étirements · liberté de mouvement" title="Souplesse" />
+      <PageHeader eyebrow="Mobilité · étirements · liberté de mouvement" title={<><span className="thin">Ta</span> souplesse</>} />
 
       <div className="card hero" style={{ marginBottom: 14 }}>
         <div className="eyebrow">Aujourd’hui</div>

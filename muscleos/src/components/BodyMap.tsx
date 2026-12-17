@@ -189,7 +189,7 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
 
   return (
     <div className="stack">
-      <div className="bodymap-stage bodymap">
+      <div className="bodymap-stage bodymap on-night">
         <div className="bodymap-label">
           {active ? (
             <div key={active}>

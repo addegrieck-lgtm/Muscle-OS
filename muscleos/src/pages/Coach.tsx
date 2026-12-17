@@ -6,7 +6,8 @@ import { generateQuickWorkout } from '../engines/workoutGenerator';
 import { sourceById } from '../data/sources';
 import { navigate } from '../hooks/useRoute';
 import { PageHeader, RichText } from '../components/ui';
-import { IconSend, IconTrash } from '../components/Icons';
+import { IconSend, IconTrash, IconBulb, IconChevron, IconCoach } from '../components/Icons';
+import { Step } from '../components/Step';
 import type { CoachAction } from '../types/models';
 
 export function Coach() {
@@ -43,7 +44,7 @@ export function Coach() {
     <div className="page" style={{ paddingBottom: 190 }}>
       <PageHeader
         eyebrow={provider === 'ollama' ? 'IA locale (Ollama) + règles' : 'Hors-ligne · utilise tes données'}
-        title="Coach"
+        title={<><span className="thin">Ton</span> coach</>}
         right={
           messages.length > 0 ? (
             <button className="icon-btn" onClick={() => confirm('Effacer la conversation ?') && clearCoach()} aria-label="Effacer">
@@ -55,17 +56,23 @@ export function Coach() {
 
       {messages.length === 0 && (
         <div className="stack fade-in">
-          <div className="card hero">
-            <div className="title-md">Pose-moi une question</div>
+          <div className="card hero co-hero">
+            <span className="co-ico">
+              <IconCoach width={24} height={24} />
+            </span>
+            <div className="home-hero-title" style={{ maxWidth: 'none', fontSize: 26 }}>Pose-moi une question</div>
             <p className="small muted" style={{ marginTop: 6 }}>
               Je connais ton programme, tes repas, ta récupération et ta progression. Je ne pose jamais de diagnostic médical.
             </p>
           </div>
-          <div className="chips">
+          <div className="home-h" style={{ marginTop: 14 }}>
+            <b>Suggestions</b>
+          </div>
+          <div className="card steps co-sugg">
             {EXAMPLE_QUESTIONS.map((q) => (
-              <button key={q} className="chip" onClick={() => send(q)}>
-                {q}
-              </button>
+              <div key={q}>
+                <Step icon={<IconBulb width={18} height={18} />} title={q} onClick={() => send(q)} action={<IconChevron width={16} height={16} />} />
+              </div>
             ))}
           </div>
         </div>

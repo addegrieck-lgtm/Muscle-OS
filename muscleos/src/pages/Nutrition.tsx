@@ -27,46 +27,48 @@ import { fmt, formatDate, today } from '../utils';
 import { navigate } from '../hooks/useRoute';
 import { LunchTips } from '../components/LunchTips';
 import { Bar, Check, PageHeader, Ring, SectionTitle, Segmented, Sheet, Stepper } from '../components/ui';
-import { IconRefresh } from '../components/Icons';
+import { IconCheck, IconClock, IconInfo, IconRefresh } from '../components/Icons';
 
 type Tab = 'today' | 'lunch' | 'week' | 'pantry' | 'shopping' | 'prefs';
 
 function MealCard({ meal, date, eaten, onOpen }: { meal: Meal; date: string; eaten: boolean; onOpen: () => void }) {
   return (
-    <div className="card">
-      <div className="row-between" style={{ alignItems: 'flex-start' }}>
-        <button onClick={onOpen} style={{ textAlign: 'left', flex: 1 }}>
-          <div className="eyebrow">{MEAL_LABELS[meal.type]}</div>
-          <div className={`title-md ${eaten ? 'strike' : ''}`} style={{ marginTop: 4 }}>
-            {meal.name}
-          </div>
-          <div className="small muted" style={{ marginTop: 4 }}>
+    <div className={`card nu-meal ${eaten ? 'eaten' : ''}`}>
+      <div className="nu-meal-top">
+        <button className="nu-meal-main" onClick={onOpen}>
+          <span className="eyebrow">{MEAL_LABELS[meal.type]}</span>
+          <b>{meal.name}</b>
+          <small>
             {meal.items
               .map((i) => getFood(i.foodId).name.split(' (')[0])
               .slice(0, 5)
               .join(' · ')}
-          </div>
+          </small>
         </button>
-        <button onClick={() => toggleEaten(date, meal.id)} aria-label="Marquer comme mangé" style={{ padding: 4 }}>
-          <Check on={eaten} round />
+        <button className={`nu-eat ${eaten ? 'on' : ''}`} onClick={() => toggleEaten(date, meal.id)} aria-pressed={eaten} aria-label={eaten ? 'Marqué comme mangé' : 'Marquer comme mangé'}>
+          <IconCheck width={18} height={18} />
         </button>
       </div>
-      <div className="row small" style={{ marginTop: 12, gap: 14, flexWrap: 'wrap' }}>
-        <span>
-          <strong>{meal.macros.kcal}</strong> <span className="faint">kcal</span>
+      <div className="nu-macros">
+        <span className="kcal">
+          <b>{meal.macros.kcal}</b> kcal
+        </span>
+        <span className="p">
+          <b>{meal.macros.protein}</b> g prot.
         </span>
         <span>
-          <strong>{meal.macros.protein}</strong> <span className="faint">g P</span>
+          <b>{meal.macros.carbs}</b> g gluc.
         </span>
         <span>
-          <strong>{meal.macros.carbs}</strong> <span className="faint">g G</span>
+          <b>{meal.macros.fat}</b> g lip.
         </span>
+      </div>
+      <div className="nu-meal-foot">
         <span>
-          <strong>{meal.macros.fat}</strong> <span className="faint">g L</span>
+          <IconClock width={14} height={14} /> {meal.prepMinutes} min
         </span>
-        <span className="faint">⏱ {meal.prepMinutes} min</span>
-        <button className="small muted" style={{ marginLeft: 'auto' }} onClick={() => swapMeal(date, meal.id)}>
-          ↻ Changer
+        <button onClick={() => swapMeal(date, meal.id)}>
+          <IconRefresh width={14} height={14} /> Changer
         </button>
       </div>
     </div>
@@ -100,7 +102,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
     <div className="page">
       <PageHeader
         eyebrow="Estimation personnalisée"
-        title="Nutrition"
+        title={<><span className="thin">Ta</span> nutrition</>}
         right={
           <button className="icon-btn" onClick={() => regenerateMeals()} aria-label="Régénérer les repas">
             <IconRefresh />
@@ -118,8 +120,9 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
             </div>
             <div className="small muted">≈ estimation, pas une vérité médicale</div>
           </div>
-          <Ring value={eaten.kcal} max={plan.targetKcal} size={86} stroke={8} color="var(--accent)">
-            <div style={{ fontWeight: 800 }}>{Math.round((eaten.kcal / plan.targetKcal) * 100)}%</div>
+          <Ring value={eaten.kcal} max={plan.targetKcal} size={86} stroke={8} color="var(--brand-glacier)">
+            <b className="ring-num" style={{ fontSize: 20 }}>{Math.round((eaten.kcal / plan.targetKcal) * 100)}%</b>
+            <small className="tiny">mangé</small>
           </Ring>
         </div>
         <div className="grid-3" style={{ marginTop: 16 }}>
@@ -142,24 +145,26 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
             </div>
           ))}
         </div>
-        <button className="small muted" style={{ marginTop: 14 }} onClick={() => setShowMethod(true)}>
-          ⓘ Comment c’est calculé ?
+        <button className="small muted row" style={{ marginTop: 14, gap: 6 }} onClick={() => setShowMethod(true)}>
+          <IconInfo width={16} height={16} /> Comment c’est calculé ?
         </button>
       </div>
 
-      <div style={{ margin: '16px 0', overflowX: 'auto' }}>
-        <Segmented
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'today', label: 'Jour' },
-            { value: 'lunch', label: 'Midi' },
-            { value: 'week', label: 'Semaine' },
-            { value: 'pantry', label: 'Frigo' },
-            { value: 'shopping', label: 'Courses' },
-            { value: 'prefs', label: 'Réglages' },
-          ]}
-        />
+      <div className="nu-tabs" role="tablist" aria-label="Sections nutrition">
+        {(
+          [
+            ['today', 'Aujourd’hui'],
+            ['lunch', 'Midi'],
+            ['week', 'Semaine'],
+            ['pantry', 'Frigo'],
+            ['shopping', 'Courses'],
+            ['prefs', 'Réglages'],
+          ] as const
+        ).map(([v, l]) => (
+          <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'on' : ''} onClick={() => setTab(v)}>
+            {l}
+          </button>
+        ))}
       </div>
 
       {tab === 'today' && (
@@ -168,7 +173,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
           {todayMeals?.meals.map((m) => (
             <MealCard key={m.id} meal={m} date={t} eaten={intake.eatenMealIds.includes(m.id)} onOpen={() => setOpenMeal({ meal: m, date: t })} />
           ))}
-          {!todayMeals && <div className="empty">Aucun repas planifié. Touche ↻ pour générer.</div>}
+          {!todayMeals && <div className="empty">Aucun repas planifié. Touche le bouton de régénération en haut pour en créer.</div>}
           <div className="card">
             <div className="row-between">
               <div>
@@ -449,7 +454,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
           <div className="stack">
             <div className="chips">
               <span className="tag">{MEAL_LABELS[openMeal.meal.type]}</span>
-              <span className="tag">⏱ {openMeal.meal.prepMinutes} min</span>
+              <span className="tag"><IconClock width={12} height={12} /> {openMeal.meal.prepMinutes} min</span>
               <span className="tag accent">{openMeal.meal.macros.kcal} kcal</span>
             </div>
             <div className="card">
@@ -500,7 +505,7 @@ export function Nutrition({ initialTab }: { initialTab?: Tab }) {
                   setOpenMeal(null);
                 }}
               >
-                ↻ Autre recette
+                <IconRefresh width={14} height={14} /> Autre recette
               </button>
               <button
                 className="btn primary block"

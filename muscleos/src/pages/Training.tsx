@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Exercise, MuscleGroupId, Workout } from '../types/models';
 import { useApp, store } from '../store/store';
 import { startSession, deleteSession, regenerateProgram } from '../store/actions';
@@ -13,50 +13,46 @@ import { HBars } from '../components/Charts';
 import { ExerciseDetail } from '../components/ExerciseDetail';
 import { CardioLogSheet } from '../components/Sheets';
 import { mobilityRoutine, routineMinutes } from '../data/mobility';
-import { IconAnatomy, IconChevron, IconGlove, IconMoon, IconPlay, IconRefresh, IconSparkle, IconStretch, IconTrendUp } from '../components/Icons';
+import { IconAnatomy, IconBook, IconBulb, IconCheck, IconChevron, IconCore, IconDumbbell, IconGlove, IconMoon, IconPlay, IconRefresh, IconRun, IconSparkle, IconStretch, IconTrendUp } from '../components/Icons';
+import { Step } from '../components/Step';
+import { ACTIVATION_COLORS } from '../data/anatomy';
 
-function WorkoutCard({ w, onExercise, onStart }: { w: Workout; onExercise: (e: Exercise) => void; onStart: () => void }) {
-  const [open, setOpen] = useState(false);
+/** Puces musculaires colorées selon l'ordre d'importance (vert foncé = muscle principal). */
+export function MuscleChips({ muscles }: { muscles: MuscleGroupId[] }) {
   return (
-    <div className="card">
-      <button className="row-between" style={{ width: '100%', textAlign: 'left' }} onClick={() => setOpen(!open)}>
-        <div>
-          <div style={{ fontWeight: 750 }}>{w.title}</div>
-          <div className="small muted">
-            {w.focus.map(muscleLabel).join(' · ')} · ≈ {w.estimatedMinutes} min
-          </div>
-        </div>
-        <IconChevron style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform .2s' }} />
-      </button>
-      {open && (
-        <div className="fade-in" style={{ marginTop: 10 }}>
-          <div className="list">
-            {w.exercises.map((p, i) => {
-              const ex = getExercise(p.exerciseId);
-              return (
-                <button key={i} className="list-item" onClick={() => onExercise(ex)}>
-                  <span className="tag" style={{ minWidth: 28, justifyContent: 'center' }}>
-                    {i + 1}
-                  </span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600 }}>{ex.name}</div>
-                    <div className="small faint">
-                      {p.sets} × {p.repMin}-{p.repMax}
-                      {ex.mode === 'time' ? ' s' : ''}
-                      {p.load ? ` · ${p.load} kg` : ''} · repos {p.restSec}s{p.tempo ? ` · tempo ${p.tempo}` : ''}
-                    </div>
-                    {p.note && <div className="tiny" style={{ color: 'var(--accent-soft)', marginTop: 2 }}>{p.note}</div>}
-                  </div>
-                  <span className="tiny faint">{muscleLabel(ex.primary)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <button className="btn primary block" style={{ marginTop: 12 }} onClick={onStart}>
-            <IconPlay width={16} height={16} /> Démarrer cette séance
+    <div className="muscle-chips">
+      {muscles.map((m, i) => (
+        <span key={m} style={{ background: ACTIVATION_COLORS[i < 2 ? 3 : i < 4 ? 2 : 1], color: i < 4 ? '#fff' : '#0b3b1d' }}>
+          {muscleLabel(m)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Liste détaillée des exercices d'une séance (chaque ligne ouvre la fiche technique). */
+function ExerciseRows({ w, onExercise }: { w: Workout; onExercise: (e: Exercise) => void }) {
+  return (
+    <div className="tr-ex">
+      {w.exercises.map((p, i) => {
+        const ex = getExercise(p.exerciseId);
+        const reps = p.repMin === p.repMax ? `${p.repMin}` : `${p.repMin}-${p.repMax}`;
+        return (
+          <button key={i} type="button" onClick={() => onExercise(ex)}>
+            <span className="tr-num">{i + 1}</span>
+            <span className="tr-txt">
+              <b>{ex.name}</b>
+              <small>
+                {p.sets} × {reps}
+                {ex.mode === 'time' ? ' s' : ''}
+                {p.load ? ` · ${p.load} kg` : ''} · repos {p.restSec} s{p.tempo ? ` · tempo ${p.tempo}` : ''}
+              </small>
+              {p.note && <small className="tr-note">{p.note}</small>}
+            </span>
+            <IconChevron width={16} height={16} />
           </button>
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -71,6 +67,7 @@ export function Training() {
   const [muscle, setMuscle] = useState<MuscleGroupId | 'all'>('all');
   const [onlyMine, setOnlyMine] = useState(true);
   const [libOpen, setLibOpen] = useState(false);
+  const [openWorkout, setOpenWorkout] = useState<string | undefined>();
   const program = s.program;
   const user = s.user!;
   const adj = computeAdjustment(s.recovery.find((r) => r.date === t));
@@ -87,18 +84,34 @@ export function Training() {
 
   const start = (w: Workout) => {
     if (s.activeSession && !confirm('Une séance est déjà en cours. La remplacer ?')) return;
-    const isToday = selDay === weekdayIndex(t);
-    startSession(isToday ? adjustWorkout(w, adj) : w, isToday && adj.volumeFactor < 1 ? adj.message : undefined);
+    const forToday = selDay === weekdayIndex(t);
+    startSession(forToday ? adjustWorkout(w, adj) : w, forToday && adj.volumeFactor < 1 ? adj.message : undefined);
     navigate('session');
   };
 
   const summary = s.lastSessionSummary;
 
+  const isToday = selDay === weekdayIndex(t);
+  const coreW = program?.workouts.find((w) => w.id === 'w-core');
+  const routine = day?.mobility ? mobilityRoutine(day.mobility) : undefined;
+  const sheetWorkout = program?.workouts.find((w) => w.id === openWorkout);
+  const dayLabel = isToday ? 'Aujourd’hui' : WEEKDAYS[selDay];
+
+  // Ce qui accompagne la séance principale ce jour-là
+  const extras: { key: string; node: ReactNode }[] = [];
+  if (day?.cardio && dayWorkout)
+    extras.push({
+      key: 'cardio',
+      node: <Step icon={<IconRun width={20} height={20} />} title={day.cardio.title} detail={`Cardio ${day.cardio.hard ? 'intense' : 'facile'} · ${Math.round(day.cardio.totalMinutes)} min`} onClick={isToday ? () => setCardioOpen(true) : undefined} action={isToday ? <span className="btn sm">Fait</span> : undefined} />,
+    });
+  if (day?.core && coreW) extras.push({ key: 'core', node: <Step icon={<IconCore width={20} height={20} />} title="Gainage & abdos" detail={`${coreW.exercises.length} exercices · ≈ ${coreW.estimatedMinutes} min`} onClick={() => setOpenWorkout(coreW.id)} /> });
+  if (routine) extras.push({ key: 'mob', node: <Step icon={<IconStretch width={20} height={20} />} title={routine.title} detail={`Souplesse · ≈ ${routineMinutes(routine)} min · ${routine.when}`} onClick={() => navigate(`mobility/${day!.mobility}`)} /> });
+
   return (
     <div className="page">
       <PageHeader
         eyebrow={`Semaine ${program?.week ?? 1} · ${program?.splitName ?? ''}`}
-        title="Entraînement"
+        title={<><span className="thin">Ton</span> entraînement</>}
         right={
           <button className="icon-btn" onClick={() => regenerateProgram('Programme régénéré.')} aria-label="Régénérer le programme">
             <IconRefresh />
@@ -107,12 +120,12 @@ export function Training() {
       />
 
       {s.activeSession && (
-        <button className="card accent clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('session')}>
+        <button className="card hero clickable row-between tr-active" onClick={() => navigate('session')}>
           <div>
-            <div style={{ fontWeight: 700 }}>Séance en cours</div>
-            <div className="small muted">{s.activeSession.title}</div>
+            <div className="eyebrow">Séance en cours</div>
+            <div style={{ fontWeight: 760, fontSize: 17, marginTop: 4 }}>{s.activeSession.title}</div>
           </div>
-          <IconChevron />
+          <span className="btn sm accent">Reprendre</span>
         </button>
       )}
 
@@ -141,30 +154,12 @@ export function Training() {
         </div>
       )}
 
-      <div className="grid-2" style={{ marginBottom: 12 }}>
-        <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mobility')}>
-          <div style={{ fontWeight: 750 }}><IconStretch className="ico-inline" aria-hidden="true" />Souplesse</div>
-          <div className="small muted">Routines guidées, étirements détaillés, tests de souplesse.</div>
-        </button>
-        <button className="card clickable" style={{ textAlign: 'left' }} onClick={() => navigate('mma')}>
-          <div style={{ fontWeight: 750 }}><IconGlove className="ico-inline" aria-hidden="true" />MMA</div>
-          <div className="small muted">Séances solo avec minuteur de rounds et fiches techniques.</div>
-        </button>
-      </div>
-      <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('anatomy')}>
-        <div>
-          <div style={{ fontWeight: 750 }}><IconAnatomy className="ico-inline" aria-hidden="true" />Atlas anatomique 3D</div>
-          <div className="small muted">Mannequin anatomique : chaque muscle identifiable et colorable, vues de face, de dos et de profil.</div>
-        </div>
-        <IconChevron />
-      </button>
-
       <div className="week-strip">
         {WEEKDAYS.map((d, i) => {
           const dp = program?.schedule[i];
           return (
-            <button key={d} className={`day-pill ${i === weekdayIndex(t) ? 'today' : ''} ${i === selDay ? 'sel' : ''}`} onClick={() => setSelDay(i)}>
-              <span style={{ fontWeight: 700 }}>{d.slice(0, 3)}</span>
+            <button key={d} className={`day-pill ${i === weekdayIndex(t) ? 'today' : ''} ${i === selDay ? 'sel' : ''}`} onClick={() => setSelDay(i)} aria-pressed={i === selDay}>
+              <span style={{ fontWeight: 750 }}>{d.slice(0, 3)}</span>
               <span className="day-dots">
                 {dp?.workoutId && <i />}
                 {dp?.cardio && <i className="c" />}
@@ -174,115 +169,135 @@ export function Training() {
           );
         })}
       </div>
+      <div className="tr-legend tiny">
+        <span><i /> Musculation</span>
+        <span><i className="c" /> Cardio</span>
+        <span><i className="k" /> Gainage</span>
+      </div>
 
-      <SectionTitle>{WEEKDAYS[selDay]}</SectionTitle>
-      <div className="stack">
-        {dayWorkout && <WorkoutCard w={dayWorkout} onExercise={setDetail} onStart={() => start(dayWorkout)} />}
-        {day?.cardio && (
-          <div className="card">
-            <div className="row-between">
+      {/* Carte principale du jour sélectionné */}
+      <div className="card hero tr-hero">
+        {dayWorkout ? (
+          <>
+            <div className="eyebrow">{dayLabel} · Musculation</div>
+            <h2 className="home-hero-title" style={{ maxWidth: 'none' }}>{dayWorkout.title}</h2>
+            <div className="home-stats">
               <div>
-                <div className="eyebrow" style={{ color: 'var(--blue)' }}>
-                  Cardio {day.cardio.hard ? '· intense' : '· facile'}
-                </div>
-                <div style={{ fontWeight: 750, marginTop: 4 }}>
-                  {day.cardio.title} · {Math.round(day.cardio.totalMinutes)} min
-                </div>
+                <b>{dayWorkout.estimatedMinutes}</b>
+                <span>minutes</span>
               </div>
-              {selDay === weekdayIndex(t) && (
-                <button className="btn sm" onClick={() => setCardioOpen(true)}>
-                  Faire
-                </button>
-              )}
+              <div>
+                <b>{dayWorkout.exercises.length}</b>
+                <span>exercices</span>
+              </div>
+              <div>
+                <b>{dayWorkout.exercises.reduce((a, p) => a + p.sets, 0)}</b>
+                <span>séries</span>
+              </div>
             </div>
-            <p className="small muted" style={{ marginTop: 8 }}>
-              {day.cardio.description}
-            </p>
-            <div className="stack small" style={{ marginTop: 10, gap: 4 }}>
+            <MuscleChips muscles={dayWorkout.focus} />
+            <ExerciseRows w={dayWorkout} onExercise={setDetail} />
+            {isToday && adj.volumeFactor < 1 && <p className="small" style={{ color: 'var(--brand-glacier)', marginTop: 10 }}>{adj.message}</p>}
+            <button className="btn accent block home-cta" onClick={() => start(dayWorkout)}>
+              Démarrer cette séance <IconPlay width={14} height={14} />
+            </button>
+          </>
+        ) : day?.cardio ? (
+          <>
+            <div className="eyebrow">{dayLabel} · Cardio {day.cardio.hard ? 'intense' : 'facile'}</div>
+            <h2 className="home-hero-title" style={{ maxWidth: 'none' }}>{day.cardio.title}</h2>
+            <div className="home-stats">
+              <div>
+                <b>{Math.round(day.cardio.totalMinutes)}</b>
+                <span>minutes</span>
+              </div>
+            </div>
+            <p className="small muted" style={{ marginTop: 10 }}>{day.cardio.description}</p>
+            <div className="tr-ex">
               {day.cardio.blocks.map((b, i) => (
-                <div key={i} className="row-between">
+                <div key={i} className="tr-row">
                   <span>
                     {b.repeat ? `${b.repeat} × ` : ''}
                     {b.label}
                   </span>
-                  {!b.repeat && <span className="faint">{Math.round(b.minutes)} min</span>}
+                  {!b.repeat && <span className="muted">{Math.round(b.minutes)} min</span>}
                 </div>
               ))}
             </div>
-          </div>
-        )}
-        {day?.core && program?.workouts.find((w) => w.id === 'w-core') && (
-          <WorkoutCard w={program.workouts.find((w) => w.id === 'w-core')!} onExercise={setDetail} onStart={() => start(program.workouts.find((w) => w.id === 'w-core')!)} />
-        )}
-        {day?.mobility && mobilityRoutine(day.mobility) && (
-          <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate(`mobility/${day.mobility}`)}>
-            <div>
-              <div className="eyebrow" style={{ color: '#4caf6e' }}>
-                Souplesse
-              </div>
-              <div style={{ fontWeight: 750, marginTop: 4 }}>
-                <IconStretch className="ico-inline" aria-hidden="true" />{mobilityRoutine(day.mobility)!.title} · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min
-              </div>
-              <div className="small muted">{mobilityRoutine(day.mobility)!.when}</div>
+            {isToday && (
+              <button className="btn accent block home-cta" onClick={() => setCardioOpen(true)}>
+                J’ai fait ce cardio
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="eyebrow">
+              <IconMoon className="ico-inline" aria-hidden="true" />
+              {dayLabel} · Récupération
             </div>
-            <IconChevron />
-          </button>
-        )}
-        {day?.rest && (
-          <div className="card">
-            <div style={{ fontWeight: 700 }}><IconMoon className="ico-inline" aria-hidden="true" />Repos</div>
-            <p className="small muted">
-              Récupération active possible : marche, mobilité, étirements doux.{' '}
-              {!day.mobility && (
-                <button className="small" style={{ color: 'var(--accent-soft)', textDecoration: 'underline' }} onClick={() => navigate('mobility/evening')}>
-                  Routine détente
-                </button>
-              )}
-            </p>
-          </div>
+            <h2 className="home-hero-title" style={{ maxWidth: 'none' }}>Repos</h2>
+            <p className="small muted" style={{ marginTop: 8 }}>Récupération active possible : marche, mobilité, étirements doux. C’est pendant le repos que le muscle se construit.</p>
+            {!routine && (
+              <button className="btn accent block home-cta" onClick={() => navigate('mobility/evening')}>
+                Routine détente
+              </button>
+            )}
+          </>
         )}
       </div>
 
-      {program && program.notes.length > 0 && (
+      {extras.length > 0 && (
         <>
-          <SectionTitle>Notes du coach</SectionTitle>
-          <div className="card stack small">
-            {program.notes.map((n, i) => (
-              <div key={i}>• {n}</div>
-            ))}
-          </div>
+          <SectionTitle>Aussi au programme</SectionTitle>
+          <div className="card steps">{extras.map((x) => <div key={x.key}>{x.node}</div>)}</div>
         </>
       )}
 
+      <SectionTitle>Disciplines</SectionTitle>
+      <div className="tr-tiles">
+        <button className="card clickable" onClick={() => navigate('mobility')}>
+          <span className="step-ico"><IconStretch width={20} height={20} /></span>
+          <b>Souplesse</b>
+          <small>Routines guidées et tests</small>
+        </button>
+        <button className="card clickable" onClick={() => navigate('mma')}>
+          <span className="step-ico"><IconGlove width={20} height={20} /></span>
+          <b>MMA</b>
+          <small>Rounds et fiches techniques</small>
+        </button>
+        <button className="card clickable" onClick={() => navigate('anatomy')}>
+          <span className="step-ico"><IconAnatomy width={20} height={20} /></span>
+          <b>Atlas 3D</b>
+          <small>Chaque muscle, en 3D</small>
+        </button>
+      </div>
+
       <SectionTitle>Toutes mes séances</SectionTitle>
-      <div className="stack">
+      <div className="card steps">
         {program?.workouts.map((w) => (
-          <WorkoutCard key={w.id} w={w} onExercise={setDetail} onStart={() => start(w)} />
+          <div key={w.id}>
+            <Step icon={w.kind === 'core' ? <IconCore width={20} height={20} /> : <IconDumbbell width={20} height={20} />} title={w.title} detail={`${w.focus.map(muscleLabel).join(' · ')} · ≈ ${w.estimatedMinutes} min`} onClick={() => setOpenWorkout(w.id)} action={<IconChevron width={18} height={18} />} />
+          </div>
         ))}
       </div>
 
-      <SectionTitle>Cardio de la semaine · {Math.round(program?.weeklyCardioMinutes ?? 0)} min</SectionTitle>
-      <div className="card">
-        <div className="list">
-          {program?.schedule
-            .filter((d) => d.cardio)
-            .map((d) => (
-              <div key={d.weekday} className="list-item">
-                <span className="tag">{WEEKDAYS[d.weekday].slice(0, 3)}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600 }}>{d.cardio!.title}</div>
-                  <div className="small faint">{d.cardio!.hard ? 'Intense' : 'Facile'} · {Math.round(d.cardio!.totalMinutes)} min</div>
-                </div>
-              </div>
-            ))}
-          {!program?.schedule.some((d) => d.cardio) && <div className="empty small">Pas de cardio cette semaine.</div>}
-        </div>
-        <p className="tiny faint" style={{ marginTop: 10 }}>
+      <SectionTitle right={<span>{Math.round(program?.weeklyCardioMinutes ?? 0)} min</span>}>Cardio de la semaine</SectionTitle>
+      <div className="card steps">
+        {program?.schedule
+          .filter((d) => d.cardio)
+          .map((d) => (
+            <div key={d.weekday}>
+              <Step icon={<span className="tr-day">{WEEKDAYS[d.weekday].slice(0, 3)}</span>} title={d.cardio!.title} detail={`${d.cardio!.hard ? 'Intense' : 'Facile'} · ${Math.round(d.cardio!.totalMinutes)} min`} onClick={() => setSelDay(d.weekday)} />
+            </div>
+          ))}
+        {!program?.schedule.some((d) => d.cardio) && <div className="empty small">Pas de cardio cette semaine.</div>}
+        <p className="tiny faint" style={{ padding: '10px 0 4px' }}>
           Progression ≤ 10 %/semaine, semaine allégée toutes les 4 semaines, majorité en intensité facile (OMS, ACSM).
         </p>
       </div>
 
-      <SectionTitle>Volume hebdomadaire par muscle (séries)</SectionTitle>
+      <SectionTitle right={<span>séries / semaine</span>}>Volume par muscle</SectionTitle>
       <div className="card">
         <HBars
           data={(program?.volumes ?? [])
@@ -292,43 +307,86 @@ export function Training() {
               label: muscleLabel(v.muscle),
               value: v.weeklySets,
               note: `${v.frequency}×/sem`,
-              color: user.musclePriorities[v.muscle] === 'priority' ? 'var(--accent)' : user.musclePriorities[v.muscle] === 'important' ? 'var(--accent-soft)' : 'var(--text-2)',
+              color: user.musclePriorities[v.muscle] === 'priority' ? ACTIVATION_COLORS[3] : user.musclePriorities[v.muscle] === 'important' ? ACTIVATION_COLORS[2] : 'var(--performance)',
             }))}
         />
-        <p className="tiny faint" style={{ marginTop: 12 }}>
+        <div className="tr-legend tiny" style={{ marginTop: 14 }}>
+          <span><i style={{ background: ACTIVATION_COLORS[3] }} /> Prioritaire</span>
+          <span><i style={{ background: ACTIVATION_COLORS[2] }} /> Important</span>
+          <span><i style={{ background: 'var(--performance)' }} /> Normal</span>
+        </div>
+        <p className="tiny faint" style={{ marginTop: 10 }}>
           ≈10 séries/semaine et plus sont associées à davantage d’hypertrophie (Schoenfeld 2017). Les muscles non prioritaires gardent au moins un volume d’entretien.
         </p>
       </div>
 
-      <SectionTitle right={<button className="small muted" onClick={() => setLibOpen(true)}>Ouvrir →</button>}>
-        Bibliothèque · {EXERCISES.length} exercices
-      </SectionTitle>
+      {program && program.notes.length > 0 && (
+        <>
+          <SectionTitle>Notes du coach</SectionTitle>
+          <div className="card steps">
+            {program.notes.map((n, i) => (
+              <div key={i} className="step">
+                <span className="step-ico"><IconBulb width={18} height={18} /></span>
+                <span className="small" style={{ flex: 1 }}>{n}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <SectionTitle>Bibliothèque</SectionTitle>
+      <button className="card clickable steps" style={{ width: '100%' }} onClick={() => setLibOpen(true)}>
+        <Step icon={<IconBook width={20} height={20} />} title={`${EXERCISES.length} exercices`} detail="Fiches techniques, erreurs à éviter, variantes" action={<IconChevron width={18} height={18} />} />
+      </button>
 
       <SectionTitle>Historique</SectionTitle>
-      <div className="card">
-        {s.sessions.length === 0 ? (
+      {s.sessions.length === 0 ? (
+        <div className="card">
           <div className="empty small">Aucune séance enregistrée pour l’instant.</div>
-        ) : (
-          <div className="list">
-            {[...s.sessions]
-              .reverse()
-              .slice(0, 15)
-              .map((x) => (
-                <div key={x.id} className="list-item">
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600 }}>{x.title}</div>
-                    <div className="small faint">
-                      {formatDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {x.durationMin ?? '?'} min · {x.exercises.reduce((a, e) => a + e.sets.filter((z) => z.done).length, 0)} séries
-                    </div>
-                  </div>
-                  <button className="btn ghost sm" onClick={() => confirm('Supprimer cette séance ?') && deleteSession(x.id)}>
-                    Suppr.
-                  </button>
-                </div>
-              ))}
+        </div>
+      ) : (
+        <div className="card steps">
+          {[...s.sessions]
+            .reverse()
+            .slice(0, 15)
+            .map((x) => (
+              <div key={x.id}>
+                <Step
+                  icon={<IconCheck width={18} height={18} />}
+                  title={x.title}
+                  detail={`${formatDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${x.durationMin ?? '?'} min · ${x.exercises.reduce((a, e) => a + e.sets.filter((z) => z.done).length, 0)} séries`}
+                  action={
+                    <button className="btn ghost sm" onClick={() => confirm('Supprimer cette séance ?') && deleteSession(x.id)}>
+                      Suppr.
+                    </button>
+                  }
+                />
+              </div>
+            ))}
+        </div>
+      )}
+
+      <Sheet open={!!sheetWorkout} onClose={() => setOpenWorkout(undefined)} title={sheetWorkout?.title}>
+        {sheetWorkout && (
+          <div>
+            <p className="small muted">
+              {sheetWorkout.focus.map(muscleLabel).join(' · ')} · ≈ {sheetWorkout.estimatedMinutes} min
+            </p>
+            <ExerciseRows w={sheetWorkout} onExercise={setDetail} />
+            <button
+              className="btn primary block"
+              style={{ marginTop: 14 }}
+              onClick={() => {
+                const w = sheetWorkout;
+                setOpenWorkout(undefined);
+                start(w);
+              }}
+            >
+              <IconPlay width={16} height={16} /> Démarrer cette séance
+            </button>
           </div>
         )}
-      </div>
+      </Sheet>
 
       <Sheet open={libOpen} onClose={() => setLibOpen(false)} title="Bibliothèque">
         <div className="stack">

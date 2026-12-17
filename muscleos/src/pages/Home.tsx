@@ -17,6 +17,7 @@ import { navigate } from '../hooks/useRoute';
 import { Bar, Ring, Sheet } from '../components/ui';
 import { IconBook, IconBowl, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconHeart, IconMoon, IconPlay, IconRun, IconScale, IconSettings, IconStretch, IconTarget } from '../components/Icons';
 import { CardioLogSheet, CheckInForm, WeightSheet } from '../components/Sheets';
+import { Step } from '../components/Step';
 
 type DayKind = 'active' | 'done' | 'training' | 'rest';
 
@@ -26,27 +27,6 @@ const HEADLINE: Record<DayKind, string> = {
   training: 'Jour de séance.',
   rest: 'Jour de récupération.',
 };
-
-/** Une étape de « Ta journée » : icône, libellé, détail, et action ou coche à droite. */
-function Step({ icon, title, detail, done, action, onClick }: { icon: ReactNode; title: ReactNode; detail?: ReactNode; done?: boolean; action?: ReactNode; onClick?: () => void }) {
-  const body = (
-    <>
-      <span className="step-ico">{done ? <IconCheck width={18} height={18} /> : icon}</span>
-      <span className="step-txt">
-        <b>{title}</b>
-        {detail && <small>{detail}</small>}
-      </span>
-      {action}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className={`step ${done ? 'done' : ''}`} onClick={onClick}>
-      {body}
-    </button>
-  ) : (
-    <div className={`step ${done ? 'done' : ''}`}>{body}</div>
-  );
-}
 
 export function Home() {
   const s = useApp((x) => x);

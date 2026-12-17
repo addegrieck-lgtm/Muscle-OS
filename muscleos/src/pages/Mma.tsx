@@ -235,7 +235,7 @@ export function Mma() {
       <button className="icon-btn" onClick={() => navigate('training')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow="Pieds-poings · lutte · sol — en solo à la maison" title="MMA" />
+      <PageHeader eyebrow="Pieds-poings · lutte · sol — en solo à la maison" title={<><span className="thin">Entraînement</span> MMA</>} />
 
       <div style={{ marginBottom: 14 }}>
         <Segmented

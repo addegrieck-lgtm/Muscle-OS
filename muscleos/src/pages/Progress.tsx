@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../store/store';
 import { deleteWeight } from '../store/actions';
 import { LineChart, BarChart } from '../components/Charts';
-import { PageHeader, SectionTitle, Segmented } from '../components/ui';
+import { PageHeader, Ring, SectionTitle, Segmented } from '../components/ui';
+import { EmptyState } from '../design/components';
+import { navigate } from '../hooks/useRoute';
+import { levelFromPoints, totalPoints } from '../engines/challengeEngine';
 import { WeightSheet } from '../components/Sheets';
-import { IconPlus, IconTrash } from '../components/Icons';
+import { IconChevron, IconDumbbell, IconHeart, IconPlus, IconRun, IconTrash, IconTrendUp } from '../components/Icons';
 import { adherence, latestWeight, weeklyTonnage, weeklyWeightChangePct } from '../engines/analytics';
 import { readinessScore } from '../engines/progressionEngine';
 import { getExercise } from '../data/exercises';
@@ -67,33 +70,50 @@ export function Progress() {
   const adh = adherence(s.sessions, user.daysPerWeek, 4, t);
   const totalSessions = s.sessions.filter((x) => x.finishedAt).length;
   const totalCardio = s.cardioSessions.reduce((a, c) => a + c.minutes, 0);
+  const chPoints = totalPoints(s.challenges ?? []);
+  const lvl = levelFromPoints(chPoints);
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Tes données, ta progression" title="Progression" />
+      <PageHeader eyebrow="Tes données, ta progression" title={<><span className="thin">Ta</span> progression</>} />
 
-      <div className="grid-3">
-        <div className="card tight">
-          <div className="tiny faint">Séances</div>
-          <div className="stat-value">{totalSessions}</div>
-        </div>
-        <div className="card tight">
-          <div className="tiny faint">Régularité 4 sem.</div>
-          <div className="stat-value">
-            {adh}
-            <small>%</small>
+      <div className="card hero pr-hero">
+        <div className="pr-hero-top">
+          <Ring value={adh} max={100} size={96} stroke={8} color="var(--brand-glacier)">
+            <b className="ring-num">{adh}%</b>
+            <small className="tiny">régularité</small>
+          </Ring>
+          <div className="pr-hero-stats">
+            <div>
+              <b>{totalSessions}</b>
+              <span>séance{totalSessions > 1 ? 's' : ''}</span>
+            </div>
+            <div>
+              <b>
+                {fmt(totalCardio / 60, totalCardio > 0 && totalCardio < 600 ? 1 : 0)}
+                <small> h</small>
+              </b>
+              <span>de cardio</span>
+            </div>
           </div>
         </div>
-        <div className="card tight">
-          <div className="tiny faint">Cardio total</div>
-          <div className="stat-value">
-            {Math.round(totalCardio / 60)}
-            <small>h</small>
-          </div>
-        </div>
+        <p className="small muted" style={{ marginTop: 12 }}>Régularité : séances faites sur les 4 dernières semaines, par rapport à ton programme ({user.daysPerWeek} par semaine).</p>
+        <button className="pr-challenge" onClick={() => navigate('challenge')}>
+          <span className="ch-level-badge sm">
+            <small>Niv.</small>
+            <b>{lvl.level}</b>
+          </span>
+          <span style={{ flex: 1 }}>
+            <b>MuscleOS Challenge</b>
+            <small>
+              {chPoints} points · {lvl.into}/{lvl.need} vers le niveau {lvl.level + 1}
+            </small>
+          </span>
+          <IconChevron width={16} height={16} />
+        </button>
       </div>
 
-      <SectionTitle right={<button className="btn sm" onClick={() => setWeightOpen(true)}><IconPlus width={16} /> Poids</button>}>Poids</SectionTitle>
+      <SectionTitle right={<button onClick={() => setWeightOpen(true)}><IconPlus width={14} className="ico-inline" /> Ajouter une pesée</button>}>Poids</SectionTitle>
       <div className="card">
         <div className="row-between" style={{ marginBottom: 12 }}>
           <div>
@@ -111,7 +131,7 @@ export function Progress() {
         <div style={{ marginTop: 14 }}>
           <LineChart
             series={[
-              { label: 'Moyenne glissante 7 j', color: 'var(--accent)', points: ma, width: 2.6 },
+              { label: 'Moyenne glissante 7 j', color: 'var(--performance)', points: ma, width: 2.6 },
               { label: 'Pesées', color: 'var(--text-3)', points: pts, width: 1, dots: true, dashed: true },
             ]}
             unit="kg"
@@ -148,28 +168,37 @@ export function Progress() {
         )}
       </div>
 
-      <SectionTitle>Séries de musculation / semaine</SectionTitle>
+      <SectionTitle right={<span>8 semaines</span>}>Séries de musculation</SectionTitle>
       <div className="card">
-        <BarChart data={weeks} highlight={weeks.length - 1} color="var(--text-2)" />
+        {weeks.some((w) => w.value > 0) ? (
+          <BarChart data={weeks} highlight={weeks.length - 1} color="var(--performance)" />
+        ) : (
+          <EmptyState icon={<IconDumbbell width={22} height={22} />} title="Pas encore de séance" text="Tes séries par semaine apparaîtront ici dès ta première séance terminée." />
+        )}
       </div>
 
-      <SectionTitle>Cardio (min) / semaine</SectionTitle>
+      <SectionTitle right={<span>minutes · 8 semaines</span>}>Cardio</SectionTitle>
       <div className="card">
-        <BarChart data={cardioWeeks} highlight={cardioWeeks.length - 1} color="var(--blue)" />
+        {cardioWeeks.some((w) => w.value > 0) ? (
+          <BarChart data={cardioWeeks} highlight={cardioWeeks.length - 1} color="var(--performance)" />
+        ) : (
+          <EmptyState icon={<IconRun width={22} height={22} />} title="Pas encore de cardio" text="Note une sortie depuis l’Accueil ou l’Entraînement : tes minutes s’afficheront ici." />
+        )}
       </div>
 
       <SectionTitle>Progression des exercices</SectionTitle>
-      <div className="card">
+      <div className={`card ${progressList.length ? 'steps' : ''}`}>
         {progressList.length === 0 ? (
-          <div className="empty small">Termine une séance : l’app suivra chaque exercice et ajustera automatiquement tes objectifs.</div>
+          <EmptyState icon={<IconTrendUp width={22} height={22} />} title="Aucun exercice suivi" text="Termine une séance : l’app suivra chaque exercice et ajustera automatiquement tes objectifs." />
         ) : (
-          <div className="list">
+          <div>
             {progressList.slice(0, 20).map((p) => {
               const ex = getExercise(p.exerciseId);
               const base = getExercise(p.baseExerciseId);
               return (
-                <div key={p.baseExerciseId} className="list-item" style={{ alignItems: 'flex-start' }}>
-                  <div style={{ flex: 1 }}>
+                <div key={p.baseExerciseId} className="step" style={{ alignItems: 'flex-start' }}>
+                  <span className="step-ico"><IconTrendUp width={18} height={18} /></span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 650 }}>
                       {ex.name}
                       {ex.id !== base.id && <span className="tag accent" style={{ marginLeft: 6 }}>variante</span>}
@@ -180,7 +209,7 @@ export function Progress() {
                       {p.load ? ` · ${p.load} kg` : ''}
                       {p.tempo ? ` · tempo ${p.tempo}` : ''}
                     </div>
-                    {p.lastMessage && <div className="small" style={{ color: 'var(--accent-soft)', marginTop: 2 }}>{p.lastMessage}</div>}
+                    {p.lastMessage && <div className="small" style={{ color: 'var(--performance-ink)', marginTop: 2 }}>{p.lastMessage}</div>}
                   </div>
                 </div>
               );
@@ -189,9 +218,13 @@ export function Progress() {
         )}
       </div>
 
-      <SectionTitle>Forme (check-ins, 30 j)</SectionTitle>
+      <SectionTitle right={<span>check-ins · 30 j</span>}>Forme</SectionTitle>
       <div className="card">
-        <LineChart series={[{ label: 'Forme', color: 'var(--ok)', points: readiness, dots: true, area: true }]} unit="/100" digits={0} />
+        {readiness.length ? (
+          <LineChart series={[{ label: 'Forme', color: 'var(--performance)', points: readiness, dots: true, area: true }]} unit="/100" digits={0} />
+        ) : (
+          <EmptyState icon={<IconHeart width={22} height={22} />} title="Pas encore de check-in" text="30 secondes chaque matin depuis l’Accueil : ta courbe de forme se construira ici." />
+        )}
       </div>
 
       {weightOpen && <WeightSheet open onClose={() => setWeightOpen(false)} initial={current ?? user.weightKg} />}

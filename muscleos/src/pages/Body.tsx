@@ -110,7 +110,7 @@ export function Body() {
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Objectif musculaire · mensurations · photos" title="Corps" />
+      <PageHeader eyebrow="Objectif musculaire · mensurations · photos" title={<><span className="thin">Ton</span> corps</>} />
       <Segmented
         value={tab}
         onChange={setTab}

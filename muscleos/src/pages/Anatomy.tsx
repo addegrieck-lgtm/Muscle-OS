@@ -25,7 +25,7 @@ export function Anatomy() {
       <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow="Mannequin anatomique 3D" title="Atlas des muscles" />
+      <PageHeader eyebrow="Mannequin anatomique 3D" title={<><span className="thin">Atlas</span> des muscles</>} />
       {webglAvailable() ? (
         <Suspense fallback={<div className="card tight small muted">Chargement du mannequin 3D…</div>}>
           <Anatomy3D levels={levels} />

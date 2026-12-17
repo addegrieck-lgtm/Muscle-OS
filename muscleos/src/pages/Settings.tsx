@@ -30,7 +30,7 @@ export function Settings() {
       <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow="Toute modification recalcule ton programme" title="Profil" />
+      <PageHeader eyebrow="Toute modification recalcule ton programme" title={<><span className="thin">Ton</span> profil</>} />
 
       <div className="card stack" style={{ marginBottom: 12 }}>
         <div className="field">

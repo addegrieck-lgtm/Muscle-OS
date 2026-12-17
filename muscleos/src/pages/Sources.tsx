@@ -56,7 +56,7 @@ export function Sources() {
       <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow={`${SOURCES.length} références`} title="Sources & méthode" />
+      <PageHeader eyebrow={`${SOURCES.length} références`} title={<><span className="thin">Sources</span> & méthode</>} />
       <div className="card warning small">{DISCLAIMER}</div>
 
       <SectionTitle>Méthode</SectionTitle>
