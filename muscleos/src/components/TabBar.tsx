@@ -2,7 +2,7 @@ import { navigate, type Route } from '../hooks/useRoute';
 import { IconBody, IconBowl, IconChart, IconCoach, IconDumbbell, IconHome } from './Icons';
 
 const TABS: { route: Route; label: string; Icon: typeof IconHome; match: Route[] }[] = [
-  { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings', 'design'] },
+  { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings', 'design', 'challenge'] },
   { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma', 'mobility'] },
   { route: 'nutrition', label: 'Nutrition', Icon: IconBowl, match: ['nutrition', 'nutrition-pantry', 'nutrition-shopping'] },
   { route: 'body', label: 'Corps', Icon: IconBody, match: ['body'] },

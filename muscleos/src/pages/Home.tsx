@@ -1,7 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../store/store';
 import { dayPlan, emptyIntake, intakeTotals, nutritionPlan, workoutById } from '../store/selectors';
-import { addWater, startSession, toggleEaten } from '../store/actions';
+import { addWater, ensureDailyChallenge, startSession, toggleEaten } from '../store/actions';
+import { CATEGORY_LABEL, getChallenge, objectiveFor } from '../data/challenges';
+import { CATEGORY_ICON } from './Challenge';
 import { computeAdjustment, adjustWorkout } from '../engines/recoveryAdjuster';
 import { latestWeight } from '../engines/analytics';
 import { MEAL_LABELS } from '../engines/mealGenerator';
@@ -13,7 +15,7 @@ import { addDays, daysBetween, fmt, formatDate, startOfWeek, today, weekdayIndex
 import { mobilityRoutine, routineMinutes } from '../data/mobility';
 import { navigate } from '../hooks/useRoute';
 import { Bar, Ring, Sheet } from '../components/ui';
-import { IconBook, IconBowl, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconHeart, IconMoon, IconPlay, IconRun, IconScale, IconSettings, IconStretch } from '../components/Icons';
+import { IconBook, IconBowl, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconHeart, IconMoon, IconPlay, IconRun, IconScale, IconSettings, IconStretch, IconTarget } from '../components/Icons';
 import { CardioLogSheet, CheckInForm, WeightSheet } from '../components/Sheets';
 
 type DayKind = 'active' | 'done' | 'training' | 'rest';
@@ -65,6 +67,15 @@ export function Home() {
   const [weightOpen, setWeightOpen] = useState(false);
   const [cardioOpen, setCardioOpen] = useState(false);
   const [checkinOpen, setCheckinOpen] = useState(false);
+  const sessionsToday = doneToday.length;
+
+  // Défi du jour : créé une fois par jour, sécurisé si le contexte change (douleur, séance faite…)
+  useEffect(() => {
+    ensureDailyChallenge(t);
+  }, [t, checkin?.pain, checkin?.energy, checkin?.sleep, sessionsToday, cardioToday.length, s.program?.week]);
+  const chEntry = s.challenges?.find((c) => c.date === t);
+  const challenge = chEntry ? getChallenge(chEntry.challengeId) : undefined;
+  const ChIcon = challenge ? CATEGORY_ICON[challenge.category] : IconTarget;
 
   const weekStart = startOfWeek(t);
   const weekSessions = s.sessions.filter((x) => x.finishedAt && x.date >= weekStart && x.workoutId !== 'w-core').length;
@@ -166,6 +177,20 @@ export function Home() {
                   navigate('session');
                 }
           }
+        />
+      ),
+    });
+  if (challenge && chEntry)
+    steps.push({
+      key: 'challenge',
+      done: chEntry.status === 'done',
+      node: (
+        <Step
+          icon={<ChIcon width={20} height={20} />}
+          title={`Défi : ${challenge.title}`}
+          detail={chEntry.status === 'skipped' ? (chEntry.joker ? 'Passé avec un joker' : 'Passé aujourd’hui') : objectiveFor(challenge, user.level)}
+          done={chEntry.status === 'done'}
+          onClick={() => navigate('challenge')}
         />
       ),
     });
@@ -328,9 +353,18 @@ export function Home() {
         )}
       </div>
 
-      {/* Protéines + eau */}
-      {plan && (
-        <div className="home-duo">
+      {/* Défi du jour + protéines */}
+      <div className="home-duo">
+        <button className={`card tight clickable home-challenge ${chEntry?.status === 'done' ? 'done' : ''}`} onClick={() => navigate('challenge')}>
+          <div className="eyebrow">Défi du jour</div>
+          <span className="ch-mini-ico">{chEntry?.status === 'done' ? <IconCheck width={20} height={20} /> : <ChIcon width={20} height={20} />}</span>
+          <b>{challenge?.title ?? 'Préparation…'}</b>
+          {challenge && <small>{chEntry?.status === 'done' ? 'Validé, bravo.' : chEntry?.status === 'skipped' ? 'Passé aujourd’hui' : `${CATEGORY_LABEL[challenge.category]} · ${objectiveFor(challenge, user.level)}`}</small>}
+          <span className="ch-mini-foot">
+            {chEntry?.status === 'proposed' ? 'Relever le défi' : 'Voir mes points'} <IconChevron width={14} height={14} />
+          </span>
+        </button>
+        {plan && (
           <button className="card tight clickable" style={{ textAlign: 'center' }} onClick={() => navigate('nutrition')}>
             <div className="eyebrow">Protéines</div>
             <div style={{ display: 'grid', placeItems: 'center', marginTop: 8 }}>
@@ -340,26 +374,8 @@ export function Home() {
               </Ring>
             </div>
           </button>
-          <div className="card tight">
-            <div className="eyebrow">Eau</div>
-            <div className="stat-value" style={{ marginTop: 8 }}>
-              {fmt(intake.waterMl / 1000, 1)}
-              <small>/ {fmt(plan.waterL, 1)} L</small>
-            </div>
-            <div style={{ marginTop: 8 }}>
-              <Bar value={intake.waterMl / 1000} max={plan.waterL} variant="accent" />
-            </div>
-            <div className="row" style={{ marginTop: 10, gap: 6 }}>
-              <button className="btn sm" style={{ flex: 1, padding: 0 }} onClick={() => addWater(t, 250)}>
-                <IconDrop width={14} height={14} /> +25 cl
-              </button>
-              <button className="btn sm ghost" style={{ padding: '0 10px' }} onClick={() => addWater(t, -250)} aria-label="Retirer 25 cl">
-                −
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Ta journée */}
       <div className="home-h">
@@ -389,20 +405,42 @@ export function Home() {
               <Bar value={eaten.kcal} max={plan.targetKcal} variant="accent" />
             </div>
           </div>
-          <button className="card tight clickable" style={{ textAlign: 'left' }} onClick={() => setWeightOpen(true)}>
+          <div className="card tight">
             <div className="small muted" style={{ fontWeight: 700 }}>
-              Poids
+              Eau
             </div>
             <div className="stat-value" style={{ marginTop: 4 }}>
-              {fmt(weight, 1)}
-              <small>kg</small>
+              {fmt(intake.waterMl / 1000, 1)}
+              <small>/ {fmt(plan.waterL, 1)} L</small>
             </div>
-            <div className="small row" style={{ marginTop: 10, gap: 4, color: 'var(--performance-ink)', fontWeight: 700 }}>
-              <IconScale width={14} height={14} /> {s.weights.some((w) => w.date === t) ? 'Pesé aujourd’hui' : 'Me peser'}
+            <div style={{ marginTop: 10 }}>
+              <Bar value={intake.waterMl / 1000} max={plan.waterL} variant="accent" />
             </div>
-          </button>
+            <div className="row" style={{ marginTop: 10, gap: 6 }}>
+              <button className="btn sm" style={{ flex: 1, padding: 0 }} onClick={() => addWater(t, 250)}>
+                <IconDrop width={14} height={14} /> +25 cl
+              </button>
+              <button className="btn sm ghost" style={{ padding: '0 10px' }} onClick={() => addWater(t, -250)} aria-label="Retirer 25 cl">
+                −
+              </button>
+            </div>
+          </div>
         </div>
       )}
+      <button className="card tight clickable row-between" style={{ width: '100%', marginTop: 10, textAlign: 'left' }} onClick={() => setWeightOpen(true)}>
+        <div>
+          <div className="small muted" style={{ fontWeight: 700 }}>
+            Poids
+          </div>
+          <div className="stat-value" style={{ marginTop: 4 }}>
+            {fmt(weight, 1)}
+            <small>kg</small>
+          </div>
+        </div>
+        <span className="small row" style={{ gap: 4, color: 'var(--performance-ink)', fontWeight: 700 }}>
+          <IconScale width={14} height={14} /> {s.weights.some((w) => w.date === t) ? 'Pesé aujourd’hui' : 'Me peser'}
+        </span>
+      </button>
 
       <button className="card clickable row-between" style={{ width: '100%', marginTop: 12, textAlign: 'left' }} onClick={() => navigate('coach')}>
         <div className="row" style={{ gap: 12 }}>

@@ -19,6 +19,7 @@ import { Mma } from './pages/Mma';
 import { Mobility } from './pages/Mobility';
 import { Anatomy } from './pages/Anatomy';
 import { DesignSystem } from './pages/DesignSystem';
+import { Challenge } from './pages/Challenge';
 
 export function App() {
   const user = useApp((s) => s.user);
@@ -75,6 +76,8 @@ export function App() {
         return <Settings />;
       case 'design':
         return <DesignSystem />;
+      case 'challenge':
+        return <Challenge />;
       default:
         return <Home />;
     }

@@ -18,6 +18,7 @@ import type {
   WeightEntry,
   WorkoutSession,
 } from '../types/models';
+import type { ChallengeEntry } from '../engines/challengeEngine';
 import { LocalStorageAdapter, type StorageAdapter } from './storage';
 
 export const STATE_VERSION = 1;
@@ -48,6 +49,8 @@ export interface AppState {
   mobilityTests: MobilityTestEntry[];
   /** apparence : auto (suit le téléphone), clair ou sombre */
   theme?: 'auto' | 'light' | 'dark';
+  /** historique du « défi du jour » (un par jour, figé) */
+  challenges?: ChallengeEntry[];
   lastSessionSummary?: { sessionId: string; messages: { exerciseId: string; message: string; change: string }[] };
 }
 

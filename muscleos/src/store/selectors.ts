@@ -3,6 +3,8 @@ import type { DayPlan, IntakeLog, ISODate, Macros, NutritionPlan, Workout } from
 import { calculateNutrition } from '../engines/nutritionCalculator';
 import { latestWeight } from '../engines/analytics';
 import { weekdayIndex } from '../utils';
+import type { ChallengeContext } from '../engines/challengeEngine';
+import { computeAdjustment } from '../engines/recoveryAdjuster';
 
 let cache: { key: string; plan: NutritionPlan } | undefined;
 
@@ -58,4 +60,24 @@ export function intakeTotals(s: AppState, date: ISODate): Macros {
     (a, m) => ({ kcal: a.kcal + m.macros.kcal, protein: a.protein + m.macros.protein, carbs: a.carbs + m.macros.carbs, fat: a.fat + m.macros.fat }),
     { ...log.extra },
   );
+}
+
+/** Contexte du défi du jour : profil, programme du jour, charge et récupération déclarée. */
+export function challengeContext(s: AppState, date: ISODate): ChallengeContext | undefined {
+  const u = s.user;
+  if (!u) return undefined;
+  const day = dayPlan(s, date);
+  const checkin = s.recovery.find((r) => r.date === date);
+  const adj = checkin ? computeAdjustment(checkin) : undefined;
+  const cardioDone = s.cardioSessions.filter((c) => c.date === date);
+  return {
+    date,
+    user: u,
+    day,
+    workoutPlanned: !!day?.workoutId,
+    workoutDone: s.sessions.some((x) => x.date === date && x.finishedAt),
+    hardCardio: !!day?.cardio?.hard || cardioDone.some((c) => c.minutes >= 30),
+    readiness: adj ? { band: adj.band, pain: !!checkin?.pain } : undefined,
+    history: s.challenges ?? [],
+  };
 }

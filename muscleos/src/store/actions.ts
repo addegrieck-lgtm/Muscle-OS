@@ -1,6 +1,8 @@
 import { store, type AppState } from './store';
 import { clearCloud } from './cloudSync';
-import { emptyIntake, nutritionPlan } from './selectors';
+import { challengeContext, emptyIntake, intakeTotals, nutritionPlan } from './selectors';
+import { jokersLeft, pickChallenge, POINTS_PER_CHALLENGE, resolveDailyChallenge, type ChallengeEntry } from '../engines/challengeEngine';
+import { getChallenge } from '../data/challenges';
 import type {
   MobilitySession,
   MobilityTestEntry,
@@ -217,6 +219,72 @@ export async function deletePhoto(id: string) {
 
 export function saveRecovery(entry: RecoveryEntry) {
   set((s) => ({ recovery: [...s.recovery.filter((r) => r.date !== entry.date), entry] }));
+}
+
+// ---------------- Défi du jour ----------------
+
+const challengeOf = (s: AppState, date: string) => (s.challenges ?? []).find((c) => c.date === date);
+const putChallenge = (s: AppState, entry: ChallengeEntry) => ({ challenges: [...(s.challenges ?? []).filter((c) => c.date !== entry.date), entry] });
+
+/** Crée (une fois par jour) ou sécurise le défi du jour. Idempotent : n'écrit que si quelque chose change. */
+export function ensureDailyChallenge(date = today()) {
+  const s = get();
+  const ctx = challengeContext(s, date);
+  if (!ctx) return;
+  const existing = challengeOf(s, date);
+  const next = resolveDailyChallenge(ctx, existing);
+  if (next !== existing) set((st) => putChallenge(st, next));
+}
+
+/** Le défi mesuré (eau, protéines) est-il atteint ? */
+export function challengeMetricReached(s: AppState, date: string, metric: 'water' | 'protein'): { value: number; target: number; reached: boolean } {
+  const plan = nutritionPlan(s);
+  if (metric === 'water') {
+    const value = (s.intake[date]?.waterMl ?? 0) / 1000;
+    const target = plan?.waterL ?? 2;
+    return { value, target, reached: value >= target };
+  }
+  const value = intakeTotals(s, date).protein;
+  const target = plan?.protein ?? 100;
+  return { value, target, reached: value >= target };
+}
+
+export function validateChallenge(date = today()) {
+  const s = get();
+  const e = challengeOf(s, date);
+  if (!e || e.status === 'done') return;
+  const c = getChallenge(e.challengeId);
+  if (c?.validation.kind === 'metric' && !challengeMetricReached(s, date, c.validation.metric).reached) return;
+  set((st) => putChallenge(st, { ...e, status: 'done', points: POINTS_PER_CHALLENGE, doneAt: Date.now(), joker: false }));
+}
+
+/** Passer le défi : avec un joker (2 par semaine) la série est conservée. Aucun point n'est retiré. */
+export function skipChallenge(date = today()) {
+  const s = get();
+  const e = challengeOf(s, date);
+  if (!e || e.status !== 'proposed') return;
+  const joker = jokersLeft(s.challenges ?? [], date) > 0;
+  set((st) => putChallenge(st, { ...e, status: 'skipped', joker }));
+}
+
+/** Revenir sur un défi passé (le joker est rendu). */
+export function reopenChallenge(date = today()) {
+  const e = challengeOf(get(), date);
+  if (!e || e.status !== 'skipped') return;
+  set((st) => putChallenge(st, { ...e, status: 'proposed', joker: false }));
+}
+
+export const MAX_CHALLENGE_SWAPS = 2;
+
+/** « Une autre idée » : change le défi (2 fois par jour au maximum), toujours dans les règles de sécurité. */
+export function swapChallenge(date = today()) {
+  const s = get();
+  const e = challengeOf(s, date);
+  const ctx = challengeContext(s, date);
+  if (!e || !ctx || e.status !== 'proposed' || (e.swaps ?? 0) >= MAX_CHALLENGE_SWAPS) return;
+  const swaps = (e.swaps ?? 0) + 1;
+  const next = pickChallenge(ctx, { exclude: [e.challengeId], salt: swaps });
+  set((st) => putChallenge(st, { ...e, challengeId: next.id, swaps, swappedForSafety: false }));
 }
 
 // ---------------- Nutrition ----------------

@@ -1898,3 +1898,385 @@ textarea.input {
   min-height: 34px;
   padding: 0 14px;
 }
+
+/* ---------- MuscleOS Challenge ---------- */
+.ch-hero .eyebrow {
+  color: var(--brand-glacier);
+  font-weight: 800;
+}
+
+.ch-pill {
+  font-size: 12px;
+  font-weight: 750;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.ch-objective {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(185, 221, 240, 0.12);
+  color: var(--brand-glacier);
+}
+
+.ch-objective small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.ch-objective b {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 760;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.ch-diff {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.ch-diff i {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ch-diff i.on {
+  background: var(--brand-glacier);
+}
+
+.ch-diff span {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+
+.ch-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--brand-glacier);
+}
+
+.ch-steps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ch-steps button {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ch-steps button.on {
+  background: rgba(185, 221, 240, 0.16);
+}
+
+.ch-steps button.on span:last-child {
+  color: var(--ink-2);
+}
+
+.ch-tick {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--brand-glacier);
+}
+
+.ch-steps button.on .ch-tick {
+  background: var(--brand-glacier);
+  color: var(--brand-nuit);
+}
+
+.ch-progress {
+  margin-top: 14px;
+}
+
+.ch-progress small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+
+.ch-timer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.ch-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.ch-hero .btn.ghost {
+  color: var(--ink-2);
+}
+
+.ch-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(185, 221, 240, 0.14);
+}
+
+.ch-done.skipped {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.ch-done b {
+  display: block;
+  font-size: 15px;
+}
+
+.ch-done small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ch-done-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--brand-glacier);
+  color: var(--brand-nuit);
+}
+
+.ch-why {
+  margin: 10px 6px 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.ch-level {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.ch-level-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--brand-nuit);
+  color: var(--brand-glacier);
+  flex-shrink: 0;
+}
+
+:root[data-theme='dark'] .ch-level-badge {
+  background: var(--brand-glacier);
+  color: var(--brand-nuit);
+}
+
+.ch-level-badge small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.ch-level-badge b {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ch-stats {
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.ch-stats .card {
+  display: grid;
+  gap: 2px;
+  color: var(--performance-ink);
+}
+
+.ch-stats b {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.ch-stats small {
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.25;
+}
+
+.ch-badges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ch-badge {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border-radius: var(--r-card);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text-3);
+}
+
+.ch-badge-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+.ch-badge b {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.ch-badge small {
+  font-size: 11.5px;
+}
+
+.ch-badge.tier-bronze .ch-badge-ico {
+  background: #e9c9a8;
+  color: #6b3f16;
+}
+
+.ch-badge.tier-argent .ch-badge-ico {
+  background: #dde4ea;
+  color: #3d4b57;
+}
+
+.ch-badge.tier-or .ch-badge-ico {
+  background: #f1d98a;
+  color: #5c4507;
+}
+
+.ch-history .step.done .step-txt b {
+  text-decoration: none;
+  color: var(--text);
+}
+
+/* Carte « Défi du jour » de l'accueil */
+.home-challenge {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-challenge .ch-mini-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  background: var(--glacier-soft);
+  color: var(--performance-ink);
+}
+
+.home-challenge.done .ch-mini-ico {
+  background: var(--brand-nuit);
+  color: var(--brand-glacier);
+}
+
+:root[data-theme='dark'] .home-challenge.done .ch-mini-ico {
+  background: var(--brand-glacier);
+  color: var(--brand-nuit);
+}
+
+.home-challenge b {
+  display: block;
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.home-challenge small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.3;
+}
+
+.home-challenge .ch-mini-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--performance-ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ch-hero .btn:not(.accent):not(.ghost) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
