@@ -151,6 +151,13 @@ export function Training() {
           <div className="small muted">Séances solo avec minuteur de rounds et fiches techniques.</div>
         </button>
       </div>
+      <button className="card clickable row-between" style={{ width: '100%', textAlign: 'left', marginBottom: 12 }} onClick={() => navigate('anatomy')}>
+        <div>
+          <div style={{ fontWeight: 750 }}>🫀 Atlas anatomique 3D</div>
+          <div className="small muted">Mannequin anatomique : chaque muscle identifiable et colorable, vues de face, de dos et de profil.</div>
+        </div>
+        <IconChevron />
+      </button>
 
       <div className="week-strip">
         {WEEKDAYS.map((d, i) => {

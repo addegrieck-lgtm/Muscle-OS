@@ -1,0 +1,11 @@
+anatomy.glb — mannequin anatomique de MuscleOS
+
+Dérivé des modèles du projet Z-Anatomy (https://www.z-anatomy.com, https://github.com/LluisV/Z-Anatomy),
+eux-mêmes basés sur BodyParts3D (© The Database Center for Life Science).
+Licence : Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Modifications : sélection des muscles squelettiques superficiels et profonds du tronc et des membres et
+des os (hors crâne), retrait des fascias, bourses, muscles de la face et organes internes, crâne remplacé
+par une tête lisse de mannequin, maillages allégés et compressés (meshopt) pour le temps réel.
+Ce fichier dérivé est distribué sous la même licence CC BY-SA 4.0.

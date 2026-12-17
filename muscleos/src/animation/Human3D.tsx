@@ -50,17 +50,17 @@ const crs = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0]
 const dt = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** Carrure de combattant : coefficients appliqués aux profils communs (avant, arrière, latéral). */
-const BUILD: Partial<Record<SegKind, { f: number; b: number; l: number }>> = {
+export const BUILD: Partial<Record<SegKind, { f: number; b: number; l: number }>> = {
   torso: { f: 1.02, b: 1.02, l: 1.07 },
   neck: { f: 1.35, b: 1.35, l: 1.35 },
   upper: { f: 1.06, b: 1.08, l: 1.04 },
   thigh: { f: 1.02, b: 1.02, l: 1.0 },
 };
 
-type Tint = (t: number, psi: number) => THREE.Color | null;
+export type Tint = (t: number, psi: number) => THREE.Color | null;
 
 /** Tube déformable : anneaux elliptiques le long d'un segment, refermé aux deux bouts. */
-class Tube {
+export class Tube {
   readonly mesh: THREE.Mesh;
   private geo: THREE.BufferGeometry;
   private pos: Float32Array;
@@ -203,7 +203,7 @@ class Tube {
 }
 
 /** Place un objet selon une base (haut, avant) en un point. */
-function orient(obj: THREE.Object3D, at: V3, up: V3, fwd: V3) {
+export function orient(obj: THREE.Object3D, at: V3, up: V3, fwd: V3) {
   const y = new THREE.Vector3(...nrm(up));
   let z = new THREE.Vector3(...fwd);
   z.sub(y.clone().multiplyScalar(z.dot(y)));
@@ -217,7 +217,7 @@ function orient(obj: THREE.Object3D, at: V3, up: V3, fwd: V3) {
 }
 
 /** Texture de bruit fin (trame des tissus, grain de peau, tapis). */
-function noiseTexture(size: number, amount: number, weave = false): THREE.CanvasTexture {
+export function noiseTexture(size: number, amount: number, weave = false): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d')!;
@@ -278,7 +278,7 @@ function matTexture(): THREE.CanvasTexture {
 }
 
 /** Ombre de contact douce sous le corps. */
-function blobTexture(): THREE.CanvasTexture {
+export function blobTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
@@ -678,7 +678,7 @@ function poseRig(rig: Rig, body: Body3, showMuscles: boolean, primary: MuscleGro
 }
 
 /** Centre et rayon englobant le mouvement. */
-function extent(anim: Anim): { center: V3; radius: number } {
+export function extent(anim: Anim): { center: V3; radius: number } {
   const total = cycleLength(anim);
   let minX = Infinity;
   let maxX = -Infinity;

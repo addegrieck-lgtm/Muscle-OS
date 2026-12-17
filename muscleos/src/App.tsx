@@ -16,6 +16,7 @@ import { Sources } from './pages/Sources';
 import { Settings } from './pages/Settings';
 import { Mma } from './pages/Mma';
 import { Mobility } from './pages/Mobility';
+import { Anatomy } from './pages/Anatomy';
 
 export function App() {
   const user = useApp((s) => s.user);
@@ -45,6 +46,8 @@ export function App() {
     switch (route) {
       case 'training':
         return <Training />;
+      case 'anatomy':
+        return <Anatomy />;
       case 'mobility':
         return <Mobility />;
       case 'mma':

@@ -4,6 +4,7 @@ export type Route =
   | 'home'
   | 'training'
   | 'mma'
+  | 'anatomy'
   | 'mobility'
   | 'session'
   | 'nutrition'
