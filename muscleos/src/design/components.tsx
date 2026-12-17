@@ -82,6 +82,8 @@ interface ConfirmOptions {
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
+  /** simple information : un seul bouton */
+  infoOnly?: boolean;
 }
 
 export function ConfirmDialog({ open, options, onAnswer }: { open: boolean; options: ConfirmOptions; onAnswer: (ok: boolean) => void }) {
@@ -102,9 +104,11 @@ export function ConfirmDialog({ open, options, onAnswer }: { open: boolean; opti
         </h2>
         {options.text && <p className="small muted">{options.text}</p>}
         <div className="dialog-actions">
-          <button className="btn" onClick={() => onAnswer(false)}>
-            {options.cancelLabel ?? 'Annuler'}
-          </button>
+          {!options.infoOnly && (
+            <button className="btn" onClick={() => onAnswer(false)}>
+              {options.cancelLabel ?? 'Annuler'}
+            </button>
+          )}
           <button ref={confirmRef} className={`btn ${options.danger ? 'danger-solid' : 'primary'}`} onClick={() => onAnswer(true)}>
             {options.confirmLabel ?? 'Confirmer'}
           </button>
@@ -127,4 +131,35 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
   );
   const dialog = state ? <ConfirmDialog open options={state.options} onAnswer={onAnswer} /> : null;
   return [ask, dialog];
+}
+
+/* ---------- Confirmation globale : `if (await confirmAction({...}))` depuis n'importe quel composant ---------- */
+
+type Pending = { options: ConfirmOptions; resolve: (ok: boolean) => void };
+let pushConfirm: ((p: Pending) => void) | undefined;
+
+export function confirmAction(options: ConfirmOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (pushConfirm) pushConfirm({ options, resolve });
+    else resolve(window.confirm(options.title));
+  });
+}
+
+/** À monter une seule fois (App). */
+export function ConfirmHost() {
+  const [pending, setPending] = useState<Pending | null>(null);
+  useEffect(() => {
+    pushConfirm = (p) => setPending(p);
+    return () => {
+      pushConfirm = undefined;
+    };
+  }, []);
+  const onAnswer = useCallback(
+    (ok: boolean) => {
+      pending?.resolve(ok);
+      setPending(null);
+    },
+    [pending],
+  );
+  return pending ? <ConfirmDialog open options={pending.options} onAnswer={onAnswer} /> : null;
 }

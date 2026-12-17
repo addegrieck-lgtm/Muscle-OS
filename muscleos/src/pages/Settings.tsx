@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { confirmAction } from '../design/components';
 import type { ActivityLevel, CardioEquipment, Equipment, Level, RunningExperience } from '../types/models';
 import { useApp, store } from '../store/store';
 import { exportData, importData, resetAll, updateUser } from '../store/actions';
@@ -6,8 +7,7 @@ import { CARDIO_LABELS, EQUIPMENT_LABELS } from '../data/reference';
 import { DISCLAIMER } from '../engines/safety';
 import { GoalPicker, TrainingStylePicker } from '../components/GoalPicker';
 import { userGoals } from '../engines/goals';
-import { PageHeader, SectionTitle, Segmented, Stepper } from '../components/ui';
-import { IconBack } from '../components/Icons';
+import { PageHeader, SectionTitle, Segmented, Stepper, BackLink } from '../components/ui';
 import { navigate } from '../hooks/useRoute';
 import { useCloudStatus } from '../store/cloudSync';
 import { today } from '../utils';
@@ -27,9 +27,7 @@ export function Settings() {
 
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="home" label="Accueil" />
       <PageHeader eyebrow="Toute modification recalcule ton programme" title={<><span className="thin">Ton</span> profil</>} />
 
       <div className="card stack" style={{ marginBottom: 12 }}>
@@ -233,8 +231,8 @@ export function Settings() {
         {msg && <div className="small">{msg}</div>}
         <button
           className="btn danger"
-          onClick={() => {
-            if (confirm('Tout effacer ? Cette action est irréversible (pense à exporter avant).')) {
+          onClick={async () => {
+            if (await confirmAction({ title: 'Tout effacer ?', text: 'Cette action est irréversible. Pense à exporter tes données avant.', confirmLabel: 'Tout effacer', danger: true })) {
               resetAll();
               navigate('home');
             }

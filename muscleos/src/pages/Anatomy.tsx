@@ -1,8 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { ACTIVATION_COLORS, ACTIVATION_LABEL, ANATOMY, type Activation, type AnatomyCategory } from '../data/anatomy';
-import { PageHeader } from '../components/ui';
-import { IconBack } from '../components/Icons';
-import { navigate } from '../hooks/useRoute';
+import { PageHeader, BackLink } from '../components/ui';
 import { webglAvailable } from '../animation/webgl';
 
 const Anatomy3D = lazy(() => import('../animation/Anatomy3D'));
@@ -22,9 +20,7 @@ export function Anatomy() {
 
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="body" label="Corps" />
       <PageHeader eyebrow="Mannequin anatomique 3D" title={<><span className="thin">Atlas</span> des muscles</>} />
       {webglAvailable() ? (
         <Suspense fallback={<div className="card tight small muted">Chargement du mannequin 3D…</div>}>

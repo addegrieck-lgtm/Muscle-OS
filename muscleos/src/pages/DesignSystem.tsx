@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useApp } from '../store/store';
 import { setThemePref } from '../design/theme';
 import { Chip, EmptyState, ErrorState, Skeleton, StatCard, Toggle, useConfirm } from '../design/components';
-import { Bar, PageHeader, Ring, Scale5, SectionTitle, Segmented, Stepper } from '../components/ui';
+import { Bar, PageHeader, Ring, Scale5, SectionTitle, Segmented, Stepper, BackLink } from '../components/ui';
 import { ACTIVATION_COLORS, ACTIVATION_LABEL } from '../data/anatomy';
-import { navigate } from '../hooks/useRoute';
 import {
   IconAnatomy,
   IconBack,
@@ -62,9 +61,7 @@ export function DesignSystem() {
 
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="settings" label="Profil" />
       <PageHeader eyebrow="Design system" title={<><span className="thin">Nuancier</span> MuscleOS</>} />
       <p className="small muted" style={{ marginBottom: 16 }}>
         Tous les composants de l’app, dans le thème choisi. Les valeurs affichées ici sont des exemples visuels, pas tes données.

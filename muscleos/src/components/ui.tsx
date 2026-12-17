@@ -1,4 +1,7 @@
+import { IconBack } from './Icons';
+import { navigate } from '../hooks/useRoute';
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { IconClose } from './Icons';
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
@@ -6,14 +9,20 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, onClose]);
   if (!open) return null;
-  return (
+  // rendu dans <body> : la feuille passe toujours au-dessus de la barre de navigation
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <div className="sheet-handle" />
         {title && (
           <div className="row-between" style={{ marginBottom: 14 }}>
@@ -25,7 +34,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -166,5 +176,15 @@ export function Check({ on, round }: { on: boolean; round?: boolean }) {
         </svg>
       )}
     </span>
+  );
+}
+
+/** Bouton retour cohérent pour toutes les sous-pages : « ‹ Parent ». */
+export function BackLink({ to, label }: { to: string; label: string }) {
+  return (
+    <button type="button" className="back-link" onClick={() => navigate(to)} aria-label={`Retour : ${label}`}>
+      <IconBack width={18} height={18} />
+      {label}
+    </button>
   );
 }

@@ -1,4 +1,18 @@
-import { useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { ACTIVATION_COLORS, ANATOMY, type Activation } from '../data/anatomy';
+import { webglAvailable } from '../animation/webgl';
+
+const Anatomy3D = lazy(() => import('../animation/Anatomy3D'));
+
+/** Niveaux de couleur du mannequin anatomique à partir de groupes musculaires. */
+export function anatomyLevels(level: (g: MuscleGroupId) => Activation | undefined): Record<string, Activation> {
+  const out: Record<string, Activation> = {};
+  for (const m of ANATOMY) {
+    const l = level(m.group);
+    if (l) out[m.id] = l;
+  }
+  return out;
+}
 import type { MuscleGroupId, MusclePriorities, PriorityLevel } from '../types/models';
 import { MUSCLE_GROUPS, muscleLabel, PRIORITY_LABELS } from '../data/reference';
 import { Segmented } from './ui';
@@ -178,6 +192,9 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
     if (navigator.vibrate) navigator.vibrate(8);
   };
 
+  const use3d = webglAvailable();
+  const levels3d = useMemo(() => anatomyLevels((g) => (priorities[g] === 'priority' ? 3 : priorities[g] === 'important' ? 2 : undefined)), [priorities]);
+
   const setLevel = (lvl: PriorityLevel) => {
     if (!active) return;
     onChange({ ...priorities, [active]: lvl });
@@ -189,55 +206,61 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
 
   return (
     <div className="stack">
+      {use3d ? (
+        <Suspense fallback={<div className="am-stage am-placeholder">Chargement du mannequin…</div>}>
+          <Anatomy3D levels={levels3d} height={1.2} onSelect={(m) => m && select(m.group)} />
+        </Suspense>
+      ) : (
       <div className="bodymap-stage bodymap on-night">
-        <div className="bodymap-label">
-          {active ? (
-            <div key={active}>
-              <div className="name">{muscleLabel(active).toUpperCase()}</div>
-              <div className="small" style={{ color: priorities[active] === 'normal' ? 'var(--text-3)' : 'var(--accent-soft)', fontWeight: 600 }}>
-                {PRIORITY_LABELS[priorities[active]]}
+          <div className="bodymap-label">
+            {active ? (
+              <div key={active}>
+                <div className="name">{muscleLabel(active).toUpperCase()}</div>
+                <div className="small" style={{ color: priorities[active] === 'normal' ? 'var(--text-3)' : 'var(--accent-soft)', fontWeight: 600 }}>
+                  {PRIORITY_LABELS[priorities[active]]}
+                </div>
+              </div>
+            ) : (
+              <div className="small faint" style={{ marginTop: 6 }}>
+                Touche un muscle
+              </div>
+            )}
+          </div>
+          <div style={{ padding: '58px 18px 12px' }}>
+            <div className={`bodymap-flip ${view === 'back' ? 'back' : ''}`}>
+              <div className="bodymap-face">
+                <Figure view="front" priorities={priorities} active={active} onSelect={select} />
+              </div>
+              <div className="bodymap-face rear">
+                <Figure view="back" priorities={priorities} active={active} onSelect={select} />
               </div>
             </div>
-          ) : (
-            <div className="small faint" style={{ marginTop: 6 }}>
-              Touche un muscle
-            </div>
-          )}
-        </div>
-        <div style={{ padding: '58px 18px 12px' }}>
-          <div className={`bodymap-flip ${view === 'back' ? 'back' : ''}`}>
-            <div className="bodymap-face">
-              <Figure view="front" priorities={priorities} active={active} onSelect={select} />
-            </div>
-            <div className="bodymap-face rear">
-              <Figure view="back" priorities={priorities} active={active} onSelect={select} />
-            </div>
           </div>
+          <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
+            <Segmented
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'front', label: 'Face' },
+                { value: 'back', label: 'Dos' },
+              ]}
+            />
+          </div>
+          <div style={{ height: 56 }} />
         </div>
-        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
-          <Segmented
-            value={view}
-            onChange={setView}
-            options={[
-              { value: 'front', label: 'Face' },
-              { value: 'back', label: 'Dos' },
-            ]}
-          />
-        </div>
-        <div style={{ height: 56 }} />
-      </div>
+      )}
 
       <div className="legend">
         <span>
-          <i style={{ background: '#3a3a42' }} />
+          <i style={{ background: use3d ? '#d9d6cf' : '#3a3a42', border: '1px solid var(--line-2)' }} />
           Normal
         </span>
         <span>
-          <i style={{ background: 'var(--accent-soft)' }} />
+          <i style={{ background: use3d ? ACTIVATION_COLORS[2] : 'var(--accent-soft)' }} />
           Important
         </span>
         <span>
-          <i style={{ background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)' }} />
+          <i style={{ background: use3d ? ACTIVATION_COLORS[3] : 'var(--accent)' }} />
           Prioritaire
         </span>
       </div>
@@ -260,7 +283,7 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
             />
           </div>
         ) : (
-          <p className="muted small">Touche un muscle sur le corps (ou dans la liste ci-dessous), puis choisis son niveau de priorité. Tu peux en sélectionner plusieurs.</p>
+          <p className="muted small">Touche un muscle sur le mannequin (ou dans la liste ci-dessous), puis choisis son niveau de priorité. Tu peux en sélectionner plusieurs.</p>
         )}
       </div>
 
@@ -311,11 +334,17 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
 }
 
 /** Lecture seule : muscles principaux (vif) et secondaires (clair), face et dos côte à côte. */
-export function MusclesWorked({ primary, secondary, labels = ['Principaux', 'Secondaires'] }: { primary: MuscleGroupId[]; secondary: MuscleGroupId[]; labels?: [string, string] }) {
+export function MusclesWorked({ primary, secondary, labels = ['Principaux', 'Secondaires'], figure = true }: { primary: MuscleGroupId[]; secondary: MuscleGroupId[]; labels?: [string, string]; figure?: boolean }) {
+  const levels3d = useMemo(() => anatomyLevels((g) => (primary.includes(g) ? 3 : secondary.includes(g) ? 2 : undefined)), [primary, secondary]);
   const p = Object.fromEntries(MUSCLE_GROUPS.map((m) => [m.id, primary.includes(m.id) ? 'priority' : secondary.includes(m.id) ? 'important' : 'normal'])) as MusclePriorities;
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <div className="bodymap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, maxWidth: 320, margin: '0 auto', width: '100%' }}>
+      {figure && webglAvailable() && (
+        <Suspense fallback={<div className="am-stage am-placeholder">Chargement du mannequin…</div>}>
+          <Anatomy3D levels={levels3d} selectable={false} height={1.1} />
+        </Suspense>
+      )}
+      {figure && !webglAvailable() && <div className="bodymap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, maxWidth: 320, margin: '0 auto', width: '100%' }}>
         <div>
           <Figure view="front" priorities={p} />
           <div className="tiny faint" style={{ textAlign: 'center' }}>Face</div>
@@ -324,12 +353,14 @@ export function MusclesWorked({ primary, secondary, labels = ['Principaux', 'Sec
           <Figure view="back" priorities={p} />
           <div className="tiny faint" style={{ textAlign: 'center' }}>Dos</div>
         </div>
-      </div>
+      </div>}
       <div className="small">
+        <i className="mw-dot" style={{ background: ACTIVATION_COLORS[3] }} />
         <b>{labels[0]} :</b> {primary.map(muscleLabel).join(', ')}
       </div>
       {secondary.length > 0 && (
         <div className="small muted">
+          <i className="mw-dot" style={{ background: ACTIVATION_COLORS[2] }} />
           <b>{labels[1]} :</b> {secondary.map(muscleLabel).join(', ')}
         </div>
       )}

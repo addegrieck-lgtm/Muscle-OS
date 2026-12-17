@@ -20,6 +20,7 @@ import { Mobility } from './pages/Mobility';
 import { Anatomy } from './pages/Anatomy';
 import { DesignSystem } from './pages/DesignSystem';
 import { Challenge } from './pages/Challenge';
+import { ConfirmHost } from './design/components';
 
 export function App() {
   const user = useApp((s) => s.user);
@@ -87,6 +88,7 @@ export function App() {
     <div className="app">
       <div key={`${route}/${param ?? ''}`}>{page}</div>
       {route !== 'session' && <TabBar route={route} />}
+      <ConfirmHost />
     </div>
   );
 }

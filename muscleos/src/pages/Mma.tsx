@@ -1,15 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { MMA_ANIMATIONS } from '../animation/library';
-import { ExerciseAnimation } from '../animation/engine';
-import { webglAvailable } from '../animation/webgl';
+import { Motion } from '../components/Motion';
 import { MUSCLE_ROLE } from '../data/technique';
 
-const Human3D = lazy(() => import('../animation/Human3D'));
 import { GuidedTimer, fmt, type TimerPhase } from '../components/GuidedTimer';
 import { MMA_CATEGORIES, MMA_SAFETY, MMA_TECHNIQUES, MMA_WORKOUTS, mmaTechnique, workoutMinutes, workoutMuscles, type MmaCategory, type MmaTechnique, type MmaWorkout } from '../data/mma';
 import { MusclesWorked } from '../components/BodyMap';
-import { PageHeader, Segmented, Sheet } from '../components/ui';
-import { IconBack, IconBook, IconCheck, IconClose, IconPlay, IconStretch, IconWarning } from '../components/Icons';
+import { PageHeader, Segmented, Sheet, BackLink } from '../components/ui';
+import { IconBook, IconCheck, IconClose, IconPlay, IconStretch, IconWarning } from '../components/Icons';
 import { logCardio } from '../store/actions';
 import { navigate } from '../hooks/useRoute';
 import { today } from '../utils';
@@ -29,14 +27,7 @@ export function TechniqueSheet({ technique, onClose }: { technique?: MmaTechniqu
           <span className="tag">{LEVEL_LABEL[t.level]}</span>
           <span className="tag">{MMA_CATEGORIES.find((c) => c.id === t.category)?.label}</span>
         </div>
-        {MMA_ANIMATIONS[t.id] &&
-          (webglAvailable() ? (
-            <Suspense fallback={<div className="card tight small muted">Chargement du mannequin 3D…</div>}>
-              <Human3D anim={MMA_ANIMATIONS[t.id]} primary={t.primary} secondary={t.secondary} roles={MUSCLE_ROLE} />
-            </Suspense>
-          ) : (
-            <ExerciseAnimation anim={MMA_ANIMATIONS[t.id]} primary={t.primary} secondary={t.secondary} roles={MUSCLE_ROLE} />
-          ))}
+        {MMA_ANIMATIONS[t.id] && <Motion key={t.id} anim={MMA_ANIMATIONS[t.id]} primary={t.primary} secondary={t.secondary} roles={MUSCLE_ROLE} />}
         <p className="small" style={{ margin: 0 }}>
           {t.purpose}
         </p>
@@ -45,7 +36,7 @@ export function TechniqueSheet({ technique, onClose }: { technique?: MmaTechniqu
           <div className="eyebrow" style={{ marginBottom: 8 }}>
             Ce que tu travailles
           </div>
-          <MusclesWorked primary={t.primary} secondary={t.secondary} />
+          <MusclesWorked primary={t.primary} secondary={t.secondary} figure={!MMA_ANIMATIONS[t.id]} />
           <div className="chips" style={{ marginTop: 10 }}>
             {t.qualities.map((q) => (
               <span key={q} className="tag accent">
@@ -232,9 +223,7 @@ export function Mma() {
 
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('training')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="training" label="Entraînement" />
       <PageHeader eyebrow="Pieds-poings · lutte · sol — en solo à la maison" title={<><span className="thin">Entraînement</span> MMA</>} />
 
       <div style={{ marginBottom: 14 }}>

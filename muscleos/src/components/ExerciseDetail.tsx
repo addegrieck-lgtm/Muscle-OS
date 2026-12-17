@@ -7,7 +7,7 @@ import { LineChart } from './Charts';
 import { Sheet } from './ui';
 import { MusclesWorked } from './BodyMap';
 import { MUSCLE_ROLE, PATTERN_GUIDE } from '../data/technique';
-import { ExerciseAnimation } from '../animation/engine';
+import { Motion } from './Motion';
 import { exerciseAnimation } from '../animation/library';
 
 export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onClose: () => void }) {
@@ -30,7 +30,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
             </span>
           ))}
         </div>
-        {anim && <ExerciseAnimation anim={anim} primary={[e.primary]} secondary={e.secondary} roles={MUSCLE_ROLE} />}
+        {anim && <Motion key={e.id} anim={anim} primary={[e.primary]} secondary={e.secondary} roles={MUSCLE_ROLE} />}
         <div className="grid-3">
           <div className="card tight">
             <div className="tiny faint">Difficulté</div>
@@ -54,7 +54,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
           <div className="eyebrow" style={{ marginBottom: 8 }}>
             Ce que tu travailles
           </div>
-          <MusclesWorked primary={[e.primary]} secondary={e.secondary} />
+          <MusclesWorked primary={[e.primary]} secondary={e.secondary} figure={!anim} />
           <div className="stack small" style={{ gap: 4, marginTop: 10 }}>
             {[e.primary, ...e.secondary].map((m) => (
               <div key={m}>

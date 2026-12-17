@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { confirmAction } from '../design/components';
 import { useApp } from '../store/store';
 import { clearCoach, sendCoachMessage, startSession } from '../store/actions';
 import { EXAMPLE_QUESTIONS } from '../engines/coach';
@@ -47,7 +48,7 @@ export function Coach() {
         title={<><span className="thin">Ton</span> coach</>}
         right={
           messages.length > 0 ? (
-            <button className="icon-btn" onClick={() => confirm('Effacer la conversation ?') && clearCoach()} aria-label="Effacer">
+            <button className="icon-btn" onClick={async () => (await confirmAction({ title: 'Effacer la conversation ?', confirmLabel: 'Effacer', danger: true })) && clearCoach()} aria-label="Effacer">
               <IconTrash width={18} />
             </button>
           ) : undefined

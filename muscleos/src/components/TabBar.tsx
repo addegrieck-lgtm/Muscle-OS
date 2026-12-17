@@ -3,9 +3,9 @@ import { IconBody, IconBowl, IconChart, IconCoach, IconDumbbell, IconHome } from
 
 const TABS: { route: Route; label: string; Icon: typeof IconHome; match: Route[] }[] = [
   { route: 'home', label: 'Accueil', Icon: IconHome, match: ['home', 'sources', 'settings', 'design', 'challenge'] },
-  { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma', 'mobility'] },
+  { route: 'training', label: 'Entraînement', Icon: IconDumbbell, match: ['training', 'mma', 'mobility', 'session'] },
   { route: 'nutrition', label: 'Nutrition', Icon: IconBowl, match: ['nutrition', 'nutrition-pantry', 'nutrition-shopping'] },
-  { route: 'body', label: 'Corps', Icon: IconBody, match: ['body'] },
+  { route: 'body', label: 'Corps', Icon: IconBody, match: ['body', 'anatomy'] },
   { route: 'progress', label: 'Progression', Icon: IconChart, match: ['progress'] },
   { route: 'coach', label: 'Coach', Icon: IconCoach, match: ['coach'] },
 ];
@@ -13,6 +13,9 @@ const TABS: { route: Route; label: string; Icon: typeof IconHome; match: Route[]
 export function TabBar({ route }: { route: Route }) {
   return (
     <nav className="tabbar" aria-label="Navigation principale">
+      <div className="rail-brand" aria-hidden="true">
+        M<span>OS</span>
+      </div>
       <div className="tabbar-inner">
         {TABS.map(({ route: r, label, Icon, match }) => {
           const on = match.includes(route);

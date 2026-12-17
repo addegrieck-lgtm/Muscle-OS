@@ -6,8 +6,8 @@ import { CATEGORY_LABEL, CHALLENGES, getChallenge, INTENSITY_LABEL, objectiveFor
 import { badgeTier, bestStreak, categoryCounts, challengeRules, currentStreak, JOKERS_PER_WEEK, jokersLeft, levelFromPoints, POINTS_PER_CHALLENGE, totalPoints } from '../engines/challengeEngine';
 import { fmt, formatDate, today } from '../utils';
 import { navigate } from '../hooks/useRoute';
-import { Bar, PageHeader, Ring } from '../components/ui';
-import { IconBack, IconBowl, IconCheck, IconDumbbell, IconFlame, IconGlove, IconMoon, IconPlay, IconRefresh, IconRun, IconSparkle, IconStretch, IconTarget } from '../components/Icons';
+import { Bar, PageHeader, Ring, BackLink } from '../components/ui';
+import { IconBowl, IconCheck, IconDumbbell, IconFlame, IconGlove, IconMoon, IconPlay, IconRefresh, IconRun, IconSparkle, IconStretch, IconTarget } from '../components/Icons';
 import { fmt as fmtClock } from '../components/GuidedTimer';
 
 type IconC = ComponentType<SVGProps<SVGSVGElement>>;
@@ -102,9 +102,7 @@ export function Challenge() {
 
   return (
     <div className="page challenge">
-      <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour à l’accueil" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="home" label="Accueil" />
       <PageHeader eyebrow="MuscleOS Challenge" title={<><span className="thin">Défi</span> du jour</>} />
 
       {/* Défi du jour */}

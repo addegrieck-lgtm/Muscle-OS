@@ -3,7 +3,7 @@ import { useApp } from '../store/store';
 import { deleteWeight } from '../store/actions';
 import { LineChart, BarChart } from '../components/Charts';
 import { PageHeader, Ring, SectionTitle, Segmented } from '../components/ui';
-import { EmptyState } from '../design/components';
+import { EmptyState , confirmAction } from '../design/components';
 import { navigate } from '../hooks/useRoute';
 import { levelFromPoints, totalPoints } from '../engines/challengeEngine';
 import { WeightSheet } from '../components/Sheets';
@@ -153,7 +153,7 @@ export function Progress() {
                       {formatDate(w.date, { weekday: 'short', day: 'numeric', month: 'short' })}
                     </span>
                     <strong>{fmt(w.kg, 1)} kg</strong>
-                    <button className="btn ghost sm" onClick={() => confirm('Supprimer cette pesée ?') && deleteWeight(w.date)} aria-label="Supprimer">
+                    <button className="btn ghost sm" onClick={async () => (await confirmAction({ title: 'Supprimer cette pesée ?', confirmLabel: 'Supprimer', danger: true })) && deleteWeight(w.date)} aria-label="Supprimer">
                       <IconTrash width={14} />
                     </button>
                   </div>

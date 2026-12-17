@@ -17,12 +17,12 @@ import {
   type MobilityRoutine,
 } from '../data/mobility';
 import { MusclesWorked } from '../components/BodyMap';
-import { ExerciseAnimation, LoopAnimation } from '../animation/engine';
+import { Motion } from '../components/Motion';
 import { MOBILITY_ANIMATIONS } from '../animation/library';
 import { MUSCLE_ROLE } from '../data/technique';
 import { GuidedTimer, type TimerPhase } from '../components/GuidedTimer';
-import { PageHeader, Segmented, Sheet } from '../components/ui';
-import { IconBack, IconBook, IconCheck, IconClose, IconPlay, IconWarning } from '../components/Icons';
+import { PageHeader, Segmented, Sheet, BackLink } from '../components/ui';
+import { IconBook, IconCheck, IconClose, IconPlay, IconWarning } from '../components/Icons';
 import { useApp } from '../store/store';
 import { logMobility, saveMobilityTest } from '../store/actions';
 import { navigate, useRoute } from '../hooks/useRoute';
@@ -45,7 +45,7 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
           <span className="tag">{LEVEL_LABEL[m.level]}</span>
           <span className="tag">{m.dose}</span>
         </div>
-        {MOBILITY_ANIMATIONS[m.id] && <ExerciseAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} secondary={active} roles={MUSCLE_ROLE} />}
+        {MOBILITY_ANIMATIONS[m.id] && <Motion anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} secondary={active} roles={MUSCLE_ROLE} />}
         <p className="small" style={{ margin: 0 }}>
           <b>Ce que ça te libère :</b> {m.benefit}
         </p>
@@ -57,7 +57,7 @@ export function MoveSheet({ move, onClose }: { move?: MobilityMove; onClose: () 
           <div className="eyebrow" style={{ marginBottom: 8 }}>
             Ce que tu étires
           </div>
-          <MusclesWorked primary={m.stretched} secondary={active} labels={['Étirés', 'Travaillent pour tenir la position']} />
+          <MusclesWorked primary={m.stretched} secondary={active} labels={['Étirés', 'Travaillent pour tenir la position']} figure={!MOBILITY_ANIMATIONS[m.id]} />
         </div>
 
         <div className="card">
@@ -155,7 +155,7 @@ function routinePhases(r: MobilityRoutine): TimerPhase[] {
         chips: [{ id: m.id, label: 'Voir la fiche' }],
         roundInfo: `${i + 1}/${r.steps.length}`,
         workLabel: KIND_LABEL[m.kind],
-        visual: MOBILITY_ANIMATIONS[m.id] ? <LoopAnimation anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} /> : undefined,
+        visual: MOBILITY_ANIMATIONS[m.id] ? <Motion compact anim={MOBILITY_ANIMATIONS[m.id]} primary={m.stretched} /> : undefined,
       });
       if (si < sides.length - 1) phases.push({ kind: 'rest', label: 'Change de côté', instruction: m.name, seconds: 5, chips: [], roundInfo: '' });
     });
@@ -358,9 +358,7 @@ export function Mobility() {
 
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('training')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="training" label="Entraînement" />
       <PageHeader eyebrow="Mobilité · étirements · liberté de mouvement" title={<><span className="thin">Ta</span> souplesse</>} />
 
       <div className="card hero" style={{ marginBottom: 14 }}>

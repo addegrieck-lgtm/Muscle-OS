@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { confirmAction } from '../design/components';
 import type { MeasurementField, MusclePriorities, PhotoPose, ProgressPhoto } from '../types/models';
 import { useApp } from '../store/store';
 import { addMeasurement, addPhoto, deleteMeasurement, deletePhoto, setPriorities } from '../store/actions';
@@ -8,7 +9,8 @@ import { fmt, formatDate, today } from '../utils';
 import { BodyMap } from '../components/BodyMap';
 import { LineChart } from '../components/Charts';
 import { PageHeader, SectionTitle, Segmented, Sheet } from '../components/ui';
-import { IconCamera, IconCheck, IconLock, IconPlus, IconTrash } from '../components/Icons';
+import { IconAnatomy, IconCamera, IconCheck, IconChevron, IconLock, IconPlus, IconTrash } from '../components/Icons';
+import { Step } from '../components/Step';
 import { navigate } from '../hooks/useRoute';
 
 type Tab = 'muscles' | 'measures' | 'photos';
@@ -137,6 +139,15 @@ export function Body() {
               setApplied(false);
             }}
           />
+          <div className="card steps" style={{ marginTop: 16 }}>
+            <Step
+              icon={<IconAnatomy width={20} height={20} />}
+              title="Atlas 3D"
+              detail="Explore chaque muscle : rôle, exercices, étirements"
+              onClick={() => navigate('anatomy')}
+              action={<IconChevron width={18} height={18} />}
+            />
+          </div>
           <div style={{ height: 80 }} />
           {(dirty || applied) && (
             <div className="fab-bottom" style={{ bottom: 'calc(var(--tabbar-h) + var(--safe-bottom))', paddingBottom: 12 }}>
@@ -220,7 +231,7 @@ export function Body() {
                           .join(' · ')}
                       </div>
                     </div>
-                    <button className="icon-btn" onClick={() => confirm('Supprimer ces mesures ?') && deleteMeasurement(m.date)} aria-label="Supprimer">
+                    <button className="icon-btn" onClick={async () => (await confirmAction({ title: 'Supprimer ces mesures ?', confirmLabel: 'Supprimer', danger: true })) && deleteMeasurement(m.date)} aria-label="Supprimer">
                       <IconTrash width={16} />
                     </button>
                   </div>
@@ -250,7 +261,7 @@ export function Body() {
               try {
                 await addPhoto(f, pose, today());
               } catch {
-                alert('Impossible d’enregistrer la photo.');
+                void confirmAction({ title: 'Impossible d’enregistrer la photo', text: 'Réessaie avec une autre image (JPEG ou PNG).', confirmLabel: 'OK', infoOnly: true });
               } finally {
                 setBusy(false);
               }
@@ -329,7 +340,7 @@ function PhotoViewer({ photo, onDelete }: { photo: ProgressPhoto; onDelete: () =
   return (
     <div className="stack">
       {url && <img src={url} alt="" style={{ width: '100%', borderRadius: 18 }} />}
-      <button className="btn danger block" onClick={() => confirm('Supprimer définitivement cette photo ?') && onDelete()}>
+      <button className="btn danger block" onClick={async () => (await confirmAction({ title: 'Supprimer cette photo ?', text: 'Elle sera effacée définitivement.', confirmLabel: 'Supprimer', danger: true })) && onDelete()}>
         <IconTrash width={16} /> Supprimer
       </button>
     </div>

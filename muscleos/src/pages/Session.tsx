@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { confirmAction } from '../design/components';
 import type { Exercise, ExerciseLog, Feedback } from '../types/models';
 import { useApp } from '../store/store';
 import { cancelSession, finishSession, updateActiveSession } from '../store/actions';
@@ -238,8 +239,8 @@ export function Session() {
           <button
             className="icon-btn"
             aria-label="Abandonner"
-            onClick={() => {
-              if (confirm('Abandonner la séance ? Les séries saisies seront perdues.')) {
+            onClick={async () => {
+              if (await confirmAction({ title: 'Abandonner la séance ?', text: 'Les séries saisies seront perdues.', confirmLabel: 'Abandonner', danger: true })) {
                 cancelSession();
                 navigate('training');
               }

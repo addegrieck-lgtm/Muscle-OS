@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { confirmAction } from '../design/components';
 import type { Exercise, MuscleGroupId, Workout } from '../types/models';
 import { useApp, store } from '../store/store';
 import { startSession, deleteSession, regenerateProgram } from '../store/actions';
@@ -82,8 +83,8 @@ export function Training() {
     [muscle, onlyMine, query, user.equipment],
   );
 
-  const start = (w: Workout) => {
-    if (s.activeSession && !confirm('Une séance est déjà en cours. La remplacer ?')) return;
+  const start = async (w: Workout) => {
+    if (s.activeSession && !(await confirmAction({ title: 'Une séance est déjà en cours', text: 'La remplacer par celle-ci ? Les séries saisies seront perdues.', confirmLabel: 'Remplacer', danger: true }))) return;
     const forToday = selDay === weekdayIndex(t);
     startSession(forToday ? adjustWorkout(w, adj) : w, forToday && adj.volumeFactor < 1 ? adj.message : undefined);
     navigate('session');
@@ -356,7 +357,7 @@ export function Training() {
                   title={x.title}
                   detail={`${formatDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${x.durationMin ?? '?'} min · ${x.exercises.reduce((a, e) => a + e.sets.filter((z) => z.done).length, 0)} séries`}
                   action={
-                    <button className="btn ghost sm" onClick={() => confirm('Supprimer cette séance ?') && deleteSession(x.id)}>
+                    <button className="btn ghost sm" onClick={async () => (await confirmAction({ title: 'Supprimer cette séance ?', text: 'Elle disparaîtra de ton historique et de tes statistiques.', confirmLabel: 'Supprimer', danger: true })) && deleteSession(x.id)}>
                       Suppr.
                     </button>
                   }

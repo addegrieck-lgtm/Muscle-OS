@@ -2,9 +2,7 @@ import { SOURCES, SOURCE_CATEGORY_LABELS } from '../data/sources';
 import { ENGINE_CONFIG } from '../engines/config';
 import { DISCLAIMER } from '../engines/safety';
 import type { SourceCategory } from '../types/models';
-import { PageHeader, SectionTitle } from '../components/ui';
-import { IconBack } from '../components/Icons';
-import { navigate } from '../hooks/useRoute';
+import { PageHeader, SectionTitle, BackLink } from '../components/ui';
 
 const METHOD: { title: string; body: string; refs: string[] }[] = [
   {
@@ -53,9 +51,7 @@ export function Sources() {
   const categories = Object.keys(SOURCE_CATEGORY_LABELS) as SourceCategory[];
   return (
     <div className="page">
-      <button className="icon-btn" onClick={() => navigate('home')} aria-label="Retour" style={{ marginBottom: 8 }}>
-        <IconBack />
-      </button>
+      <BackLink to="home" label="Accueil" />
       <PageHeader eyebrow={`${SOURCES.length} références`} title={<><span className="thin">Sources</span> & méthode</>} />
       <div className="card warning small">{DISCLAIMER}</div>
 
