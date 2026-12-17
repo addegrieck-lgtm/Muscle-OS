@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../store/store';
 import { dayPlan, emptyIntake, intakeTotals, nutritionPlan, workoutById } from '../store/selectors';
 import { addWater, startSession, toggleEaten } from '../store/actions';
@@ -6,13 +6,45 @@ import { computeAdjustment, adjustWorkout } from '../engines/recoveryAdjuster';
 import { latestWeight } from '../engines/analytics';
 import { MEAL_LABELS } from '../engines/mealGenerator';
 import { DISCLAIMER } from '../engines/safety';
-import { muscleLabel, WEEKDAYS } from '../data/reference';
-import { daysBetween, fmt, formatDate, startOfWeek, today, weekdayIndex } from '../utils';
+import { muscleLabel, WEEKDAYS_SHORT } from '../data/reference';
+import { getExercise } from '../data/exercises';
+import { ACTIVATION_COLORS } from '../data/anatomy';
+import { addDays, daysBetween, fmt, formatDate, startOfWeek, today, weekdayIndex } from '../utils';
 import { mobilityRoutine, routineMinutes } from '../data/mobility';
 import { navigate } from '../hooks/useRoute';
-import { Bar, Check, PageHeader, Ring, SectionTitle, Sheet } from '../components/ui';
-import { IconBolt, IconBook, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconFlame, IconMoon, IconPlay, IconProtein, IconRun, IconScale, IconSettings, IconStretch } from '../components/Icons';
+import { Bar, Ring, Sheet } from '../components/ui';
+import { IconBook, IconBowl, IconCheck, IconChevron, IconCoach, IconCore, IconDrop, IconDumbbell, IconHeart, IconMoon, IconPlay, IconRun, IconScale, IconSettings, IconStretch } from '../components/Icons';
 import { CardioLogSheet, CheckInForm, WeightSheet } from '../components/Sheets';
+
+type DayKind = 'active' | 'done' | 'training' | 'rest';
+
+const HEADLINE: Record<DayKind, string> = {
+  active: 'Séance en cours.',
+  done: 'Séance validée.',
+  training: 'Jour de séance.',
+  rest: 'Jour de récupération.',
+};
+
+/** Une étape de « Ta journée » : icône, libellé, détail, et action ou coche à droite. */
+function Step({ icon, title, detail, done, action, onClick }: { icon: ReactNode; title: ReactNode; detail?: ReactNode; done?: boolean; action?: ReactNode; onClick?: () => void }) {
+  const body = (
+    <>
+      <span className="step-ico">{done ? <IconCheck width={18} height={18} /> : icon}</span>
+      <span className="step-txt">
+        <b>{title}</b>
+        {detail && <small>{detail}</small>}
+      </span>
+      {action}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className={`step ${done ? 'done' : ''}`} onClick={onClick}>
+      {body}
+    </button>
+  ) : (
+    <div className={`step ${done ? 'done' : ''}`}>{body}</div>
+  );
+}
 
 export function Home() {
   const s = useApp((x) => x);
@@ -27,323 +59,360 @@ export function Home() {
   const eaten = intakeTotals(s, t);
   const meals = s.mealPlan?.days.find((d) => d.date === t)?.meals ?? [];
   const weight = latestWeight(s.weights) ?? user.weightKg;
-  const dayNumber = daysBetween(user.startDate, t) + 1;
   const doneToday = s.sessions.filter((x) => x.date === t && x.finishedAt);
   const cardioToday = s.cardioSessions.filter((c) => c.date === t);
+  const mobilityDone = s.mobilitySessions.some((m) => m.date === t);
   const [weightOpen, setWeightOpen] = useState(false);
   const [cardioOpen, setCardioOpen] = useState(false);
   const [checkinOpen, setCheckinOpen] = useState(false);
 
   const weekStart = startOfWeek(t);
-  const weekSessions = s.sessions.filter((x) => x.finishedAt && x.date >= weekStart).length;
+  const weekSessions = s.sessions.filter((x) => x.finishedAt && x.date >= weekStart && x.workoutId !== 'w-core').length;
   const plannedWeek = s.program?.workouts.filter((w) => w.kind !== 'core').length ?? user.daysPerWeek;
   const adjusted = useMemo(() => (workout ? adjustWorkout(workout, adj) : undefined), [workout, adj.volumeFactor, adj.extraRir]);
+  const workoutDone = !!workout && doneToday.some((d) => d.workoutId === workout.id);
+  const kind: DayKind = s.activeSession ? 'active' : workoutDone ? 'done' : workout ? 'training' : 'rest';
+  const routine = day?.mobility ? mobilityRoutine(day.mobility) : undefined;
+  const coreWorkout = workoutById(s, 'w-core');
+  const dayNumber = daysBetween(user.startDate, t) + 1;
+  const programLine = (
+    <p className="small muted home-prog">
+      Jour {dayNumber} · semaine {s.program?.week ?? 1}
+      {s.program?.splitName ? ` · ${s.program.splitName}` : ''}
+      {s.program?.deload && <span className="tag accent" style={{ marginLeft: 6 }}>Décharge</span>}
+    </p>
+  );
+
+  const startWorkout = () => {
+    if (!adjusted) return;
+    startSession(adjusted, adj.volumeFactor < 1 ? adj.message : undefined);
+    navigate('session');
+  };
+
+  // Étapes de la journée (seulement ce qui est réellement prévu aujourd'hui)
+  const steps: { key: string; done: boolean; node: ReactNode }[] = [];
+  steps.push({
+    key: 'checkin',
+    done: !!checkin,
+    node: (
+      <Step
+        icon={<IconHeart width={20} height={20} />}
+        title="Check-in du matin"
+        detail={checkin ? `Forme ${adj.score}/100 · ${adj.message}` : '30 secondes pour adapter ta séance'}
+        done={!!checkin}
+        onClick={() => setCheckinOpen(true)}
+        action={!checkin && <span className="btn sm primary">Faire</span>}
+      />
+    ),
+  });
+  if (workout && adjusted)
+    steps.push({
+      key: 'workout',
+      done: workoutDone,
+      node: (
+        <Step
+          icon={<IconDumbbell width={20} height={20} />}
+          title={workout.title}
+          detail={`${adjusted.exercises.length} exercices · ≈ ${adjusted.estimatedMinutes} min`}
+          done={workoutDone}
+          onClick={workoutDone ? undefined : s.activeSession ? () => navigate('session') : startWorkout}
+        />
+      ),
+    });
+  if (day?.cardio)
+    steps.push({
+      key: 'cardio',
+      done: cardioToday.length > 0,
+      node: (
+        <Step
+          icon={<IconRun width={20} height={20} />}
+          title={day.cardio.title}
+          detail={day.cardio.hard && adj.replaceHardCardio ? 'À remplacer par du facile aujourd’hui (récupération)' : `${Math.round(day.cardio.totalMinutes)} min · ${day.cardio.description.split('.')[0]}`}
+          done={cardioToday.length > 0}
+          action={!cardioToday.length && <span className="btn sm">Fait</span>}
+          onClick={cardioToday.length ? undefined : () => setCardioOpen(true)}
+        />
+      ),
+    });
+  if (routine)
+    steps.push({
+      key: 'mobility',
+      done: mobilityDone,
+      node: (
+        <Step
+          icon={<IconStretch width={20} height={20} />}
+          title={routine.title}
+          detail={`Souplesse · ≈ ${routineMinutes(routine)} min`}
+          done={mobilityDone}
+          onClick={mobilityDone ? undefined : () => navigate(`mobility/${day!.mobility}`)}
+        />
+      ),
+    });
+  if (day?.core)
+    steps.push({
+      key: 'core',
+      done: doneToday.some((d) => d.workoutId === 'w-core'),
+      node: (
+        <Step
+          icon={<IconCore width={20} height={20} />}
+          title="Gainage & abdos"
+          detail={`Mini-séance ≈ ${coreWorkout?.estimatedMinutes ?? 12} min`}
+          done={doneToday.some((d) => d.workoutId === 'w-core')}
+          onClick={
+            doneToday.some((d) => d.workoutId === 'w-core') || !coreWorkout
+              ? undefined
+              : () => {
+                  startSession(adjustWorkout(coreWorkout, adj));
+                  navigate('session');
+                }
+          }
+        />
+      ),
+    });
+  for (const m of meals) {
+    const on = intake.eatenMealIds.includes(m.id);
+    steps.push({
+      key: m.id,
+      done: on,
+      node: <Step icon={<IconBowl width={20} height={20} />} title={m.name} detail={`${MEAL_LABELS[m.type]} · ${m.macros.kcal} kcal · ${m.macros.protein} g P`} done={on} onClick={() => toggleEaten(t, m.id)} />,
+    });
+  }
+  const stepsDone = steps.filter((x) => x.done).length;
+
+  // Semaine : jours faits (séance terminée), aujourd'hui, jours prévus
+  const week = WEEKDAYS_SHORT.map((d, i) => {
+    const date = addDays(weekStart, i);
+    const dp = s.program?.schedule[i];
+    const trained = s.sessions.some((x) => x.date === date && x.finishedAt) || s.cardioSessions.some((c) => c.date === date) || s.mobilitySessions.some((m) => m.date === date);
+    return { d, date, isToday: i === weekdayIndex(t), trained, planned: !!(dp?.workoutId || dp?.cardio || dp?.core) };
+  });
 
   return (
-    <div className="page">
-      <PageHeader
-        eyebrow={formatDate(t, { weekday: 'long', day: 'numeric', month: 'long' })}
-        title="Aujourd’hui"
-        right={
-          <>
-            <button className="icon-btn" onClick={() => navigate('sources')} aria-label="Sources & méthode">
-              <IconBook />
-            </button>
-            <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Profil & réglages">
-              <IconSettings />
-            </button>
-          </>
-        }
-      />
+    <div className="page home">
+      <div className="home-top">
+        <div className="brand">
+          Muscle<span>OS</span>
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="glass-chip">{formatDate(t, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          <button className="icon-btn" onClick={() => navigate('sources')} aria-label="Sources & méthode">
+            <IconBook width={20} height={20} />
+          </button>
+          <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Profil & réglages">
+            <IconSettings width={20} height={20} />
+          </button>
+        </div>
+      </div>
 
-      <div className="card hero pad-lg">
-        <div className="row-between">
-          <div>
-            <div className="eyebrow" style={{ color: 'var(--accent-soft)' }}>
-              <IconFlame className="ico-inline" aria-hidden="true" />Jour {dayNumber}
-            </div>
-            <div className="title-lg" style={{ marginTop: 6 }}>
-              {user.name ? `Salut ${user.name}` : 'Salut'}
-            </div>
-            <p className="small muted" style={{ marginTop: 4 }}>
-              Semaine {s.program?.week ?? 1} · {s.program?.splitName}
-              {s.program?.deload && <span className="tag accent" style={{ marginLeft: 6 }}>Décharge</span>}
-            </p>
+      <h1 className="home-title">
+        <span className="thin">{user.name ? `Bonjour ${user.name}.` : 'Bonjour.'}</span>
+        <span>{HEADLINE[kind]}</span>
+      </h1>
+      <p className="home-lead">
+        {checkin
+          ? adj.message
+          : kind === 'rest'
+            ? 'Le muscle se construit aussi au repos. Une marche active ou un peu de mobilité suffit.'
+            : 'Fais ton check-in : ta séance s’adapte à ta forme du jour.'}
+      </p>
+
+      <div className="home-week" aria-label="Ta semaine">
+        {week.map((w) => (
+          <div key={w.date} className={`${w.trained ? 'done' : ''} ${w.isToday ? 'today' : ''}`}>
+            <span>{w.d}</span>
+            <i aria-label={w.trained ? 'Fait' : w.planned ? 'Prévu' : 'Libre'}>
+              {w.trained ? <IconCheck width={14} height={14} /> : w.isToday ? Number(w.date.slice(8)) : w.planned ? <b className="planned-dot" /> : null}
+            </i>
           </div>
-          <Ring value={weekSessions} max={plannedWeek} size={74} stroke={7} color="var(--accent)">
-            <div style={{ fontWeight: 800, fontSize: 18 }}>
+        ))}
+      </div>
+
+      {/* Carte principale : la séance du jour (ou la récupération) */}
+      <div className="card hero home-hero">
+        <div className="home-ring">
+          <Ring value={weekSessions} max={plannedWeek} size={92} stroke={8} color="var(--brand-glacier)">
+            <b>
               {weekSessions}/{plannedWeek}
-            </div>
-            <div className="tiny faint">séances</div>
+            </b>
+            <small>semaine</small>
           </Ring>
         </div>
-      </div>
-
-      {/* Check-in récupération */}
-      <SectionTitle>Récupération</SectionTitle>
-      {checkin ? (
-        <button className={`card clickable ${adj.band === 'low' || checkin.pain ? 'warning' : ''}`} style={{ width: '100%', textAlign: 'left' }} onClick={() => setCheckinOpen(true)}>
-          <div className="row-between">
-            <div className="row">
-              <Ring value={adj.score} max={100} size={54} stroke={5} color={adj.score >= 55 ? 'var(--ok)' : adj.score >= 38 ? 'var(--warn)' : 'var(--danger)'}>
-                <span style={{ fontWeight: 800, fontSize: 14 }}>{adj.score}</span>
-              </Ring>
-              <div>
-                <div style={{ fontWeight: 700 }}>Forme du jour</div>
-                <div className="small muted">{adj.message}</div>
-              </div>
-            </div>
-          </div>
-        </button>
-      ) : (
-        <div className="card accent">
-          <div className="row-between">
-            <div>
-              <div className="title-md">Comment te sens-tu ?</div>
-              <p className="small muted">30 secondes pour adapter ta séance à ta forme.</p>
-            </div>
-            <button className="btn primary sm" onClick={() => setCheckinOpen(true)}>
-              Check-in
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Séance */}
-      <SectionTitle right={<button className="small muted" onClick={() => navigate('training')}>Semaine →</button>}>
-        Séance
-      </SectionTitle>
-      <div className="stack">
         {workout && adjusted ? (
-          <div className="card">
-            <div className="row-between">
-              <div style={{ flex: 1 }}>
-                <div className="eyebrow"><IconDumbbell className="ico-inline" aria-hidden="true" />Musculation</div>
-                <div className="title-md" style={{ marginTop: 4 }}>
-                  {workout.focus.map(muscleLabel).join(' + ') || workout.title}
-                </div>
-                <div className="small muted">
-                  {workout.title} · {adjusted.exercises.length} exercices · ≈ {adjusted.estimatedMinutes} min
-                </div>
-                {adj.volumeFactor < 1 && <div className="small" style={{ color: 'var(--warn)', marginTop: 4 }}>Séance allégée selon ton check-in</div>}
+          <>
+            <div className="eyebrow">{workoutDone ? 'Séance terminée' : 'Séance du jour'}</div>
+            <h2 className="home-hero-title">{workout.title}</h2>
+            {programLine}
+            <div className="home-stats">
+              <div>
+                <b>{adjusted.estimatedMinutes}</b>
+                <span>minutes</span>
+              </div>
+              <div>
+                <b>{adjusted.exercises.length}</b>
+                <span>exercices</span>
+              </div>
+              <div>
+                <b>{adjusted.exercises.reduce((a, p) => a + p.sets, 0)}</b>
+                <span>séries</span>
               </div>
             </div>
-            <div style={{ marginTop: 14 }}>
-              {doneToday.some((d) => d.workoutId === workout.id) ? (
-                <div className="tag ok"><IconCheck className="ico-inline" aria-hidden="true" />Terminée</div>
-              ) : s.activeSession ? (
-                <button className="btn accent block" onClick={() => navigate('session')}>
-                  Reprendre la séance en cours
-                </button>
-              ) : (
-                <button
-                  className="btn primary block"
-                  onClick={() => {
-                    startSession(adjusted, adj.volumeFactor < 1 ? adj.message : undefined);
-                    navigate('session');
-                  }}
-                >
-                  <IconPlay width={16} height={16} /> Démarrer
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="card">
-            <div className="eyebrow"><IconMoon className="ico-inline" aria-hidden="true" />Récupération</div>
-            <div className="title-md" style={{ marginTop: 4 }}>
-              Pas de musculation aujourd’hui
-            </div>
-            <p className="small muted">Le muscle se construit aussi au repos. Une marche active est bienvenue.</p>
-          </div>
-        )}
-
-        {day?.cardio && (
-          <div className="card">
-            <div className="row-between">
-              <div className="row">
-                <div className="icon-btn" style={{ color: 'var(--blue)' }}>
-                  <IconRun />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700 }}>
-                    <IconRun className="ico-inline" aria-hidden="true" />{day.cardio.title} · {Math.round(day.cardio.totalMinutes)} min
+            {workout.focus.length > 0 && (
+              <div className="muscle-chips">
+                {workout.focus.map((m, i) => (
+                  <span key={m} style={{ background: ACTIVATION_COLORS[i < 2 ? 3 : i < 4 ? 2 : 1], color: i < 4 ? '#fff' : '#0b3b1d' }}>
+                    {muscleLabel(m)}
+                  </span>
+                ))}
+              </div>
+            )}
+            {adj.volumeFactor < 1 && !workoutDone && <p className="small" style={{ color: 'var(--brand-glacier)', marginTop: 10 }}>Séance allégée selon ton check-in.</p>}
+            {!workoutDone && (
+              <div className="home-ex">
+                {adjusted.exercises.slice(0, 3).map((p) => {
+                  const ex = getExercise(p.exerciseId);
+                  const reps = p.repMin === p.repMax ? `${p.repMin}` : `${p.repMin}-${p.repMax}`;
+                  return (
+                    <div key={p.exerciseId}>
+                      <b>{ex.name}</b>
+                      <span>
+                        {p.sets} × {reps}
+                        {ex.mode === 'time' ? ' s' : ''}
+                        {p.load ? ` · ${fmt(p.load, 1)} kg` : ''}
+                      </span>
+                    </div>
+                  );
+                })}
+                {adjusted.exercises.length > 3 && (
+                  <div>
+                    <span>+ {adjusted.exercises.length - 3} exercices</span>
                   </div>
-                  <div className="small muted">{day.cardio.hard && adj.replaceHardCardio ? 'À remplacer par du facile aujourd’hui (récupération)' : day.cardio.description.split('.')[0]}</div>
-                </div>
+                )}
               </div>
-              {cardioToday.length ? <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span> : <button className="btn sm" onClick={() => setCardioOpen(true)}>Fait</button>}
+            )}
+            {workoutDone ? (
+              <button className="btn block" style={{ marginTop: 16 }} onClick={() => navigate('progress')}>
+                Voir ma progression
+              </button>
+            ) : s.activeSession ? (
+              <button className="btn accent block home-cta" onClick={() => navigate('session')}>
+                Reprendre la séance
+              </button>
+            ) : (
+              <button className="btn accent block home-cta" onClick={startWorkout}>
+                Commencer la séance <IconPlay width={14} height={14} />
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="eyebrow">
+              <IconMoon className="ico-inline" aria-hidden="true" />
+              Récupération
             </div>
-          </div>
-        )}
-
-        {day?.mobility && mobilityRoutine(day.mobility) && (
-          <div className="card">
-            <div className="row-between">
-              <div>
-                <div style={{ fontWeight: 700 }}><IconStretch className="ico-inline" aria-hidden="true" />{mobilityRoutine(day.mobility)!.title}</div>
-                <div className="small muted">Souplesse · ≈ {routineMinutes(mobilityRoutine(day.mobility)!)} min</div>
-              </div>
-              {s.mobilitySessions.some((m) => m.date === t) ? (
-                <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span>
-              ) : (
-                <button className="btn sm" onClick={() => navigate(`mobility/${day.mobility}`)}>
-                  Go
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {day?.core && (
-          <div className="card">
-            <div className="row-between">
-              <div>
-                <div style={{ fontWeight: 700 }}><IconCore className="ico-inline" aria-hidden="true" />Gainage & abdos</div>
-                <div className="small muted">Mini-séance ≈ {workoutById(s, 'w-core')?.estimatedMinutes ?? 12} min</div>
-              </div>
-              {doneToday.some((d) => d.workoutId === 'w-core') ? (
-                <span className="tag ok" aria-label="Fait"><IconCheck width={12} height={12} /></span>
-              ) : (
-                <button
-                  className="btn sm"
-                  onClick={() => {
-                    const core = workoutById(s, 'w-core');
-                    if (core) {
-                      startSession(adjustWorkout(core, adj));
-                      navigate('session');
-                    }
-                  }}
-                >
-                  Go
-                </button>
-              )}
-            </div>
-          </div>
+            <h2 className="home-hero-title">Repos actif</h2>
+            {programLine}
+            <p className="small muted" style={{ marginTop: 8, maxWidth: 230 }}>
+              Pas de musculation aujourd’hui. Marche, mobilité douce, sommeil : c’est là que tu progresses.
+            </p>
+            {routine && !mobilityDone && (
+              <button className="btn accent block home-cta" onClick={() => navigate(`mobility/${day!.mobility}`)}>
+                {routine.title} · {routineMinutes(routine)} min
+              </button>
+            )}
+            {!routine && (
+              <button className="btn accent block home-cta" onClick={() => navigate('mobility')}>
+                Une routine de mobilité
+              </button>
+            )}
+          </>
         )}
       </div>
 
-      {/* Nutrition */}
-      <SectionTitle right={<button className="small muted" onClick={() => navigate('nutrition')}>Détails →</button>}>
-        Nutrition
-      </SectionTitle>
+      {/* Protéines + eau */}
       {plan && (
-        <div className="grid-2">
+        <div className="home-duo">
+          <button className="card tight clickable" style={{ textAlign: 'center' }} onClick={() => navigate('nutrition')}>
+            <div className="eyebrow">Protéines</div>
+            <div style={{ display: 'grid', placeItems: 'center', marginTop: 8 }}>
+              <Ring value={eaten.protein} max={plan.protein} size={86} stroke={7}>
+                <b className="ring-num">{fmt(eaten.protein)}</b>
+                <small className="tiny faint">/ {plan.protein} g</small>
+              </Ring>
+            </div>
+          </button>
           <div className="card tight">
-            <div className="eyebrow"><IconProtein className="ico-inline" aria-hidden="true" />Protéines</div>
-            <div className="stat-value" style={{ marginTop: 6 }}>
-              {fmt(eaten.protein)}
-              <small>/ {plan.protein} g</small>
-            </div>
-            <div style={{ marginTop: 10 }}>
-              <Bar value={eaten.protein} max={plan.protein} variant="accent" />
-            </div>
-          </div>
-          <div className="card tight">
-            <div className="eyebrow"><IconBolt className="ico-inline" aria-hidden="true" />Calories</div>
-            <div className="stat-value" style={{ marginTop: 6 }}>
-              {fmt(eaten.kcal)}
-              <small>/ {fmt(plan.targetKcal)}</small>
-            </div>
-            <div style={{ marginTop: 10 }}>
-              <Bar value={eaten.kcal} max={plan.targetKcal} />
-            </div>
-          </div>
-          <div className="card tight">
-            <div className="eyebrow"><IconDrop className="ico-inline" aria-hidden="true" />Eau</div>
-            <div className="stat-value" style={{ marginTop: 6 }}>
+            <div className="eyebrow">Eau</div>
+            <div className="stat-value" style={{ marginTop: 8 }}>
               {fmt(intake.waterMl / 1000, 1)}
               <small>/ {fmt(plan.waterL, 1)} L</small>
             </div>
-            <div className="row" style={{ marginTop: 8, gap: 6 }}>
+            <div style={{ marginTop: 8 }}>
+              <Bar value={intake.waterMl / 1000} max={plan.waterL} variant="accent" />
+            </div>
+            <div className="row" style={{ marginTop: 10, gap: 6 }}>
               <button className="btn sm" style={{ flex: 1, padding: 0 }} onClick={() => addWater(t, 250)}>
                 <IconDrop width={14} height={14} /> +25 cl
               </button>
-              <button className="btn sm ghost" style={{ padding: '0 8px' }} onClick={() => addWater(t, -250)} aria-label="Retirer 25 cl">
+              <button className="btn sm ghost" style={{ padding: '0 10px' }} onClick={() => addWater(t, -250)} aria-label="Retirer 25 cl">
                 −
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Ta journée */}
+      <div className="home-h">
+        <b>Ta journée</b>
+        <span>
+          {stepsDone} sur {steps.length}
+        </span>
+      </div>
+      <div className="card steps">{steps.map((x) => <div key={x.key}>{x.node}</div>)}</div>
+
+      {/* Nutrition */}
+      <div className="home-h">
+        <b>Nutrition</b>
+        <button onClick={() => navigate('nutrition')}>Détails</button>
+      </div>
+      {plan && (
+        <div className="grid-2">
+          <div className="card tight">
+            <div className="small muted" style={{ fontWeight: 700 }}>
+              Calories
+            </div>
+            <div className="stat-value" style={{ marginTop: 4 }}>
+              {fmt(eaten.kcal)}
+              <small>/ {fmt(plan.targetKcal)}</small>
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <Bar value={eaten.kcal} max={plan.targetKcal} variant="accent" />
+            </div>
+          </div>
           <button className="card tight clickable" style={{ textAlign: 'left' }} onClick={() => setWeightOpen(true)}>
-            <div className="eyebrow"><IconScale className="ico-inline" aria-hidden="true" />Poids</div>
-            <div className="stat-value" style={{ marginTop: 6 }}>
+            <div className="small muted" style={{ fontWeight: 700 }}>
+              Poids
+            </div>
+            <div className="stat-value" style={{ marginTop: 4 }}>
               {fmt(weight, 1)}
               <small>kg</small>
             </div>
-            <div className="small muted row" style={{ marginTop: 10, gap: 4 }}>
+            <div className="small row" style={{ marginTop: 10, gap: 4, color: 'var(--performance-ink)', fontWeight: 700 }}>
               <IconScale width={14} height={14} /> {s.weights.some((w) => w.date === t) ? 'Pesé aujourd’hui' : 'Me peser'}
             </div>
           </button>
         </div>
       )}
 
-      {meals.length > 0 && (
-        <div className="card" style={{ marginTop: 12 }}>
-          <div className="list">
-            {meals.map((m) => {
-              const on = intake.eatenMealIds.includes(m.id);
-              return (
-                <button key={m.id} className="list-item" onClick={() => toggleEaten(t, m.id)}>
-                  <Check on={on} round />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div className="tiny faint" style={{ textTransform: 'uppercase', letterSpacing: '.08em', fontWeight: 700 }}>
-                      {MEAL_LABELS[m.type]}
-                    </div>
-                    <div className={on ? 'strike' : ''} style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {m.name}
-                    </div>
-                  </div>
-                  <div className="small faint" style={{ textAlign: 'right' }}>
-                    {m.macros.kcal} kcal
-                    <br />
-                    {m.macros.protein} g P
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Semaine */}
-      <SectionTitle>Cette semaine</SectionTitle>
-      <div className="card">
-        <div className="week-strip">
-          {WEEKDAYS.map((d, i) => {
-            const dp = s.program?.schedule[i];
-            const isToday = i === weekdayIndex(t);
-            return (
-              <div key={d} className={`day-pill ${isToday ? 'today' : ''}`}>
-                <span style={{ fontWeight: 700 }}>{d.slice(0, 1)}</span>
-                <span className="day-dots">
-                  {dp?.workoutId && <i />}
-                  {dp?.cardio && <i className="c" />}
-                  {dp?.core && <i className="k" />}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="legend" style={{ marginTop: 12 }}>
-          <span>
-            <i style={{ background: 'var(--text-2)', borderRadius: 99 }} />
-            Muscu
-          </span>
-          <span>
-            <i style={{ background: 'var(--blue)', borderRadius: 99 }} />
-            Cardio
-          </span>
-          <span>
-            <i style={{ background: 'var(--accent)', borderRadius: 99 }} />
-            Gainage
-          </span>
-        </div>
-      </div>
-
       <button className="card clickable row-between" style={{ width: '100%', marginTop: 12, textAlign: 'left' }} onClick={() => navigate('coach')}>
-        <div>
-          <div style={{ fontWeight: 700 }}><IconCoach className="ico-inline" aria-hidden="true" />Une question ?</div>
-          <div className="small muted">« Je n’ai que 20 minutes », « Que manger ce soir ? »…</div>
+        <div className="row" style={{ gap: 12 }}>
+          <span className="step-ico">
+            <IconCoach width={20} height={20} />
+          </span>
+          <div>
+            <div style={{ fontWeight: 750 }}>Une question ?</div>
+            <div className="small muted">« Je n’ai que 20 minutes », « Que manger ce soir ? »…</div>
+          </div>
         </div>
         <IconChevron />
       </button>

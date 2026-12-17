@@ -65,7 +65,7 @@ export function DesignSystem() {
       <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Retour" style={{ marginBottom: 8 }}>
         <IconBack />
       </button>
-      <PageHeader eyebrow="Design system" title={<>Nuancier <em>MuscleOS</em></>} />
+      <PageHeader eyebrow="Design system" title={<><span className="thin">Nuancier</span> MuscleOS</>} />
       <p className="small muted" style={{ marginBottom: 16 }}>
         Tous les composants de l’app, dans le thème choisi. Les valeurs affichées ici sont des exemples visuels, pas tes données.
       </p>
@@ -111,11 +111,13 @@ export function DesignSystem() {
       <div className="card stack">
         <div className="eyebrow">Surtitre · 11,5 px</div>
         <div className="title-xl">
-          Ta séance <em>du jour</em>
+          <span className="thin">Bonjour.</span>
+          <br />
+          Jour de séance.
         </div>
-        <div className="title-lg">Titre de section · 28 px</div>
+        <div className="title-lg">Titre de section · 26 px</div>
         <div className="title-md">Titre de carte · 18 px</div>
-        <p>Texte courant en Inter 16 px, interligne généreux pour une lecture confortable pendant l’effort.</p>
+        <p>Texte courant en Manrope 16 px, interligne généreux pour une lecture confortable pendant l’effort.</p>
         <p className="small muted">Texte secondaire · 13 px</p>
         <p className="tiny faint">Légende · 11 px</p>
         <div className="stat-value">
