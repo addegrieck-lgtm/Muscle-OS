@@ -1,3 +1,4 @@
+import { Logo } from './Logo';
 import { navigate, type Route } from '../hooks/useRoute';
 import { IconBody, IconBowl, IconChart, IconCoach, IconDumbbell, IconHome } from './Icons';
 
@@ -14,7 +15,7 @@ export function TabBar({ route }: { route: Route }) {
   return (
     <nav className="tabbar" aria-label="Navigation principale">
       <div className="rail-brand" aria-hidden="true">
-        M<span>OS</span>
+        <Logo size={44} />
       </div>
       <div className="tabbar-inner">
         {TABS.map(({ route: r, label, Icon, match }) => {

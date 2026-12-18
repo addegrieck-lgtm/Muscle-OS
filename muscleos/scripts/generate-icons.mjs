@@ -8,16 +8,42 @@ import { fileURLToPath } from 'node:url';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons');
 mkdirSync(OUT, { recursive: true });
 
-const BG = [5, 5, 6];
-const FG = [244, 244, 245];
-const ACCENT = [255, 90, 54];
+// Style G « glacier premium » : fond nuit, anneau de progression glacier, « M » blanc.
+const NUIT_HI = [0x26, 0x36, 0x45];
+const NUIT_LO = [0x10, 0x18, 0x20];
+const GLACIER = [0xb9, 0xdd, 0xf0];
+const PERF = [0x4c, 0x9b, 0xc8];
+const FG = [0xf4, 0xf8, 0xfb];
 
-// Logo en coordonnées normalisées (carré 0..1) : un « M » géométrique + trait accent.
+// « M » géométrique (carré 0..1), centré dans l'anneau
 const M = [
-  [0.22, 0.72], [0.22, 0.3], [0.32, 0.3], [0.5, 0.52], [0.68, 0.3], [0.78, 0.3],
-  [0.78, 0.72], [0.68, 0.72], [0.68, 0.47], [0.5, 0.68], [0.32, 0.47], [0.32, 0.72],
+  [0.355, 0.605], [0.355, 0.395], [0.42, 0.395], [0.5, 0.5], [0.58, 0.395], [0.645, 0.395],
+  [0.645, 0.605], [0.588, 0.605], [0.588, 0.49], [0.5, 0.592], [0.412, 0.49], [0.412, 0.605],
 ];
-const BAR = [0.22, 0.77, 0.78, 0.8];
+// Anneau : centre, rayon, épaisseur, arc parcouru depuis midi (sens horaire)
+const RING = { cx: 0.5, cy: 0.5, r: 0.285, w: 0.058, sweep: 0.8 };
+
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+/** Couleur de l'anneau au point (u, v), ou null hors de l'anneau. */
+function ringAt(u, v) {
+  const dx = u - RING.cx;
+  const dy = v - RING.cy;
+  const d = Math.hypot(dx, dy);
+  const half = RING.w / 2;
+  // progression angulaire depuis midi, sens horaire, 0..1
+  let t = Math.atan2(dx, -dy) / (2 * Math.PI);
+  if (t < 0) t += 1;
+  if (Math.abs(d - RING.r) <= half && t <= RING.sweep) return mix(PERF, GLACIER, t / RING.sweep);
+  // extrémités arrondies
+  for (const tc of [0, RING.sweep]) {
+    const a = tc * 2 * Math.PI;
+    const ex = RING.cx + Math.sin(a) * RING.r;
+    const ey = RING.cy - Math.cos(a) * RING.r;
+    if (Math.hypot(u - ex, v - ey) <= half) return tc === 0 ? PERF : GLACIER;
+  }
+  return null;
+}
 
 function inPoly(x, y, poly) {
   let inside = false;
@@ -71,47 +97,41 @@ function png(w, h, pixel) {
 }
 
 /** Dessine le logo centré, de taille `logo` px, avec suréchantillonnage 4× (anticrénelage). */
-function render(w, h, logo, glow = true) {
+function render(w, h, logo) {
   const ox = (w - logo) / 2;
   const oy = (h - logo) / 2;
   const S = [0.125, 0.375, 0.625, 0.875];
   return png(w, h, (x, y) => {
-    // léger halo radial derrière le logo
-    let base = BG;
-    if (glow) {
-      const dx = (x - w / 2) / logo;
-      const dy = (y - h / 2) / logo;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      const k = Math.max(0, 0.09 - d * 0.1);
-      base = [BG[0] + (ACCENT[0] - BG[0]) * k, BG[1] + (ACCENT[1] - BG[1]) * k, BG[2] + (ACCENT[2] - BG[2]) * k];
-    }
+    // fond : dégradé nuit diagonal + halo glacier en haut à droite
+    const g = Math.min(1, Math.max(0, (x / w + y / h) / 2));
+    let base = mix(NUIT_HI, NUIT_LO, g);
+    const hx = (x - w * 0.8) / Math.max(w, h);
+    const hy = (y - h * 0.12) / Math.max(w, h);
+    base = mix(base, GLACIER, Math.max(0, 0.16 - Math.hypot(hx, hy) * 0.32));
     const u0 = (x - ox) / logo;
     const v0 = (y - oy) / logo;
-    if (u0 < 0.1 || u0 > 0.9 || v0 < 0.2 || v0 > 0.9) return base.map(Math.round);
-    let fg = 0;
-    let ac = 0;
+    if (u0 < 0.15 || u0 > 0.85 || v0 < 0.15 || v0 > 0.85) return base.map(Math.round);
+    const acc = [0, 0, 0];
     for (const sx of S)
       for (const sy of S) {
         const u = (x + sx - ox) / logo;
         const v = (y + sy - oy) / logo;
-        if (inPoly(u, v, M)) fg++;
-        else if (u >= BAR[0] && u <= BAR[2] && v >= BAR[1] && v <= BAR[3]) ac++;
+        const c = inPoly(u, v, M) ? FG : ringAt(u, v) ?? base;
+        for (let i = 0; i < 3; i++) acc[i] += c[i] / 16;
       }
-    const a = fg / 16;
-    const b = ac / 16;
-    return [0, 1, 2].map((i) => Math.round(base[i] * (1 - a - b) + FG[i] * a + ACCENT[i] * b));
+    return acc.map(Math.round);
   });
 }
 
 const icons = [
   ['icon-192.png', 192, 192, 192],
   ['icon-512.png', 512, 512, 512],
-  ['icon-maskable-512.png', 512, 512, 380], // zone sûre des icônes masquables
+  ['icon-maskable-512.png', 512, 512, 400], // zone sûre des icônes masquables
   ['apple-touch-icon.png', 180, 180, 180],
-  ['favicon-32.png', 32, 32, 32],
+  ['favicon-32.png', 32, 32, 40],
 ];
 for (const [name, w, h, logo] of icons) {
-  writeFileSync(join(OUT, name), render(w, h, logo, w > 64));
+  writeFileSync(join(OUT, name), render(w, h, logo));
   console.log('✓', name);
 }
 
@@ -128,6 +148,6 @@ const splashes = [
 ];
 for (const [w, h] of splashes) {
   const name = `splash-${w}x${h}.png`;
-  writeFileSync(join(OUT, name), render(w, h, Math.round(w * 0.36)));
+  writeFileSync(join(OUT, name), render(w, h, Math.round(w * 0.42)));
   console.log('✓', name);
 }

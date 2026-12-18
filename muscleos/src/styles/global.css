@@ -1586,13 +1586,82 @@ textarea.input {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 800;
   font-size: 16px;
   letter-spacing: -0.02em;
 }
 
-.brand span {
+.brand svg {
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(24, 35, 46, 0.18);
+}
+
+.brand-name span {
   font-weight: 300;
+}
+
+/* ---------- Inscription : accueil ---------- */
+.ob-hero {
+  display: grid;
+  gap: 12px;
+  padding: 22px 22px 22px;
+  margin: 4px 0 18px;
+}
+
+.ob-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-brand svg {
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(185, 221, 240, 0.18), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.ob-title {
+  display: grid;
+  font-size: 34px;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  margin: 0;
+}
+
+.ob-title .thin {
+  font-weight: 250;
+}
+
+.ob-hero p {
+  margin: 0;
+  opacity: 0.82;
+  line-height: 1.45;
+}
+
+.ob-promises {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ob-promises li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ob-promises svg {
+  flex-shrink: 0;
+  color: var(--brand-glacier);
+  margin-top: 1px;
 }
 
 .glass-chip {
@@ -2960,16 +3029,12 @@ textarea.input {
   }
 
   .rail-brand {
-    display: block;
-    text-align: center;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: var(--text);
+    display: flex;
+    justify-content: center;
   }
 
-  .rail-brand span {
-    color: var(--performance-ink);
+  .rail-brand svg {
+    border-radius: 12px;
   }
 
   .tabbar-inner {

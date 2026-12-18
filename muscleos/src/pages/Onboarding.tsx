@@ -6,7 +6,8 @@ import { BodyMap } from '../components/BodyMap';
 import { GoalPicker, TrainingStylePicker } from '../components/GoalPicker';
 import { userGoals } from '../engines/goals';
 import { Segmented, Stepper } from '../components/ui';
-import { IconBack, IconLock } from '../components/Icons';
+import { IconAnatomy, IconBack, IconLock, IconTarget, IconTrendUp } from '../components/Icons';
+import { Logo } from '../components/Logo';
 import { completeOnboarding } from '../store/actions';
 import { DISCLAIMER } from '../engines/safety';
 import { calculateNutrition } from '../engines/nutritionCalculator';
@@ -62,15 +63,14 @@ export function Onboarding() {
     {
       key: 'welcome',
       title: 'Bienvenue dans ton coach personnel.',
-      subtitle: 'Musculation, cardio, gainage et nutrition — un programme construit pour toi, basé sur la science, qui s’adapte à tes progrès.',
       body: (
         <div className="stack">
           <div className="field">
-            <label>Ton prénom (facultatif)</label>
-            <input className="input" value={u.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Prénom" autoComplete="given-name" />
+            <label htmlFor="ob-name">Ton prénom (facultatif)</label>
+            <input id="ob-name" className="input" value={u.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Prénom" autoComplete="given-name" />
           </div>
           <div className="card tight small muted">
-            <IconLock className="ico-inline" aria-hidden="true" />Tout reste sur ton téléphone : aucune inscription, aucun serveur, aucun abonnement.
+            <IconLock className="ico-inline" aria-hidden="true" />Aucune inscription, aucun abonnement. Tes données restent dans ton espace : sur ton téléphone, ou dans ton compte Claude si tu ouvres l’app depuis Claude.
           </div>
           <p className="tiny faint">{DISCLAIMER}</p>
         </div>
@@ -340,7 +340,7 @@ export function Onboarding() {
     },
     {
       key: 'summary',
-      title: 'Ton programme est prêt à être généré',
+      title: 'Ton programme est prêt.',
       body: <Summary u={u} />,
     },
   ];
@@ -352,13 +352,11 @@ export function Onboarding() {
     <div className="page no-tabbar" style={{ paddingBottom: 120 }}>
       <div className="row" style={{ marginBottom: 18, gap: 12 }}>
         {step > 0 ? (
-          <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Retour">
+          <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Étape précédente">
             <IconBack />
           </button>
-        ) : (
-          <div style={{ width: 42, height: 42, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, letterSpacing: '-0.05em' }}>M/</div>
-        )}
-        <div className="progress-dots" style={{ flex: 1 }}>
+        ) : null}
+        <div className="progress-dots" style={{ flex: 1 }} role="img" aria-label={`Étape ${step + 1} sur ${steps.length}`}>
           {steps.map((x, i) => (
             <i key={x.key} className={i <= step ? 'on' : ''} />
           ))}
@@ -366,14 +364,37 @@ export function Onboarding() {
       </div>
 
       <div key={s.key} className="fade-in">
-        {step === 0 && (
-          <div style={{ margin: '28px 0 18px' }}>
-            <div className="eyebrow">MUSCLEOS</div>
+        {step === 0 ? (
+          <div className="card hero ob-hero">
+            <div className="ob-brand">
+              <Logo size={48} />
+              <div className="eyebrow">MuscleOS</div>
+            </div>
+            <h1 className="ob-title">
+              <span className="thin">Bienvenue.</span>
+              <span>Ton coach personnel.</span>
+            </h1>
+            <p>Musculation, cardio, MMA, souplesse et nutrition, construits pour toi.</p>
+            <ul className="ob-promises">
+              <li>
+                <IconTarget width={18} height={18} aria-hidden="true" />
+                Un plan selon tes objectifs et ton matériel
+              </li>
+              <li>
+                <IconAnatomy width={18} height={18} aria-hidden="true" />
+                Chaque mouvement sur un mannequin anatomique
+              </li>
+              <li>
+                <IconTrendUp width={18} height={18} aria-hidden="true" />
+                Un défi par jour, sans pression
+              </li>
+            </ul>
           </div>
+        ) : (
+          <h1 className="title-lg" style={{ marginBottom: 8 }}>
+            {s.title}
+          </h1>
         )}
-        <h1 className={step === 0 ? 'title-xl' : 'title-lg'} style={{ marginBottom: 8, fontSize: step === 0 ? 40 : undefined }}>
-          {s.title}
-        </h1>
         {s.subtitle && (
           <p className="muted" style={{ marginBottom: 22 }}>
             {s.subtitle}
@@ -386,14 +407,14 @@ export function Onboarding() {
       <div className="fab-bottom">
         <div>
           <button
-            className={`btn block ${last ? 'accent' : 'primary'}`}
+            className="btn block primary"
             disabled={s.valid === false}
             onClick={() => {
               if (last) completeOnboarding(u);
               else setStep(step + 1);
             }}
           >
-            {step === 0 ? 'Commencer' : last ? 'Générer mon programme' : 'Continuer'}
+            {step === 0 ? 'Commencer — 2 minutes' : last ? 'Générer mon programme' : 'Continuer'}
           </button>
         </div>
       </div>

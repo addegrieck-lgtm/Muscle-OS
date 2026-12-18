@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../store/store';
 import { dayPlan, emptyIntake, intakeTotals, nutritionPlan, workoutById } from '../store/selectors';
@@ -89,7 +90,7 @@ export function Home() {
       <Step
         icon={<IconHeart width={20} height={20} />}
         title="Check-in du matin"
-        detail={checkin ? `Forme ${adj.score}/100 · ${adj.message}` : '30 secondes pour adapter ta séance'}
+        detail={checkin ? `Forme ${adj.score}/100 · ${adj.message}` : '30 s pour adapter ta séance'}
         done={!!checkin}
         onClick={() => setCheckinOpen(true)}
         action={!checkin && <span className="btn sm primary">Faire</span>}
@@ -196,7 +197,10 @@ export function Home() {
     <div className="page home">
       <div className="home-top">
         <div className="brand">
-          Muscle<span>OS</span>
+          <Logo size={30} />
+          <span className="brand-name">
+            Muscle<span>OS</span>
+          </span>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <span className="glass-chip">{formatDate(t, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
