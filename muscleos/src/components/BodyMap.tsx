@@ -208,7 +208,7 @@ export function BodyMap({ priorities, onChange }: { priorities: MusclePriorities
     <div className="stack">
       {use3d ? (
         <Suspense fallback={<div className="am-stage am-placeholder">Chargement du mannequin…</div>}>
-          <Anatomy3D levels={levels3d} height={1.2} onSelect={(m) => m && select(m.group)} />
+          <Anatomy3D levels={levels3d} height={1.2} zoom={false} onSelect={(m) => m && select(m.group)} />
         </Suspense>
       ) : (
       <div className="bodymap-stage bodymap on-night">
@@ -341,7 +341,7 @@ export function MusclesWorked({ primary, secondary, labels = ['Principaux', 'Sec
     <div className="stack" style={{ gap: 8 }}>
       {figure && webglAvailable() && (
         <Suspense fallback={<div className="am-stage am-placeholder">Chargement du mannequin…</div>}>
-          <Anatomy3D levels={levels3d} selectable={false} height={1.1} />
+          <Anatomy3D levels={levels3d} selectable={false} height={1.1} zoom={false} />
         </Suspense>
       )}
       {figure && !webglAvailable() && <div className="bodymap" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, maxWidth: 320, margin: '0 auto', width: '100%' }}>

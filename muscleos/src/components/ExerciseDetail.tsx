@@ -7,7 +7,7 @@ import { LineChart } from './Charts';
 import { Sheet } from './ui';
 import { MusclesWorked } from './BodyMap';
 import { MUSCLE_ROLE, PATTERN_GUIDE } from '../data/technique';
-import { Motion } from './Motion';
+import { ExecutionDemo } from './Execution';
 import { exerciseAnimation } from '../animation/library';
 
 export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onClose: () => void }) {
@@ -30,7 +30,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
             </span>
           ))}
         </div>
-        {anim && <Motion key={e.id} anim={anim} primary={[e.primary]} secondary={e.secondary} roles={MUSCLE_ROLE} />}
+        {anim && <ExecutionDemo key={e.id} exercise={e} anim={anim} roles={MUSCLE_ROLE} />}
         <div className="grid-3">
           <div className="card tight">
             <div className="tiny faint">Difficulté</div>
@@ -66,7 +66,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
 
         <div className="card">
           <div className="eyebrow" style={{ marginBottom: 8 }}>
-            Le mouvement parfait · {guide.family}
+            Repères pratiques · {guide.family}
           </div>
           <div className="stack small" style={{ gap: 6 }}>
             <div>
@@ -86,7 +86,7 @@ export function ExerciseDetail({ exercise, onClose }: { exercise?: Exercise; onC
 
         <div className="card">
           <div className="eyebrow" style={{ marginBottom: 8 }}>
-            Consignes propres à cet exercice
+            Consignes de coach pour cet exercice
           </div>
           <ul style={{ margin: 0, paddingLeft: 18 }} className="stack small">
             {e.cues.map((c) => (

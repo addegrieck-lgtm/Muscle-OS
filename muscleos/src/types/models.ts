@@ -435,7 +435,8 @@ export type SourceCategory =
   | 'nutrition'
   | 'protein'
   | 'recovery'
-  | 'safety';
+  | 'safety'
+  | 'technique';
 
 export interface Source {
   id: string;

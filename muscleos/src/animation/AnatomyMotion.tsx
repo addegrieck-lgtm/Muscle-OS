@@ -17,7 +17,7 @@ import { loadAnatomyTemplate, poseSegments, SEG_IDS, type AnatomyTemplate, type 
 const MUSCLE = new THREE.Color('#d9d6cf');
 const BONE = new THREE.Color('#eee7d8');
 
-type ViewId = 'side' | 'three' | 'front' | 'back';
+export type ViewId = 'side' | 'three' | 'front' | 'back';
 const VIEW_LABEL: Record<ViewId, string> = { side: 'Côté', three: '3/4', front: 'Face', back: 'Dos' };
 /** angle de la caméra autour du mannequin (0 = face, −90 = profil droit) */
 const VIEW_YAW: Record<ViewId, number> = { side: -90, three: -50, front: 0, back: 180 };
@@ -49,7 +49,8 @@ const WRIST_R = SEG_IDS.indexOf('foreR') * 2 + 1;
 /** hauteur naturelle de chaque repère articulaire au-dessus du sol quand il est en appui (m) */
 function clearances(tpl: AnatomyTemplate): number[] {
   const c: Record<SegId, [number, number]> = {
-    torso: [0.09, 0.08],
+    torso: [0.09, 0.09],
+    chest: [0.09, 0.08],
     neck: [0.08, 0.08],
     head: [0.08, 0.06],
     thighL: [0.09, 0.05],
@@ -107,13 +108,13 @@ function propMeshes(anim: Anim, map: (p: V3) => THREE.Vector3): THREE.Object3D[]
   return out;
 }
 
-export default function AnatomyMotion({ anim, primary = [], secondary = [], roles, compact = false }: { anim: Anim; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; roles?: Partial<Record<MuscleGroupId, string>>; compact?: boolean }) {
+export default function AnatomyMotion({ anim, primary = [], secondary = [], roles, compact = false, initialView = 'three' }: { anim: Anim; primary?: MuscleGroupId[]; secondary?: MuscleGroupId[]; roles?: Partial<Record<MuscleGroupId, string>>; compact?: boolean; initialView?: ViewId }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [playing, setPlaying] = useState(!reduce);
   const [slow, setSlow] = useState(false);
-  const [view, setView] = useState<ViewId>(anim.view === 'front' ? 'three' : 'three');
+  const [view, setView] = useState<ViewId>(initialView);
   const [label, setLabel] = useState(anim.tl[0][3]);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -178,6 +179,8 @@ export default function AnatomyMotion({ anim, primary = [], secondary = [], role
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.enablePan = false;
+    // intégré dans une feuille qui défile : la molette fait défiler, pas zoomer
+    controls.enableZoom = false;
     controls.minDistance = 1.2;
     controls.maxDistance = 8;
     controls.maxPolarAngle = Math.PI * 0.62;

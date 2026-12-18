@@ -69,7 +69,7 @@ export class AnatomyController {
   }
 }
 
-export default function Anatomy3D({ levels, selectable = true, onSelect, height = 1.25 }: { levels?: Record<string, Activation>; selectable?: boolean; onSelect?: (m: AnatomyMuscle | null) => void; height?: number }) {
+export default function Anatomy3D({ levels, selectable = true, onSelect, height = 1.25, zoom = true }: { levels?: Record<string, Activation>; selectable?: boolean; onSelect?: (m: AnatomyMuscle | null) => void; height?: number; /** molette/pincement : désactivé quand le mannequin est intégré dans une page qui défile */ zoom?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ctrlRef = useRef<AnatomyController | null>(null);
@@ -157,6 +157,7 @@ export default function Anatomy3D({ levels, selectable = true, onSelect, height 
     controls.target.copy(target);
     controls.enableDamping = true;
     controls.enablePan = false;
+    controls.enableZoom = zoom;
     controls.minDistance = 1.2;
     controls.maxDistance = 7;
     controls.maxPolarAngle = Math.PI * 0.62;

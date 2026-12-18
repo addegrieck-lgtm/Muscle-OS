@@ -56,6 +56,12 @@ export interface Pose {
   /** rotation de l'avant-bras autour du bras (°) : coude écarté, avant-bras vers l'avant (crochet) */
   foreRoll?: number;
   foreRoll2?: number;
+  /** genou déporté autour de l'axe hanche-cheville, pied fixe (°, + = vers l'extérieur, − = genou qui rentre) */
+  kneeOut?: number;
+  kneeOut2?: number;
+  /** coude déporté autour de l'axe épaule-poignet, main fixe (°, + = coude qui s'écarte du buste) */
+  elbowOut?: number;
+  elbowOut2?: number;
 }
 
 export type Prop =
@@ -221,7 +227,7 @@ export function solve(p: Pose, view: 'side' | 'front' = 'side'): Joints {
 
 // ---------- Interpolation ----------
 
-const KEYS: (keyof Pose)[] = ['torso', 'spine', 'fs', 'shrug', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2', 'kneeBend', 'kneeBend2', 'elbowBend', 'elbowBend2', 'twist', 'hipTwist', 'lean', 'armPlane', 'armPlane2', 'legPlane', 'legPlane2', 'foreRoll', 'foreRoll2'];
+const KEYS: (keyof Pose)[] = ['torso', 'spine', 'fs', 'shrug', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2', 'kneeBend', 'kneeBend2', 'elbowBend', 'elbowBend2', 'twist', 'hipTwist', 'lean', 'armPlane', 'armPlane2', 'legPlane', 'legPlane2', 'foreRoll', 'foreRoll2', 'kneeOut', 'kneeOut2', 'elbowOut', 'elbowOut2'];
 const VKEYS: (keyof Pose)[] = ['at', 'legIK', 'legIK2', 'armIK', 'armIK2'];
 
 const ANGLE_KEYS = new Set<keyof Pose>(['torso', 'head', 'thigh', 'shin', 'foot', 'upper', 'fore', 'hand', 'thigh2', 'shin2', 'foot2', 'upper2', 'fore2']);
@@ -274,6 +280,10 @@ function derive(p: Pose, k: keyof Pose, view: 'side' | 'front', ref?: number): n
     case 'legPlane2':
     case 'foreRoll':
     case 'foreRoll2':
+    case 'kneeOut':
+    case 'kneeOut2':
+    case 'elbowOut':
+    case 'elbowOut2':
       return 0;
     case 'fs':
       return 1;
@@ -585,7 +595,7 @@ export function body3(anim: Anim, pose: Pose): Body3 {
       const d = norm3([b[0] - a[0], b[1] - a[1], 0]);
       return [-d[1], d[0], 0];
     };
-    const limb = (root: V, mid: V, end: V, tip: V | undefined, z: number, plane: number, roll: number) => {
+    const limb = (root: V, mid: V, end: V, tip: V | undefined, z: number, plane: number, roll: number, swing = 0) => {
       const r = P(root, z);
       let m = P(mid, z);
       let e = P(end, z);
@@ -604,12 +614,24 @@ export function body3(anim: Anim, pose: Pose): Body3 {
         if (t) t = rotAxis(t, m, ax, roll * -sgn);
         f2 = rotAxis(f2, O, ax, roll * -sgn);
       }
+      if (swing) {
+        // articulation du milieu (genou, coude) qui pivote autour de l'axe racine-extrémité : pied / main immobiles
+        const ax = sub3(e, r);
+        const a = rotAxis(m, r, ax, swing);
+        const b = rotAxis(m, r, ax, -swing);
+        const outward = (a[2] - b[2]) * sgn > 0;
+        const m2 = outward === swing > 0 ? a : b;
+        const ang = swing > 0 === outward ? swing : -swing;
+        f1 = rotAxis(f1, O, ax, ang);
+        f2 = rotAxis(f2, O, ax, ang);
+        m = m2;
+      }
       return { r, m, e, t, f1, f2 };
     };
-    const legN = limb(j.hip, j.knee, j.ankle, j.toe, zl, pose.legPlane ?? 0, 0);
-    const legF = limb(j.hip, j.knee2, j.ankle2, j.toe2, -zl, pose.legPlane2 ?? 0, 0);
-    const armN = limb(j.shoulder, j.elbow, j.wrist, j.handEnd, za, pose.armPlane ?? 0, pose.foreRoll ?? 0);
-    const armF = limb(j.shoulder, j.elbow2, j.wrist2, undefined, -za, pose.armPlane2 ?? 0, pose.foreRoll2 ?? 0);
+    const legN = limb(j.hip, j.knee, j.ankle, j.toe, zl, pose.legPlane ?? 0, 0, pose.kneeOut ?? 0);
+    const legF = limb(j.hip, j.knee2, j.ankle2, j.toe2, -zl, pose.legPlane2 ?? 0, 0, pose.kneeOut2 ?? pose.kneeOut ?? 0);
+    const armN = limb(j.shoulder, j.elbow, j.wrist, j.handEnd, za, pose.armPlane ?? 0, pose.foreRoll ?? 0, pose.elbowOut ?? 0);
+    const armF = limb(j.shoulder, j.elbow2, j.wrist2, undefined, -za, pose.armPlane2 ?? 0, pose.foreRoll2 ?? 0, pose.elbowOut2 ?? pose.elbowOut ?? 0);
     // bassin : rotation des jambes ; épaules : rotation et inclinaison du haut du corps
     const hipT = -(pose.hipTwist ?? 0);
     const shT = -(pose.twist ?? 0);

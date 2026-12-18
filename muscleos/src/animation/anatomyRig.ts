@@ -16,12 +16,14 @@ import type { Body3, V3 } from './engine';
  * Tous les maillages sont fusionnés en un seul (un seul appel de dessin, couleurs par sommet).
  */
 
-export const SEG_IDS = ['torso', 'neck', 'head', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'upperL', 'upperR', 'foreL', 'foreR', 'handL', 'handR'] as const;
+export const SEG_IDS = ['torso', 'chest', 'neck', 'head', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'upperL', 'upperR', 'foreL', 'foreR', 'handL', 'handR'] as const;
 export type SegId = (typeof SEG_IDS)[number];
 
 const PARENT: Record<SegId, SegId | null> = {
   torso: null,
-  neck: 'torso',
+  // le tronc est en deux pièces (lombaires / dorsales) pour montrer la courbure du dos
+  chest: 'torso',
+  neck: 'chest',
   head: 'neck',
   thighL: 'torso',
   thighR: 'torso',
@@ -29,8 +31,8 @@ const PARENT: Record<SegId, SegId | null> = {
   shinR: 'thighR',
   footL: 'shinL',
   footR: 'shinR',
-  upperL: 'torso',
-  upperR: 'torso',
+  upperL: 'chest',
+  upperR: 'chest',
   foreL: 'upperL',
   foreR: 'upperR',
   handL: 'foreL',
@@ -153,12 +155,14 @@ function buildTemplate(root: THREE.Object3D): AnatomyTemplate {
   const pelvis = L.hip.clone().add(R.hip).multiplyScalar(0.5);
   const shoulderMid = L.shoulder.clone().add(R.shoulder).multiplyScalar(0.5);
   const atlas = center('Atlas (C1)');
+  const spineMid = pelvis.clone().add(shoulderMid).multiplyScalar(0.5);
   const headTop = new THREE.Vector3(atlas.x, maxY, atlas.z);
   const F = new THREE.Vector3(0, 0, 1);
   const UP = new THREE.Vector3(0, 1, 0);
   const seg = (a: THREE.Vector3, b: THREE.Vector3, front = F): RestSeg => ({ a: a.clone(), b: b.clone(), front: front.clone() });
   const rest: Record<SegId, RestSeg> = {
-    torso: seg(pelvis, shoulderMid),
+    torso: seg(pelvis, spineMid),
+    chest: seg(spineMid, shoulderMid),
     neck: seg(shoulderMid, atlas),
     head: seg(atlas, headTop),
     thighL: seg(L.hip, L.knee),
@@ -301,8 +305,17 @@ export function poseSegments(tpl: AnatomyTemplate, body: Body3, map: (p: V3) => 
     return { axis: d, front: up };
   };
   const headAxis = dir(body.neckBase, body.head);
+  // milieu de la colonne, décalé vers l'arrière quand le dos s'arrondit (spine > 0) ou vers l'avant quand il se creuse
+  const tf = seg.torso.front;
+  const bend = seg.torso.bend ?? 0;
+  const spineMid: [number, number, number] = [
+    (seg.torso.a[0] + seg.torso.b[0]) / 2 - tf[0] * bend,
+    (seg.torso.a[1] + seg.torso.b[1]) / 2 - tf[1] * bend,
+    (seg.torso.a[2] + seg.torso.b[2]) / 2 - tf[2] * bend,
+  ];
   const cur: Record<SegId, { axis: THREE.Vector3; front: THREE.Vector3 }> = {
-    torso: { axis: dir(seg.torso.a, seg.torso.b), front: vec(seg.torso.front) },
+    torso: { axis: dir(seg.torso.a, spineMid), front: vec(seg.torso.front) },
+    chest: { axis: dir(spineMid, seg.torso.b), front: vec(seg.torso.front) },
     neck: { axis: dir(seg.neck.a, seg.neck.b), front: vec(seg.neck.front) },
     head: { axis: headAxis, front: vec(body.face) },
     // côté « proche » du moteur (N, z > 0) = côté droit du modèle

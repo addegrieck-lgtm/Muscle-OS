@@ -1,5 +1,4 @@
 import type { Anim, Pose } from './engine';
-import type { MuscleGroupId } from '../types/models';
 import { L } from './engine';
 
 /**
@@ -1017,44 +1016,3 @@ export const MMA_ANIMATIONS: Record<string, Anim> = {
   },
 };
 
-// ================= BONNE / MAUVAISE EXÉCUTION =================
-
-export interface Comparison {
-  /** version fautive du mouvement */
-  bad: Anim;
-  /** zones exposées par l'erreur (en rouge) */
-  risk: MuscleGroupId[];
-  badPoints: string[];
-  goodPoints: string[];
-}
-
-/** Pompe mal exécutée : bassin qui s'affaisse, coudes écartés à 90°, tête qui tombe, descente incomplète. */
-const PUSHUP_BAD: Anim = (() => {
-  const at: V = [64, 7];
-  const legs = (a: number) => ({ thigh: a + 180, shin: a + 180 });
-  const pose = (legA: number, hipY: number, shoulderY: number, handX: number): Pose => {
-    const hip: V = [at[0] + 88 * Math.cos((legA * Math.PI) / 180), hipY];
-    const torso = (Math.asin(Math.max(-1, Math.min(1, (shoulderY - hip[1]) / L.torso))) * 180) / Math.PI;
-    return { root: 'ankle', at, torso, ...legs(legA), foot: 205, head: torso - 38, armIK: [handX, 2], elbowBend: -1, armPlane: 52, armPlane2: 52, twist: 0, hipTwist: 0 };
-  };
-  const top = pose(10, 22.3, 58, 190);
-  const bottom = pose(3, 11.6, 31, 190);
-  return {
-    keys: [top, bottom],
-    tl: [
-      [0, 0, 0.5, 'Départ : bassin déjà affaissé'],
-      [0, 1, 1.0, 'Descente rapide, coudes écartés'],
-      [1, 1, 0.15, 'Descente incomplète'],
-      [1, 0, 0.9, 'Remontée en cambrant'],
-    ],
-  };
-})();
-
-export const COMPARISONS: Record<string, Comparison> = {
-  pushup: {
-    bad: PUSHUP_BAD,
-    risk: ['lower_back', 'shoulders'],
-    badPoints: ['Bassin qui s’affaisse : les lombaires encaissent', 'Coudes écartés à 90° : l’avant des épaules en danger', 'Tête qui tombe, descente incomplète'],
-    goodPoints: ['Corps gainé de la tête aux talons', 'Coudes à environ 45° du buste', 'Poitrine jusqu’à frôler le sol, descente en 2-3 s'],
-  },
-};

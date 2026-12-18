@@ -3170,3 +3170,136 @@ textarea.input {
   margin-right: 6px;
   vertical-align: -1px;
 }
+
+/* ---------- Bonne / mauvaise exécution ---------- */
+.ex-modes {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ex-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+.ex-mode.good.on {
+  background: #0c6431;
+  border-color: #0c6431;
+  color: #fff;
+}
+
+.ex-mode.bad {
+  color: var(--danger, #c0392b);
+}
+
+.ex-mode.bad.on {
+  background: var(--danger, #c0392b);
+  border-color: var(--danger, #c0392b);
+  color: #fff;
+}
+
+.ex-stage {
+  position: relative;
+  border-radius: var(--r-card, 20px);
+}
+
+.ex-stage.bad .am-stage {
+  box-shadow: 0 0 0 2px var(--danger, #c0392b);
+}
+
+.ex-flag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--danger, #c0392b);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.ex-card {
+  display: grid;
+  gap: 8px;
+}
+
+.ex-card p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.ex-card.bad {
+  border-color: color-mix(in srgb, var(--danger, #c0392b) 45%, transparent);
+}
+
+.ex-card.bad .eyebrow {
+  color: var(--danger, #c0392b);
+}
+
+.ex-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ex-points li {
+  display: grid;
+  gap: 4px;
+  padding-left: 22px;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.42;
+}
+
+.ex-points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2fae5a;
+}
+
+.ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ex-src {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ex-src a,
+.ex-src span {
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--performance, #4c9bc8) 14%, transparent);
+  color: var(--performance-ink, #2d6f96);
+  text-decoration: none;
+}
